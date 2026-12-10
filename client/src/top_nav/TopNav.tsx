@@ -145,7 +145,7 @@ export default function TopNav() {
       {isMobile
         ? <AppBar position="static">
           <Stack direction="row" justifyContent="space-between">
-            <StyledLogo width="65%" src={makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo, "user-uploads/") : LogoSvgWhite} onClick={() => { navigate(`/`); }} />
+            <StyledLogo width="65%" src={makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo) : LogoSvgWhite} onClick={() => { navigate(`/`); }} />
             <IconButton onClick={() => setMobileDrawer(true)}>
               <MenuIcon />
             </IconButton>
@@ -162,7 +162,7 @@ export default function TopNav() {
           <AppBar position="static">
             <Stack component="nav" direction="row" justifyContent="space-between" alignItems="center">
               <ButtonBase onClick={() => { navigate(`/`); }} sx={{ width: "15%" }} focusRipple>
-                <StyledLogo width="100%" src={makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo, "user-uploads/") : LogoSvgWhite} />
+                <StyledLogo width="100%" src={makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo) : LogoSvgWhite} />
               </ButtonBase>
               {navlinks}
               {userProfileButton}

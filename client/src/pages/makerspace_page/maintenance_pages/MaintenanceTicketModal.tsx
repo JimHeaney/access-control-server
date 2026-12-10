@@ -361,7 +361,7 @@ export default function MaintenanceTicketModal(props: TicketModalProps) {
         }
         {
           props.ticket.imageUrl
-            ? <StyledImg src={makeCDNLink(props.ticket.imageUrl, "user-uploads/")} />
+            ? <StyledImg src={makeCDNLink(props.ticket.imageUrl)} />
             : null
         }
         <Stack direction={"row"} width={"100%"} justifyContent={"space-between"}>

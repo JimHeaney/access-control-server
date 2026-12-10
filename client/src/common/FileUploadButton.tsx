@@ -38,11 +38,12 @@ export default function FileUploadButton(props: FileUploadProps) {
     });
 
     if (response.status !== 201) {
-      toast.error(`Failed to upload image: Code ${response.status}`, {
+      toast.error(`Failed to upload file: ${response.status === 415 ? "unsupported file type (use PNG, JPEG, GIF, WebP or PDF)" : `Code ${response.status}`}`, {
         position: "bottom-left",
       });
+      return;
     } else {
-      toast.success("Image Uploaded", {
+      toast.success("File Uploaded", {
         position: "bottom-left",
       });
     }

@@ -73,7 +73,7 @@ export function ToolItemTypeCard({ type, handleLoanInstanceClick, handleReturnIn
           component="img"
           width={150}
           height={150}
-          image={makeCDNLink(type.imageUrl, "user-uploads/")}
+          image={makeCDNLink(type.imageUrl)}
           alt={`${type.name} image`}
           sx={{ width: 150 }} />
         <Box width={"98.5%"} pl={"1.5%"}>

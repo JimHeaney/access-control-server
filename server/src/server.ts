@@ -26,7 +26,7 @@ import { getMakerspaceHoursNextWeek } from "./database/repositories/Makerspaces/
 import { getPassedTrainingsDaysAgo as getExpiringPassedTrainingsDaysAgo, purgeExpiredPassedModules } from "./database/repositories/Training/PassedRepository.js";
 import * as Emailer from "./integrations/email/email.js"
 import { pingAtrium } from "./integrations/atrium-integration/atrium.js";
-import * as S3 from "./integrations/aws/s3.js"
+import { detectContentType, FILE_ID_PATTERN, getFile, MAX_UPLOAD_BYTES, storeFile } from "./database/repositories/Files/FileRepository.js";
 import { isStaff } from "./privilege.js";
 import { advanceTimeTickets, deletePastSpecialHours, purge_images, scheduledRestartAllCores } from "./periodicActions.js";
 import { getCustomUrl } from "./database/repositories/Links/customUrlRepository.js";
@@ -549,26 +549,54 @@ async function startServer() {
    * File Uploads
    */
 
-  app.post("/api/uploads/web-content", express.raw({ type: "application/octet-stream", limit: 8 * 1024 * 1024 }), async function (req, res) {
+  app.post("/api/uploads/web-content", express.raw({ type: "application/octet-stream", limit: MAX_UPLOAD_BYTES }), async function (req, res) {
     if (!req.user || !isStaff(determineUser(req.user))) {
       return res.status(401).send("Only staff or higher may upload files");
     }
 
     const file: Buffer = req.body;
 
-    if (!file || file.length < 0) {
+    if (!Buffer.isBuffer(file) || file.length === 0) {
       return res.status(400).send("File not found");
     }
 
-    const new_name = (new Date()).valueOf().toString();
-
-    try {
-      await S3.putObject("user-uploads", new_name, file);
-    } catch (e) {
-      return res.status(400).send(e);
+    const contentType = detectContentType(file);
+    if (!contentType) {
+      return res.status(415).send("Only PNG, JPEG, GIF, WebP and PDF files may be uploaded");
     }
 
-    return res.status(201).contentType("application/text").send(new_name);
+    try {
+      const id = await storeFile(file, contentType);
+      return res.status(201).contentType("application/text").send(id);
+    } catch (e) {
+      console.error("Could not store upload: ", e);
+      return res.status(500).send("Could not store file");
+    }
+  });
+
+  // Files are public (like the CDN they replace); ids are unguessable and content never changes
+  app.get("/api/uploads/:id", async function (req, res) {
+    const id = req.params.id;
+    if (!FILE_ID_PATTERN.test(id)) {
+      return res.status(404).send();
+    }
+
+    try {
+      const file = await getFile(id);
+      if (!file) {
+        return res.status(404).send();
+      }
+
+      res.setHeader("Content-Type", file.contentType);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      res.setHeader("Content-Disposition", "inline");
+      return res.status(200).send(file.data);
+    } catch (e) {
+      console.error("Could not read file: ", e);
+      return res.status(500).send();
+    }
   });
 
 
