@@ -43,6 +43,7 @@ import fs from "node:fs";
 import { ViteDevServer } from "vite";
 import { SiteSettings } from "./database/models/site_settings/SiteSettings.js";
 import * as ThemeRepo from "./database/repositories/SiteSettings/ThemesRepository.js";
+import { getSiteBranding } from "./database/repositories/SiteSettings/SiteBrandingRepository.js";
 import { createHash } from 'node:crypto';
 
 const require = createRequire(import.meta.url);
@@ -189,10 +190,21 @@ async function startServer() {
           muiThemeOptions: row.muiThemeOptions,
           logo: row.logo,
           default: row.default
-        }))
+        })),
+        branding: await getSiteBranding()
       };
 
-      const settingsScript = `<script>window.__SITE_SETTINGS__ = ${JSON.stringify(siteSettings)}</script>`;
+      // The ID is interpolated into a script, so only accept safe measurement ID characters
+      const analyticsId = /^[A-Za-z0-9_-]+$/.test(siteSettings.branding.analyticsId) ? siteSettings.branding.analyticsId : "";
+      const analyticsScript = analyticsId === "" ? "" : `
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${analyticsId}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', '${analyticsId}');
+  </script>`;
+      const settingsScript = `<script>window.__SITE_SETTINGS__ = ${JSON.stringify(siteSettings)}</script>${analyticsScript}`;
       const processedTemplate = template.replace('<!--SCRIPT_REPLACE-->', settingsScript);
 
       const [htmlStart, htmlEnd] = processedTemplate.split('<!--ROOT_REPLACE-->');
