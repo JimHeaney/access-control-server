@@ -36,6 +36,7 @@ import CurrencyPage from "./pages/lab_management/currency/CurrencyPage";
 import ManageRoomPage from "./pages/makerspace_page/MonitorRoomPage";
 import ManageEquipmentPage from "./pages/makerspace_page/equipment_pages/ManageEquipmentPage";
 import ReservationRequestPage from "./pages/makerspace_page/reservation_pages/ReservationRequestPage";
+import ShiftsPage from "./pages/makerspace_page/shifts/ShiftsPage";
 import ManageReservationsPage from "./pages/makerspace_page/reservation_pages/ManageReservationsPage";
 import MaintenancePage from "./pages/makerspace_page/maintenance_pages/MaintenancePage";
 import { Box } from "@mui/material";
@@ -185,6 +186,7 @@ export const routes = [
                           { path: "/makerspace/:makerspaceID/organizations", element: <OrganizationsPage /> },
                           { path: "/makerspace/:makerspaceID/maintenance", element: <MaintenancePage /> },
                           { path: "/makerspace/:makerspaceID/reservations", element: <ManageReservationsPage /> },
+                          { path: "/makerspace/:makerspaceID/shifts", element: <ShiftsPage /> },
 
                           /* Routes for manager + higher */
                           {
