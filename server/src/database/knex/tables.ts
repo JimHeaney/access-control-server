@@ -789,8 +789,57 @@ export interface UploadedFileRow {
   createdAt: Date;
 }
 
+export interface ShiftTagRow {
+  id: number;
+  makerspaceID: number;
+  name: string;
+}
+
+export interface UserShiftTagRow {
+  userID: number;
+  tagID: number;
+}
+
+export type ShiftRepeat = "WEEKLY";
+
+export interface ShiftSeriesRow {
+  id: number;
+  makerspaceID: number;
+  repeat: ShiftRepeat;
+  repeatUntil: Date;
+  createdAt: Date;
+}
+
+export interface ShiftRow {
+  id: number;
+  makerspaceID: number;
+  seriesID: number | null;
+  title: string;
+  notes: string;
+  startTime: Date;
+  endTime: Date;
+  /** If set, only staff with this tag may claim the shift (managers may always assign) */
+  requiredTagID: number | null;
+}
+
+export type ShiftAssignmentStatus = "pending" | "accepted";
+
+export interface ShiftAssignmentRow {
+  id: number;
+  shiftID: number;
+  userID: number;
+  startTime: Date;
+  endTime: Date;
+  status: ShiftAssignmentStatus;
+}
+
 declare module "knex/types/tables.js" {
   interface Tables {
+    ShiftTags: ShiftTagRow;
+    UserShiftTags: UserShiftTagRow;
+    ShiftSeries: ShiftSeriesRow;
+    Shifts: ShiftRow;
+    ShiftAssignments: ShiftAssignmentRow;
     AuditLogs: AuditLogRow;
     Equipment: EquipmentRow;
     EquipmentInstances: EquipmentInstancesRow;

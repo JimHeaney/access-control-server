@@ -67,6 +67,8 @@ import { ThemeTypeDefs } from "./schemas/themeSchema.js";
 import ThemeResolver from "./resolvers/themeResolver.js";
 import { SiteBrandingTypeDefs } from "./schemas/siteBrandingSchema.js";
 import SiteBrandingResolver from "./resolvers/siteBrandingResolver.js";
+import { ShiftsTypeDefs } from "./schemas/shiftsSchema.js";
+import ShiftsResolver from "./resolvers/shiftsResolver.js";
 
 // for custom scalars such as Date
 const resolveFunctions = {
@@ -108,7 +110,8 @@ export const schema = makeExecutableSchema({
     MaintenanceTicketTypeDefs,
     DeviceTypeDefs,
     ThemeTypeDefs,
-    SiteBrandingTypeDefs
+    SiteBrandingTypeDefs,
+    ShiftsTypeDefs
   ],
   resolvers: [
     resolveFunctions,
@@ -142,6 +145,7 @@ export const schema = makeExecutableSchema({
     MaintenanceTicketResolver,
     DeviceResolver,
     ThemeResolver,
-    SiteBrandingResolver
+    SiteBrandingResolver,
+    ShiftsResolver
   ]
 });
