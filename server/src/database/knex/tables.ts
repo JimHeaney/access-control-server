@@ -782,6 +782,13 @@ export interface SiteBrandingRow {
   overrides: object;
 }
 
+export interface UploadedFileRow {
+  id: string;
+  contentType: string;
+  data: Buffer;
+  createdAt: Date;
+}
+
 declare module "knex/types/tables.js" {
   interface Tables {
     AuditLogs: AuditLogRow;
@@ -838,5 +845,6 @@ declare module "knex/types/tables.js" {
     FirmwareLocations: FirmwareLocationRow;
     Themes: ThemeRow;
     SiteBranding: SiteBrandingRow;
+    UploadedFiles: UploadedFileRow;
   }
 }

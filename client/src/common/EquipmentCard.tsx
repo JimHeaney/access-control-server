@@ -64,7 +64,7 @@ const EquipmentCard = memo(function EquipmentCard(props: EquipmentCardProps) {
                 <Box width="200px" height="200px">
                   <CardMedia
                     component="img"
-                    image={makeCDNLink(props.equipment.imageUrl, "user-uploads/")}
+                    image={makeCDNLink(props.equipment.imageUrl)}
                     alt={`Picture of ${props.equipment.name}`}
                     sx={{ width: "200px", height: "200px", backgroundColor: "lightgray" }}
                   />
