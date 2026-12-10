@@ -128,6 +128,7 @@ export const GET_USER = gql`
       firstName
       lastName
       pronouns      
+      preferredName
       profilePicture
       college
       expectedGraduation
@@ -214,6 +215,14 @@ export const UPDATE_STUDENT_PROFILE = gql`
       college: $college
       expectedGraduation: $expectedGraduation
     ) {
+      id
+    }
+  }
+`;
+
+export const SET_USER_PREFERRED_NAME = gql`
+  mutation SetUserPreferredName($userID: ID!, $preferredName: String) {
+    setUserPreferredName(userID: $userID, preferredName: $preferredName) {
       id
     }
   }

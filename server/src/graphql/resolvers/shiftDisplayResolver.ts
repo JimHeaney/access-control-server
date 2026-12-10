@@ -5,6 +5,7 @@ import * as ShiftDisplayRepo from "../../database/repositories/Shifts/ShiftDispl
 import * as UserRepo from "../../database/repositories/Users/UserRepository.js";
 import * as MakerspaceRepo from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
 import { openSegmentsAhead, selectCurrent, selectUpcoming } from "../../shifts/shiftDisplayLogic.js";
+import { displayFirstName } from "../../users/preferredName.js";
 
 const DEFAULT_LOOKAHEAD_MINUTES = 60;
 const MAX_LOOKAHEAD_MINUTES = 24 * 60;
@@ -44,7 +45,7 @@ const ShiftDisplayResolver = {
         const tags = await ShiftRepo.getUserTags(a.userID, args.makerspaceID);
         staff.push({
           userID: user.id,
-          firstName: user.firstName,
+          firstName: displayFirstName(user),
           pronouns: user.pronouns ?? null,
           profilePicture: user.profilePictureID ?? null,
           lastInitial: (user.lastName ?? "").charAt(0).toUpperCase(),

@@ -46,7 +46,7 @@ export const ShiftDisplayTypeDefs = gql`
   }
 
   extend type Query {
-    "Public: who is on shift right now in a makerspace (accepted assignments only)"
+    "Public: who is on shift right now in a makerspace"
     onShiftNow(makerspaceID: Int!): [OnShiftStaff!]!
 
     """

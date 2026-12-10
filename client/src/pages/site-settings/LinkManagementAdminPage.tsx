@@ -1,4 +1,5 @@
-import { Button, Card, Grid, Link, Stack, Typography } from "@mui/material";
+import { Button, Card, Divider, Grid, Link, Stack, Typography } from "@mui/material";
+import DisplayPageLinks from "./DisplayPageLinks";
 import RequestWrapper2 from "../../common/RequestWrapper2";
 import CreateCustomUrlModal from "./CreateCustomUrlModal";
 import DeleteCustomUrlModal from "./DeleteCustomUrlModal";
@@ -103,6 +104,8 @@ export default function LinkManagementAdminPage() {
         );
       }} />
 
+      <DisplayPageLinks />
+      <Divider />
       <DeleteCustomUrlModal open={deleteCustomUrlModal} onClose={() => setDeleteCustomUrlModal(false)} id={deleteUrl.id} shortUrl={deleteUrl.shortUrl} />
       <CreateCustomUrlModal open={createCustomUrlModal} onClose={() => setCreateCustomUrlModal(false)} />
       <UpdateCustomUrlModal open={updateCustomUrlModal} onClose={() => setUpdateCustomUrlModal(false)} id={updateUrl.id} shortUrl={updateUrl.shortUrl} longUrl={updateUrl.longUrl} />

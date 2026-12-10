@@ -296,6 +296,7 @@ export interface UserRow {
   forceArchive: boolean | null;
   /** UploadedFiles id of the user's profile picture. Null falls back to initials */
   profilePictureID: string | null;
+  preferredName: string | null;
 }
 
 export interface ReaderRow {

@@ -23,7 +23,7 @@ function PersonRow({ entry, showMakerspace }: { entry: ShiftOverviewEntry, showM
       />
       <Stack>
         <Typography variant="h4" fontWeight="bold">
-          {`${entry.user.firstName} ${entry.user.lastName}`}
+          {`${entry.user.preferredName?.trim() || entry.user.firstName} ${entry.user.lastName}`}
           {entry.status === "pending" && <Chip label="Unconfirmed" color="warning" size="small" sx={{ ml: 1 }} />}
         </Typography>
         <Typography variant="h6" color="text.secondary">

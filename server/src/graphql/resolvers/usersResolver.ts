@@ -16,6 +16,7 @@ import { UserRow } from "../../database/knex/tables.js";
 import { User } from "../../database/models/users/User.js";
 import { GraphQLError } from "graphql";
 import { getFile, isProfilePictureType } from "../../database/repositories/Files/FileRepository.js";
+import { normalizePreferredName } from "../../users/preferredName.js";
 
 const UsersResolvers = {
   User: {
@@ -281,6 +282,19 @@ const UsersResolvers = {
       isStaff(async (_executingUser: any) => {
         const userSubject = await UserRepo.setNotes(Number(args.userID), args.notes);
         return userSubject;
+      }),
+
+    setUserPreferredName: async (
+      _parent: any,
+      args: { userID: string, preferredName?: string | null },
+      { ifStaffOrSelf }: ApolloContext
+    ) =>
+      ifStaffOrSelf(Number(args.userID), async () => {
+        const normalized = normalizePreferredName(args.preferredName);
+        if (!normalized.ok) {
+          throw new GraphQLError(normalized.message);
+        }
+        return await UserRepo.setPreferredName(Number(args.userID), normalized.value);
       }),
 
     setUserProfilePicture: async (

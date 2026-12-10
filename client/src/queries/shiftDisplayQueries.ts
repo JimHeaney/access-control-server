@@ -30,7 +30,7 @@ export interface ShiftOverviewEntry {
   start: string;
   end: string;
   status: "pending" | "accepted";
-  user: { id: string, firstName: string, lastName: string, pronouns: string | null, profilePicture: string | null };
+  user: { id: string, firstName: string, lastName: string, preferredName: string | null, pronouns: string | null, profilePicture: string | null };
 }
 
 export interface OpenShiftEntry {
@@ -63,6 +63,7 @@ const ENTRY_FIELDS = `
     id
     firstName
     lastName
+    preferredName
     pronouns
     profilePicture
   }
