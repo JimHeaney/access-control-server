@@ -15,6 +15,7 @@ interface ShiftDialogProps {
   shift: Shift;
   userID: number;
   isManager: boolean;
+  canClaim: boolean;
   settings: ShiftSettings;
   onClose: () => void;
   onEdit: () => void;
@@ -26,7 +27,7 @@ function showWarnings(warnings: ShiftWarning[] | undefined) {
   (warnings ?? []).forEach((w) => toast.warning(w.message, { autoClose: 10000 }));
 }
 
-export default function ShiftDialog({ shift, userID, isManager, settings, onClose, onEdit }: ShiftDialogProps) {
+export default function ShiftDialog({ shift, userID, isManager, canClaim, settings, onClose, onEdit }: ShiftDialogProps) {
   const opts = { refetchQueries: REFETCH, awaitRefetchQueries: true };
   const onError = (e: Error) => toast.error(e.message);
 
@@ -149,7 +150,7 @@ export default function ShiftDialog({ shift, userID, isManager, settings, onClos
               ) : (
                 <Typography>{formatRange(new Date(segments[0].start), new Date(segments[0].end))}</Typography>
               )}
-              <Stack direction="row" spacing={1}>
+              {canClaim ? <Stack direction="row" spacing={1}>
                 <FormControl size="small" fullWidth>
                   <InputLabel>From</InputLabel>
                   <Select label="From" value={claimStart} onChange={(e) => setClaimStart(Number(e.target.value))}>
@@ -162,11 +163,10 @@ export default function ShiftDialog({ shift, userID, isManager, settings, onClos
                     {options.map((d, i) => i > claimStart ? <MenuItem key={i} value={i}>{timeLabel(d)}</MenuItem> : null)}
                   </Select>
                 </FormControl>
-              </Stack>
-              <Button variant="contained" onClick={doClaim}>Claim selected time</Button>
-              {shift.requiredTag && !isManager
-                ? <Alert severity="info">Only staff tagged "{shift.requiredTag.name}" can claim this shift.</Alert>
-                : null}
+              </Stack> : null}
+              {canClaim
+                ? <Button variant="contained" onClick={doClaim}>Claim selected time</Button>
+                : <Alert severity="info">Only staff tagged "{shift.requiredTag?.name}" can claim this shift.</Alert>}
             </>
           ) : null}
 

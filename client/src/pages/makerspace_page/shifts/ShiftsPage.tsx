@@ -26,6 +26,7 @@ const localizer = dateFnsLocalizer({
 interface ShiftEvent {
   shift: Shift;
   kind: "assigned" | "open";
+  claimable: boolean;
   mine: boolean;
   pending: boolean;
   title: string;
@@ -96,24 +97,25 @@ export default function ShiftsPage() {
         const mine = a.userID === userID;
         if (mineOnly && !mine) return;
         events.push({
-          shift, kind: "assigned", mine, pending: mine && a.status === "pending",
+          shift, kind: "assigned", claimable: false, mine, pending: mine && a.status === "pending",
           title: `${label}: ${personName(a.user)}`,
           start: new Date(a.start), end: new Date(a.end),
         });
       });
       const claimableByMe = manager || !shift.requiredTag || myTagIDs.includes(shift.requiredTag.id);
       if (mineOnly && !claimableByMe) return;
+      const need = shift.requiredTag ? ` (requires ${shift.requiredTag.name})` : "";
       shift.openSegments.forEach((seg) => {
         events.push({
-          shift, kind: "open", mine: false, pending: false,
-          title: `${label}: Open`,
+          shift, kind: "open", claimable: claimableByMe, mine: false, pending: false,
+          title: claimableByMe ? `${label}: Open` : `${label}: Open${need}`,
           start: new Date(seg.start), end: new Date(seg.end),
         });
       });
     });
 
   function eventStyle(event: ShiftEvent) {
-    let background = event.kind === "open" ? "#d32f2f" : "#2e7d32";
+    let background = event.kind === "open" ? (event.claimable ? "#d32f2f" : "#757575") : "#2e7d32";
     if (event.pending) background = "#9c27b0";
     return { style: { background, border: event.mine ? "2px solid #000" : "none", fontSize: "0.8rem" } };
   }
@@ -157,6 +159,7 @@ export default function ShiftsPage() {
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Chip size="small" label="Claimed" sx={{ background: "#2e7d32", color: "white" }} />
           <Chip size="small" label="Open to claim" sx={{ background: "#d32f2f", color: "white" }} />
+          <Chip size="small" label="Open, tag required" sx={{ background: "#757575", color: "white" }} />
           <Chip size="small" label="Awaiting your response" sx={{ background: "#9c27b0", color: "white" }} />
         </Stack>
       </Stack>
@@ -189,6 +192,7 @@ export default function ShiftsPage() {
           shift={shifts.find((s) => s.id === selected.id) ?? selected}
           userID={userID}
           isManager={manager}
+          canClaim={manager || !selected.requiredTag || myTagIDs.includes(selected.requiredTag.id)}
           settings={settings}
           onClose={() => setSelected(null)}
           onEdit={() => { setEditing(selected); setSelected(null); }}
