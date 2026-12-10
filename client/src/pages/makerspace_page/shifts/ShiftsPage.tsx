@@ -2,18 +2,18 @@ import { useMemo, useState } from "react";
 import { Calendar, dateFnsLocalizer, SlotInfo, View, Views } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { useParams } from "react-router-dom";
-import { Alert, Box, Button, Chip, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControl, InputLabel, MenuItem, Select, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { addDays, endOfMonth, endOfWeek, format, getDay, parse, startOfMonth, startOfWeek } from "date-fns";
 import { enUS } from "date-fns/locale";
 import { useQuery } from "@apollo/client/react";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
 import { isManagerFor } from "../../../common/PrivilegeUtils";
-import { GET_SHIFT_SETTINGS, GET_SHIFT_WARNINGS, GET_SHIFTS } from "../../../queries/shiftQueries";
+import { GET_SHIFT_SETTINGS, GET_SHIFT_TAGS, GET_SHIFT_WARNINGS, GET_SHIFTS, GET_USER_SHIFT_TAGS } from "../../../queries/shiftQueries";
 import { GET_MAKERSPACE_DEFAULT_HOURS, GET_MAKERSPACE_SPECIAL_HOURS } from "../ManageMakerspaceHours";
 import { MakerspaceDefaultHours } from "../../../types/MakerspaceHours";
 import ShiftDialog from "./ShiftDialog";
 import ShiftFormDialog, { ShiftTagManager } from "./ShiftFormDialog";
-import { Shift, ShiftSettings, ShiftWarning, SpecialHours, openWindowForDay, personName } from "./shiftUtils";
+import { Shift, ShiftSettings, ShiftTag, ShiftWarning, SpecialHours, openWindowForDay, personName } from "./shiftUtils";
 
 const localizer = dateFnsLocalizer({
   format,
@@ -25,6 +25,9 @@ const localizer = dateFnsLocalizer({
 
 interface ShiftEvent {
   shift: Shift;
+  kind: "assigned" | "open";
+  mine: boolean;
+  pending: boolean;
   title: string;
   start: Date;
   end: Date;
@@ -50,6 +53,7 @@ export default function ShiftsPage() {
   const [date, setDate] = useState(new Date());
   const [view, setView] = useState<View>(Views.WEEK);
   const [mineOnly, setMineOnly] = useState(false);
+  const [tagFilter, setTagFilter] = useState<string>("");
   const [selected, setSelected] = useState<Shift | null>(null);
   const [editing, setEditing] = useState<Shift | null>(null);
   const [creating, setCreating] = useState<{ start: Date, end: Date } | null>(null);
@@ -61,7 +65,7 @@ export default function ShiftsPage() {
   const settings: ShiftSettings | undefined = (settingsResult.data as any)?.shiftSettings;
 
   const shiftsResult = useQuery(GET_SHIFTS, {
-    variables: { makerspaceID, start: range.start.toISOString(), end: range.end.toISOString(), mineOnly },
+    variables: { makerspaceID, start: range.start.toISOString(), end: range.end.toISOString() },
     fetchPolicy: "cache-and-network",
   });
   const shifts: Shift[] = (shiftsResult.data as any)?.shifts ?? [];
@@ -72,33 +76,47 @@ export default function ShiftsPage() {
   });
   const warnings: ShiftWarning[] = (warningsResult.data as any)?.shiftWarnings ?? [];
 
+  const tagsResult = useQuery(GET_SHIFT_TAGS, { variables: { makerspaceID } });
+  const allTags: ShiftTag[] = (tagsResult.data as any)?.shiftTags ?? [];
+  const myTagsResult = useQuery(GET_USER_SHIFT_TAGS, { variables: { userID, makerspaceID } });
+  const myTagIDs: number[] = ((myTagsResult.data as any)?.userShiftTags ?? []).map((t: ShiftTag) => t.id);
+
   const defaultHoursResult = useQuery(GET_MAKERSPACE_DEFAULT_HOURS, { variables: { makerspaceID } });
   const specialHoursResult = useQuery(GET_MAKERSPACE_SPECIAL_HOURS, { variables: { makerspaceID } });
   const defaultHours: MakerspaceDefaultHours[] = (defaultHoursResult.data as any)?.makerspaceDefaultHours ?? [];
   const specialHours: SpecialHours[] = (specialHoursResult.data as any)?.makerspaceSpecialHours ?? [];
 
-  const events: ShiftEvent[] = shifts.map((shift) => {
-    const names = Array.from(new Set(shift.assignments.map((a) => personName(a.user))));
-    const label = shift.title || "Shift";
-    const who = names.length ? names.join(", ") : "Open";
-    return {
-      shift,
-      title: `${label}: ${who}${shift.openSegments.length && names.length ? " (+open)" : ""}`,
-      start: new Date(shift.start),
-      end: new Date(shift.end),
-    };
-  });
+  // Each shift is drawn as one block per assigned range plus one per unclaimed gap
+  const events: ShiftEvent[] = [];
+  shifts
+    .filter((shift) => !tagFilter || String(shift.requiredTag?.id ?? "") === tagFilter)
+    .forEach((shift) => {
+      const label = shift.title || "Shift";
+      shift.assignments.forEach((a) => {
+        const mine = a.userID === userID;
+        if (mineOnly && !mine) return;
+        events.push({
+          shift, kind: "assigned", mine, pending: mine && a.status === "pending",
+          title: `${label}: ${personName(a.user)}`,
+          start: new Date(a.start), end: new Date(a.end),
+        });
+      });
+      const claimableByMe = manager || !shift.requiredTag || myTagIDs.includes(shift.requiredTag.id);
+      if (mineOnly && !claimableByMe) return;
+      shift.openSegments.forEach((seg) => {
+        events.push({
+          shift, kind: "open", mine: false, pending: false,
+          title: `${label}: Open`,
+          start: new Date(seg.start), end: new Date(seg.end),
+        });
+      });
+    });
 
   function eventStyle(event: ShiftEvent) {
-    const s = event.shift;
-    const mine = s.assignments.some((a) => a.userID === userID);
-    const pendingMine = s.assignments.some((a) => a.userID === userID && a.status === "pending");
-    let background = "#2e7d32";
-    if (s.openSegments.length > 0) background = s.assignments.length ? "#ed6c02" : "#d32f2f";
-    if (pendingMine) background = "#9c27b0";
-    return { style: { background, border: mine ? "2px solid #000" : "none", fontSize: "0.8rem" } };
+    let background = event.kind === "open" ? "#d32f2f" : "#2e7d32";
+    if (event.pending) background = "#9c27b0";
+    return { style: { background, border: event.mine ? "2px solid #000" : "none", fontSize: "0.8rem" } };
   }
-
   // Highlight the makerspace's open hours behind the shifts
   function slotStyle(slot: Date) {
     const window = openWindowForDay(slot, defaultHours, specialHours);
@@ -127,14 +145,19 @@ export default function ShiftsPage() {
           <ToggleButton value="all">All shifts</ToggleButton>
           <ToggleButton value="mine">My shifts</ToggleButton>
         </ToggleButtonGroup>
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel shrink>Filter by tag</InputLabel>
+          <Select label="Filter by tag" notched displayEmpty value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
+            <MenuItem value="">All shifts</MenuItem>
+            {allTags.map((t) => <MenuItem key={t.id} value={String(t.id)}>{t.name}</MenuItem>)}
+          </Select>
+        </FormControl>
         {manager ? <Button variant="contained" onClick={() => setCreating({ start: new Date(), end: new Date(Date.now() + 4 * 3600000) })}>New shift</Button> : null}
         {manager ? <Button onClick={() => setTagsOpen(true)}>Tags</Button> : null}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip size="small" label="Covered" sx={{ background: "#2e7d32", color: "white" }} />
-          <Chip size="small" label="Partly open" sx={{ background: "#ed6c02", color: "white" }} />
-          <Chip size="small" label="Open" sx={{ background: "#d32f2f", color: "white" }} />
+          <Chip size="small" label="Claimed" sx={{ background: "#2e7d32", color: "white" }} />
+          <Chip size="small" label="Open to claim" sx={{ background: "#d32f2f", color: "white" }} />
           <Chip size="small" label="Awaiting your response" sx={{ background: "#9c27b0", color: "white" }} />
-          <Chip size="small" label="Makerspace open hours" sx={{ background: "rgba(25, 118, 210, 0.25)" }} />
         </Stack>
       </Stack>
 
