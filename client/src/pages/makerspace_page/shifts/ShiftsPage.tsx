@@ -12,6 +12,7 @@ import { GET_SHIFT_SETTINGS, GET_SHIFT_TAGS, GET_SHIFT_WARNINGS, GET_SHIFTS, GET
 import { GET_MAKERSPACE_DEFAULT_HOURS, GET_MAKERSPACE_SPECIAL_HOURS } from "../ManageMakerspaceHours";
 import { MakerspaceDefaultHours } from "../../../types/MakerspaceHours";
 import ShiftDialog from "./ShiftDialog";
+import { ShiftBlock, SummaryDialog, SummaryEvent, SummaryEventContent, summarizeBlocks } from "./ShiftSummary";
 import ShiftFormDialog, { ShiftTagManager } from "./ShiftFormDialog";
 import { Shift, ShiftSettings, ShiftTag, ShiftWarning, SpecialHours, openWindowForDay, personName } from "./shiftUtils";
 
@@ -22,17 +23,6 @@ const localizer = dateFnsLocalizer({
   getDay,
   locales: { "en-US": enUS },
 });
-
-interface ShiftEvent {
-  shift: Shift;
-  kind: "assigned" | "open";
-  claimable: boolean;
-  mine: boolean;
-  pending: boolean;
-  title: string;
-  start: Date;
-  end: Date;
-}
 
 function rangeFor(date: Date, view: View) {
   if (view === Views.MONTH) {
@@ -54,6 +44,8 @@ export default function ShiftsPage() {
   const [date, setDate] = useState(new Date());
   const [view, setView] = useState<View>(Views.WEEK);
   const [mineOnly, setMineOnly] = useState(false);
+  const [detailed, setDetailed] = useState(false);
+  const [summarySel, setSummarySel] = useState<SummaryEvent | null>(null);
   const [tagFilter, setTagFilter] = useState<string>("");
   const [selected, setSelected] = useState<Shift | null>(null);
   const [editing, setEditing] = useState<Shift | null>(null);
@@ -88,7 +80,7 @@ export default function ShiftsPage() {
   const specialHours: SpecialHours[] = (specialHoursResult.data as any)?.makerspaceSpecialHours ?? [];
 
   // Each shift is drawn as one block per assigned range plus one per unclaimed gap
-  const events: ShiftEvent[] = [];
+  const blocks: ShiftBlock[] = [];
   shifts
     .filter((shift) => !tagFilter || String(shift.requiredTag?.id ?? "") === tagFilter)
     .forEach((shift) => {
@@ -96,8 +88,8 @@ export default function ShiftsPage() {
       shift.assignments.forEach((a) => {
         const mine = a.userID === userID;
         if (mineOnly && !mine) return;
-        events.push({
-          shift, kind: "assigned", claimable: false, mine, pending: mine && a.status === "pending",
+        blocks.push({
+          shift, kind: "assigned", claimable: false, mine, personID: a.userID, personName: personName(a.user), pending: mine && a.status === "pending",
           title: `${label}: ${personName(a.user)}`,
           start: new Date(a.start), end: new Date(a.end),
         });
@@ -106,7 +98,7 @@ export default function ShiftsPage() {
       if (mineOnly && !claimableByMe) return;
       const need = shift.requiredTag ? ` (requires ${shift.requiredTag.name})` : "";
       shift.openSegments.forEach((seg) => {
-        events.push({
+        blocks.push({
           shift, kind: "open", claimable: claimableByMe, mine: false, pending: false,
           title: claimableByMe ? `${label}: Open` : `${label}: Open${need}`,
           start: new Date(seg.start), end: new Date(seg.end),
@@ -114,7 +106,13 @@ export default function ShiftsPage() {
       });
     });
 
-  function eventStyle(event: ShiftEvent) {
+  const events: (ShiftBlock | SummaryEvent)[] = detailed ? blocks : summarizeBlocks(blocks);
+
+  function eventStyle(event: ShiftBlock | SummaryEvent) {
+    if ("summary" in event) {
+      const background = event.openCount === 0 ? "#2e7d32" : event.people.length === 0 ? "#d32f2f" : "#ed6c02";
+      return { style: { background, border: event.mine ? "2px solid #000" : "none", fontSize: "0.8rem" } };
+    }
     let background = event.kind === "open" ? (event.claimable ? "#d32f2f" : "#757575") : "#2e7d32";
     if (event.pending) background = "#9c27b0";
     return { style: { background, border: event.mine ? "2px solid #000" : "none", fontSize: "0.8rem" } };
@@ -154,10 +152,15 @@ export default function ShiftsPage() {
             {allTags.map((t) => <MenuItem key={t.id} value={String(t.id)}>{t.name}</MenuItem>)}
           </Select>
         </FormControl>
+        <ToggleButtonGroup size="small" exclusive value={detailed ? "detailed" : "summary"} onChange={(_, v) => v && setDetailed(v === "detailed")}>
+          <ToggleButton value="summary">Summary</ToggleButton>
+          <ToggleButton value="detailed">Detailed</ToggleButton>
+        </ToggleButtonGroup>
         {manager ? <Button variant="contained" onClick={() => setCreating({ start: new Date(), end: new Date(Date.now() + 4 * 3600000) })}>New shift</Button> : null}
         {manager ? <Button onClick={() => setTagsOpen(true)}>Tags</Button> : null}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip size="small" label="Claimed" sx={{ background: "#2e7d32", color: "white" }} />
+          <Chip size="small" label={detailed ? "Claimed" : "Fully staffed"} sx={{ background: "#2e7d32", color: "white" }} />
+          {detailed ? null : <Chip size="small" label="Some open" sx={{ background: "#ed6c02", color: "white" }} />}
           <Chip size="small" label="Open to claim" sx={{ background: "#d32f2f", color: "white" }} />
           <Chip size="small" label="Open, tag required" sx={{ background: "#757575", color: "white" }} />
           <Chip size="small" label="Awaiting your response" sx={{ background: "#9c27b0", color: "white" }} />
@@ -179,13 +182,21 @@ export default function ShiftsPage() {
           onView={setView}
           selectable={manager}
           onSelectSlot={onSelectSlot}
-          onSelectEvent={(e: ShiftEvent) => setSelected(e.shift)}
+          components={{ event: ({ event }: { event: any }) => "summary" in event ? <SummaryEventContent event={event} /> : <span>{event.title}</span> }}
+          onSelectEvent={(e: ShiftBlock | SummaryEvent) => "summary" in e ? setSummarySel(e) : setSelected(e.shift)}
           eventPropGetter={eventStyle}
           slotPropGetter={slotStyle}
           scrollToTime={new Date(1970, 1, 1, 7)}
         />
       </Box>
 
+      {summarySel ? (
+        <SummaryDialog
+          event={summarySel}
+          onClose={() => setSummarySel(null)}
+          onSelectShift={(s) => { setSummarySel(null); setSelected(s); }}
+        />
+      ) : null}
       {selected && settings ? (
         <ShiftDialog
           // Re-read from the latest query data so the dialog reflects changes
