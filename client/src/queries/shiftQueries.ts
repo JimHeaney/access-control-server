@@ -125,6 +125,24 @@ export const DELETE_SHIFT_TAG = gql`
   }
 `;
 
+export const GET_MY_SHIFT_CALENDAR_TOKEN = gql`
+  query MyShiftCalendarToken {
+    myShiftCalendarToken
+  }
+`;
+
+export const REGENERATE_SHIFT_CALENDAR_TOKEN = gql`
+  mutation RegenerateShiftCalendarToken {
+    regenerateShiftCalendarToken
+  }
+`;
+
+export const REVOKE_SHIFT_CALENDAR_TOKEN = gql`
+  mutation RevokeShiftCalendarToken {
+    revokeShiftCalendarToken
+  }
+`;
+
 export const SET_USER_SHIFT_TAGS = gql`
   mutation SetUserShiftTags($userID: Int!, $makerspaceID: Int!, $tagIDs: [Int!]!) {
     setUserShiftTags(userID: $userID, makerspaceID: $makerspaceID, tagIDs: $tagIDs) { id name }

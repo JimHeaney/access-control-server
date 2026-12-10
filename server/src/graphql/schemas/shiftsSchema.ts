@@ -106,6 +106,8 @@ export const ShiftsTypeDefs = gql`
     userShiftTags(userID: Int!, makerspaceID: Int!): [ShiftTag!]!
     "Workload warnings for the given person (default: you) within the weeks touching the range. Others require manager."
     shiftWarnings(makerspaceID: Int!, start: DateTime!, end: DateTime!, userID: Int): [ShiftWarning!]!
+    "Your secret calendar subscription token, or null if you have no subscription link"
+    myShiftCalendarToken: String
   }
 
   extend type Mutation {
@@ -128,5 +130,10 @@ export const ShiftsTypeDefs = gql`
     createShiftTag(makerspaceID: Int!, name: String!): ShiftTag!
     deleteShiftTag(id: Int!): Int!
     setUserShiftTags(userID: Int!, makerspaceID: Int!, tagIDs: [Int!]!): [ShiftTag!]!
+
+    "Creates your calendar subscription token, replacing any existing one (the old link stops working)"
+    regenerateShiftCalendarToken: String!
+    "Stops your calendar subscription link from working"
+    revokeShiftCalendarToken: Boolean!
   }
 `;
