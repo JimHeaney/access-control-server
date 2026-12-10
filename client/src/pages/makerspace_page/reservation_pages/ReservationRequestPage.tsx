@@ -163,6 +163,9 @@ export default function ReservationRequestPage() {
     }
   }
 
+  // Held here (above the data wrappers) so navigation survives the calendar remounting during refetches
+  const [targetDay, setTargetDay] = useState(new Date());
+
   function handleRangeChange(dates: Date[]) {
     getReservationsResult.refetch({
       range: {
@@ -311,6 +314,8 @@ export default function ReservationRequestPage() {
                 >
                   <DnDCalendar
                     localizer={localizer}
+                    date={targetDay}
+                    onNavigate={setTargetDay}
                     defaultView={"week"}
                     views={["week"]}
                     selectable={true}
