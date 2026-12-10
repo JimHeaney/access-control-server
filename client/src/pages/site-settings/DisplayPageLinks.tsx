@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import RequestWrapper2 from "../../common/RequestWrapper2";
 import { siteBaseUrl, useBranding } from "../../common/BrandingProvider";
 import { GET_MAKERSPACES } from "../../queries/makerspaceQueries";
+import { buildAppUrl } from "../../common/appUrl";
 
 interface DisplayPage {
   title: string;
@@ -43,6 +44,7 @@ export default function DisplayPageLinks() {
   const branding = useBranding();
   const makerspacesResult = useQuery(GET_MAKERSPACES);
   const base = siteBaseUrl(branding.siteDomain);
+  const basePath = import.meta.env.BASE_URL || "/app";
 
   return (
     <Stack spacing={2}>
@@ -69,10 +71,10 @@ export default function DisplayPageLinks() {
                       ? makerspaces.map((m) => (
                         <Stack key={m.id}>
                           <Typography variant="caption" color="text.secondary">{m.name}</Typography>
-                          <CopyLink url={`${base}${page.path.replace(":makerspaceID", String(m.id))}`} />
+                          <CopyLink url={buildAppUrl(base, basePath, page.path.replace(":makerspaceID", String(m.id)))} />
                         </Stack>
                       ))
-                      : <CopyLink url={`${base}${page.path}`} />}
+                      : <CopyLink url={buildAppUrl(base, basePath, page.path)} />}
                   </Stack>
                 </Card>
               </Grid>
