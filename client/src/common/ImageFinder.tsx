@@ -12,12 +12,12 @@ export function makeCDNLink(image: string|undefined|null){
     if (/^(https?:)?\/\//.test(image) || image.startsWith("/")) {
         return image;
     }
-    return import.meta.env.VITE_ORIGIN + "/api/files/" + image;
+    return import.meta.env.VITE_ORIGIN + "/api/uploads/" + image;
 }
 
 /**
  * Site-relative link to an uploaded file, for content (like trainings) that stores a link rather than an id
  */
 export function uploadedFileLink(id: string){
-    return "/api/files/" + id;
+    return "/api/uploads/" + id;
 }

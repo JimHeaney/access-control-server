@@ -575,7 +575,7 @@ async function startServer() {
   });
 
   // Files are public (like the CDN they replace); ids are unguessable and content never changes
-  app.get("/api/files/:id", async function (req, res) {
+  app.get("/api/uploads/:id", async function (req, res) {
     const id = req.params.id;
     if (!FILE_ID_PATTERN.test(id)) {
       return res.status(404).send();
