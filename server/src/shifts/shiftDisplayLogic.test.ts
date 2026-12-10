@@ -8,14 +8,13 @@ const a = (userID: number, start: string, end: string, status = "accepted") => (
 
 test("selectCurrent covers start inclusive, end exclusive", () => {
   const list = [a(1, "10:00", "12:00"), a(2, "12:00", "14:00")];
-  assert.deepEqual(selectCurrent(list, at("12:00"), false).map((x) => x.userID), [2]);
-  assert.deepEqual(selectCurrent(list, at("10:00"), false).map((x) => x.userID), [1]);
+  assert.deepEqual(selectCurrent(list, at("12:00")).map((x) => x.userID), [2]);
+  assert.deepEqual(selectCurrent(list, at("10:00")).map((x) => x.userID), [1]);
 });
 
-test("selectCurrent can restrict to accepted assignments", () => {
+test("selectCurrent includes pending assignments (regression: public page showed nobody on shift)", () => {
   const list = [a(1, "10:00", "12:00", "pending"), a(2, "10:00", "12:00")];
-  assert.deepEqual(selectCurrent(list, at("11:00"), true).map((x) => x.userID), [2]);
-  assert.equal(selectCurrent(list, at("11:00"), false).length, 2);
+  assert.deepEqual(selectCurrent(list, at("11:00")).map((x) => x.userID), [1, 2]);
 });
 
 test("selectUpcoming only includes starts within the window", () => {

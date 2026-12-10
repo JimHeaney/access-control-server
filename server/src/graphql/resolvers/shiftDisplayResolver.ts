@@ -31,7 +31,7 @@ const ShiftDisplayResolver = {
       const now = new Date();
       const assignments = (await ShiftDisplayRepo.getAssignmentsInRange([args.makerspaceID], { start: now, end: new Date(now.getTime() + 1) }))
         .map((a) => ({ ...a, start: a.startTime, end: a.endTime }));
-      const current = selectCurrent(assignments, now, true);
+      const current = selectCurrent(assignments, now);
 
       const seen = new Set<number>();
       const staff = [];
@@ -112,7 +112,7 @@ const ShiftDisplayResolver = {
 
       return {
         now,
-        current: await withUser(selectCurrent(display, now, false)),
+        current: await withUser(selectCurrent(display, now)),
         upcoming: await withUser(selectUpcoming(display, now, windowMs)),
         openShifts
       };

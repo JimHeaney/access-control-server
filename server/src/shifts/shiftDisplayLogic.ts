@@ -20,12 +20,12 @@ export function isActiveAt(a: TimeRange, now: Date): boolean {
 }
 
 /**
- * Assignments covering "now". The public page only shows people who have accepted,
- * since a pending assignment may still be rejected.
+ * Assignments covering "now". Pending assignments (scheduled by a manager, not yet acknowledged by the
+ * staff member) count: they are still scheduled to be on the floor, and are the common case.
  */
-export function selectCurrent<T extends DisplayAssignment>(assignments: T[], now: Date, acceptedOnly: boolean): T[] {
+export function selectCurrent<T extends DisplayAssignment>(assignments: T[], now: Date): T[] {
   return assignments
-    .filter((a) => isActiveAt(a, now) && (!acceptedOnly || a.status === "accepted"))
+    .filter((a) => isActiveAt(a, now))
     .sort((a, b) => a.start.getTime() - b.start.getTime() || a.userID - b.userID);
 }
 

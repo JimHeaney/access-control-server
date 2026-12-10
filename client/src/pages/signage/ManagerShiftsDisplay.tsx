@@ -60,7 +60,7 @@ function OpenShifts({ openShifts, showMakerspace }: { openShifts: OpenShiftEntry
           sx={{ fontSize: o.uncoveredNow ? 36 : 28, alignItems: "center" }}
         >
           <Box fontWeight="bold">
-            {o.uncoveredNow ? "NO COVERAGE NOW" : "Uncovered soon"}
+            {o.uncoveredNow ? "Unfilled now" : "Uncovered soon"}
             {` • ${formatRange(o.start, o.end)}`}
             {showMakerspace && ` • ${o.makerspaceName}`}
             {o.title && ` • ${o.title}`}
@@ -91,9 +91,12 @@ export default function ManagerShiftsDisplay() {
 
       return (
         <Stack p="30px" spacing={3} minHeight="100vh" divider={<Divider flexItem />}>
+          {overview.current.length === 0 && (
+            <Alert severity="error" variant="filled" sx={{ fontSize: 40 }}>No staff are on duty currently</Alert>
+          )}
           <Stack spacing={1.5}>
             <Typography variant="h3" fontWeight="bold" color={overview.openShifts.some((o) => o.uncoveredNow) ? "error" : "primary"}>
-              Coverage gaps
+              {overview.openShifts.some((o) => o.uncoveredNow) ? "Some shifts currently unfilled" : "Coverage gaps"}
             </Typography>
             <OpenShifts openShifts={overview.openShifts} showMakerspace={showMakerspace} />
           </Stack>
