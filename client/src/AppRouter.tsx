@@ -14,6 +14,8 @@ import MakerspacePage from "./pages/makerspace_page/MakerspacePage";
 import AnnouncementsDisplay from "./pages/signage/AnnouncementsDisplay";
 import EventsDisplay from "./pages/signage/EventsDisplay";
 import HoursDisplay from "./pages/signage/HoursDisplay";
+import OnShiftDisplay from "./pages/signage/OnShiftDisplay";
+import ManagerShiftsDisplay from "./pages/signage/ManagerShiftsDisplay";
 import TopNav from "./top_nav/TopNav";
 import QuizPage from "./pages/maker/take_quiz/QuizPage";
 import QuizResults from "./pages/maker/take_quiz/QuizResults";
@@ -126,6 +128,15 @@ export const routes = [
           { path: "/display/announcements", element: <AnnouncementsDisplay /> },
           { path: "/display/hours/:makerspaceID", element: <HoursDisplay /> },
           { path: "/display/events", element: <EventsDisplay /> },
+          { path: "/display/onshift/:makerspaceID", element: <OnShiftDisplay /> },
+          /* Internal, managers only (the server enforces it) */
+          {
+            element: <AuthedRoute />,
+            children: [
+              { path: "/display/shifts", element: <ManagerShiftsDisplay /> },
+              { path: "/display/shifts/:makerspaceID", element: <ManagerShiftsDisplay /> },
+            ],
+          },
         ],
       },
       /* END STATIC DISPLAYS */

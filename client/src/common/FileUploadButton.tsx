@@ -19,6 +19,11 @@ interface FileUploadProps {
   variant?: ButtonOwnProps["variant"];
   text?: string;
   onUpload: (name: string) => void;
+  /** Upload endpoint; defaults to the general staff upload that also accepts PDFs */
+  endpoint?: string;
+  /** File picker filter, e.g. "image/*" */
+  accept?: string;
+  unsupportedMessage?: string;
   width?: string;
   sx?: SxProps;
 }
@@ -29,7 +34,7 @@ export default function FileUploadButton(props: FileUploadProps) {
     if (files === null || files.length < 1) {
       return;
     }
-    const response = await fetch(import.meta.env.VITE_ORIGIN + "/api/uploads/web-content", {
+    const response = await fetch(import.meta.env.VITE_ORIGIN + (props.endpoint ?? "/api/uploads/web-content"), {
       method: "POST",
       headers: {
         "Content-Type": "application/octet-stream"
@@ -38,7 +43,7 @@ export default function FileUploadButton(props: FileUploadProps) {
     });
 
     if (response.status !== 201) {
-      toast.error(`Failed to upload file: ${response.status === 415 ? "unsupported file type (use PNG, JPEG, GIF, WebP or PDF)" : `Code ${response.status}`}`, {
+      toast.error(`Failed to upload file: ${response.status === 415 ? (props.unsupportedMessage ?? "unsupported file type (use PNG, JPEG, GIF, WebP or PDF)") : response.status === 413 ? "file is too large" : `Code ${response.status}`}`, {
         position: "bottom-left",
       });
       return;
@@ -67,6 +72,7 @@ export default function FileUploadButton(props: FileUploadProps) {
       {props.text ?? "Upload files"}
       <VisuallyHiddenInput
         type="file"
+        accept={props.accept}
         onChange={(event) => handleUpload(event.target.files)}
         multiple={false}
       />

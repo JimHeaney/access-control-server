@@ -294,6 +294,8 @@ export interface UserRow {
    * false: never archive no matter what role the user has
    */
   forceArchive: boolean | null;
+  /** UploadedFiles id of the user's profile picture. Null falls back to initials */
+  profilePictureID: string | null;
 }
 
 export interface ReaderRow {

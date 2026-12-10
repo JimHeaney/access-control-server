@@ -212,6 +212,12 @@ export async function setNotes(
   return await getUserByID(userID);
 }
 
+/** Sets (or clears, with null) the user's profile picture */
+export async function setProfilePicture(userID: number, fileID: string | null): Promise<UserRow> {
+  await knex("Users").where({ id: userID }).update({ profilePictureID: fileID });
+  return await getUserByID(userID);
+}
+
 /**
  * Archive a User
  * @param userID ID of user to modify
