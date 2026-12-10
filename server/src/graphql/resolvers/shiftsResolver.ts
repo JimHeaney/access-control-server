@@ -1,4 +1,5 @@
 import { GraphQLError } from "graphql";
+import { randomBytes } from "node:crypto";
 import { ApolloContext, CurrentUser } from "../../context.js";
 import { ShiftAssignmentRow, ShiftRow } from "../../database/knex/tables.js";
 import * as ShiftRepo from "../../database/repositories/Shifts/ShiftRepository.js";
@@ -168,6 +169,10 @@ const ShiftsResolver = {
 
     userShiftTags: async (_parent: any, args: { userID: number, makerspaceID: number }, { isStaffFor }: ApolloContext) => (
       isStaffFor(args.makerspaceID, () => ShiftRepo.getUserTags(args.userID, args.makerspaceID))
+    ),
+
+    myShiftCalendarToken: (_parent: any, _args: any, { ifAuthenticated }: ApolloContext) => ifAuthenticated(
+      async (user: CurrentUser) => (await ShiftRepo.getCalendarToken(user.id)) ?? null
     ),
 
     shiftWarnings: async (
@@ -411,6 +416,21 @@ const ShiftsResolver = {
       }
       return isManagerFor(tag.makerspaceID, () => ShiftRepo.deleteTag(args.id));
     },
+
+    regenerateShiftCalendarToken: (_parent: any, _args: any, { ifAuthenticated }: ApolloContext) => ifAuthenticated(
+      async (user: CurrentUser) => {
+        const token = randomBytes(32).toString("base64url");
+        await ShiftRepo.setCalendarToken(user.id, token);
+        return token;
+      }
+    ),
+
+    revokeShiftCalendarToken: (_parent: any, _args: any, { ifAuthenticated }: ApolloContext) => ifAuthenticated(
+      async (user: CurrentUser) => {
+        await ShiftRepo.deleteCalendarToken(user.id);
+        return true;
+      }
+    ),
 
     setUserShiftTags: async (
       _parent: any,

@@ -835,6 +835,14 @@ export interface ShiftAssignmentRow {
   status: ShiftAssignmentStatus;
 }
 
+export interface ShiftCalendarTokenRow {
+  /** Primary Key */
+  userID: number;
+  /** Unguessable secret embedded in the user's calendar subscription URL */
+  token: string;
+  createdAt: Date;
+}
+
 declare module "knex/types/tables.js" {
   interface Tables {
     ShiftTags: ShiftTagRow;
@@ -842,6 +850,7 @@ declare module "knex/types/tables.js" {
     ShiftSeries: ShiftSeriesRow;
     Shifts: ShiftRow;
     ShiftAssignments: ShiftAssignmentRow;
+    ShiftCalendarTokens: ShiftCalendarTokenRow;
     AuditLogs: AuditLogRow;
     Equipment: EquipmentRow;
     EquipmentInstances: EquipmentInstancesRow;
