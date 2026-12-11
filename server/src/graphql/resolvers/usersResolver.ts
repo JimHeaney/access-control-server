@@ -14,9 +14,14 @@ import { getMakerspaceByID } from "../../database/repositories/Makerspaces/Maker
 import { EntityNotFound } from "../../EntityNotFound.js";
 import { UserRow } from "../../database/knex/tables.js";
 import { User } from "../../database/models/users/User.js";
+import { GraphQLError } from "graphql";
+import { getFile, isProfilePictureType } from "../../database/repositories/Files/FileRepository.js";
+import { normalizePreferredName } from "../../users/preferredName.js";
 
 const UsersResolvers = {
   User: {
+    profilePicture: (parent: { profilePictureID?: string | null }) => parent.profilePictureID ?? null,
+
     //Map holds field to array of Holds
     holds: async (
       parent: { id: string },
@@ -277,6 +282,34 @@ const UsersResolvers = {
       isStaff(async (_executingUser: any) => {
         const userSubject = await UserRepo.setNotes(Number(args.userID), args.notes);
         return userSubject;
+      }),
+
+    setUserPreferredName: async (
+      _parent: any,
+      args: { userID: string, preferredName?: string | null },
+      { ifStaffOrSelf }: ApolloContext
+    ) =>
+      ifStaffOrSelf(Number(args.userID), async () => {
+        const normalized = normalizePreferredName(args.preferredName);
+        if (!normalized.ok) {
+          throw new GraphQLError(normalized.message);
+        }
+        return await UserRepo.setPreferredName(Number(args.userID), normalized.value);
+      }),
+
+    setUserProfilePicture: async (
+      _parent: any,
+      args: { userID: string, fileID?: string | null },
+      { ifStaffOrSelf }: ApolloContext
+    ) =>
+      ifStaffOrSelf(Number(args.userID), async () => {
+        if (args.fileID !== undefined && args.fileID !== null) {
+          const file = await getFile(args.fileID);
+          if (!file || !isProfilePictureType(file.contentType)) {
+            throw new GraphQLError("Profile pictures must be an uploaded PNG, JPEG, GIF or WebP image");
+          }
+        }
+        return await UserRepo.setProfilePicture(Number(args.userID), args.fileID ?? null);
       }),
 
     /**

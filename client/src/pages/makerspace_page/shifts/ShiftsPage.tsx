@@ -14,6 +14,7 @@ import { MakerspaceDefaultHours } from "../../../types/MakerspaceHours";
 import ShiftDialog from "./ShiftDialog";
 import { ShiftBlock, SummaryDialog, SummaryEvent, SummaryEventContent, summarizeBlocks } from "./ShiftSummary";
 import ShiftFormDialog, { ShiftTagManager } from "./ShiftFormDialog";
+import ShiftCalendarDialog from "./ShiftCalendarDialog";
 import { Shift, ShiftSettings, ShiftTag, ShiftWarning, SpecialHours, openWindowForDay, personName } from "./shiftUtils";
 
 const localizer = dateFnsLocalizer({
@@ -51,6 +52,7 @@ export default function ShiftsPage() {
   const [editing, setEditing] = useState<Shift | null>(null);
   const [creating, setCreating] = useState<{ start: Date, end: Date } | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const range = useMemo(() => rangeFor(date, view), [date, view]);
 
@@ -156,6 +158,7 @@ export default function ShiftsPage() {
           <ToggleButton value="summary">Summary</ToggleButton>
           <ToggleButton value="detailed">Detailed</ToggleButton>
         </ToggleButtonGroup>
+        <Button onClick={() => setCalendarOpen(true)}>Add to calendar</Button>
         {manager ? <Button variant="contained" onClick={() => setCreating({ start: new Date(), end: new Date(Date.now() + 4 * 3600000) })}>New shift</Button> : null}
         {manager ? <Button onClick={() => setTagsOpen(true)}>Tags</Button> : null}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -212,6 +215,7 @@ export default function ShiftsPage() {
       {editing ? <ShiftFormDialog makerspaceID={makerspaceID} shift={editing} onClose={() => setEditing(null)} /> : null}
       {creating ? <ShiftFormDialog makerspaceID={makerspaceID} initialStart={creating.start} initialEnd={creating.end} onClose={() => setCreating(null)} /> : null}
       {tagsOpen ? <ShiftTagManager makerspaceID={makerspaceID} onClose={() => setTagsOpen(false)} /> : null}
+      {calendarOpen ? <ShiftCalendarDialog onClose={() => setCalendarOpen(false)} /> : null}
     </Box>
   );
 }

@@ -27,6 +27,7 @@ import { getPassedTrainingsDaysAgo as getExpiringPassedTrainingsDaysAgo, purgeEx
 import * as Emailer from "./integrations/email/email.js"
 import { pingAtrium } from "./integrations/atrium-integration/atrium.js";
 import { detectContentType, FILE_ID_PATTERN, getFile, MAX_UPLOAD_BYTES, storeFile } from "./database/repositories/Files/FileRepository.js";
+import { MAX_PROFILE_PICTURE_BYTES, validateProfilePicture } from "./files/fileTypes.js";
 import { isStaff } from "./privilege.js";
 import { advanceTimeTickets, deletePastSpecialHours, purge_images, scheduledRestartAllCores } from "./periodicActions.js";
 import { getCustomUrl } from "./database/repositories/Links/customUrlRepository.js";
@@ -570,6 +571,28 @@ async function startServer() {
       return res.status(201).contentType("application/text").send(id);
     } catch (e) {
       console.error("Could not store upload: ", e);
+      return res.status(500).send("Could not store file");
+    }
+  });
+
+  /**
+   * Profile pictures: images only, smaller size cap. The returned id is then attached with the setUserProfilePicture mutation.
+   */
+  app.post("/api/uploads/profile-picture", express.raw({ type: "application/octet-stream", limit: MAX_PROFILE_PICTURE_BYTES }), async function (req, res) {
+    if (!req.user || !isStaff(determineUser(req.user))) {
+      return res.status(401).send("Only staff or higher may upload profile pictures");
+    }
+
+    const check = validateProfilePicture(req.body);
+    if (!check.ok) {
+      return res.status(check.status).send(check.message);
+    }
+
+    try {
+      const id = await storeFile(req.body, check.contentType);
+      return res.status(201).contentType("application/text").send(id);
+    } catch (e) {
+      console.error("Could not store profile picture: ", e);
       return res.status(500).send("Could not store file");
     }
   });

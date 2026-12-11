@@ -25,6 +25,8 @@ export class User implements UserRow {
   accountID: number;
   atriumToken: string | null;
   forceArchive: boolean | null;
+  profilePictureID: string | null;
+  preferredName: string | null;
 
   constructor(row: UserRow) {
     this.id = row.id;
@@ -44,6 +46,8 @@ export class User implements UserRow {
     this.accountID = row.accountID;
     this.atriumToken = row.atriumToken;
     this.forceArchive = row.forceArchive;
+    this.profilePictureID = row.profilePictureID;
+    this.preferredName = row.preferredName;
   }
 
   async hasHolds(): Promise<boolean> {

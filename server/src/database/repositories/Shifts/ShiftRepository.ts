@@ -171,6 +171,53 @@ export async function getUserAssignments(userID: number, makerspaceID: number, r
     .orderBy("sa.startTime");
 }
 
+export interface CalendarAssignment {
+  id: number;
+  start: Date;
+  end: Date;
+  status: ShiftAssignmentStatus;
+  title: string;
+  notes: string;
+  makerspaceName: string;
+}
+
+/** A user's assignments across every makerspace that touch the range, with what a calendar entry needs */
+export async function getUserCalendarAssignments(userID: number, range: TimeRange): Promise<CalendarAssignment[]> {
+  const rows = await knex("ShiftAssignments as sa")
+    .join("Shifts as s", "s.id", "sa.shiftID")
+    .join("Makerspaces as m", "m.id", "s.makerspaceID")
+    .select("sa.id", "sa.startTime", "sa.endTime", "sa.status", "s.title", "s.notes", "m.name as makerspaceName")
+    .where("sa.userID", userID)
+    .andWhere("sa.endTime", ">", range.start)
+    .andWhere("sa.startTime", "<", range.end)
+    .orderBy("sa.startTime");
+  return rows.map((r) => ({
+    id: r.id, start: r.startTime, end: r.endTime, status: r.status, title: r.title, notes: r.notes, makerspaceName: r.makerspaceName
+  }));
+}
+
+// ---------- Calendar feed tokens ----------
+
+export async function getCalendarToken(userID: number): Promise<string | undefined> {
+  return (await knex("ShiftCalendarTokens").select("token").where({ userID }).first())?.token;
+}
+
+/** Creates the user's token, replacing any existing one so the old subscription URL stops working */
+export async function setCalendarToken(userID: number, token: string): Promise<void> {
+  await knex("ShiftCalendarTokens")
+    .insert({ userID, token })
+    .onConflict("userID")
+    .merge({ token, createdAt: knex.fn.now() as unknown as Date });
+}
+
+export async function deleteCalendarToken(userID: number): Promise<number> {
+  return await knex("ShiftCalendarTokens").delete().where({ userID });
+}
+
+export async function getUserIDByCalendarToken(token: string): Promise<number | undefined> {
+  return (await knex("ShiftCalendarTokens").select("userID").where({ token }).first())?.userID;
+}
+
 export async function deleteAssignment(id: number): Promise<number> {
   return await knex("ShiftAssignments").delete().where({ id });
 }

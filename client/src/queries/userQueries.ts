@@ -5,6 +5,7 @@ export interface PartialUser {
   ritUsername: string;
   firstName: string;
   lastName: string;
+  profilePicture?: string | null;
   setupComplete?: boolean;
   activeHold: boolean;
   restrictions: any[];
@@ -79,6 +80,7 @@ export const GET_USERS_LIMIT = gql`
       ritUsername
       firstName
       lastName
+      profilePicture
       activeHold
       admin
       manager
@@ -87,6 +89,15 @@ export const GET_USERS_LIMIT = gql`
       restrictions {
         id
       }
+    }
+  }
+`;
+
+export const SET_USER_PROFILE_PICTURE = gql`
+  mutation SetUserProfilePicture($userID: ID!, $fileID: String) {
+    setUserProfilePicture(userID: $userID, fileID: $fileID) {
+      id
+      profilePicture
     }
   }
 `;
@@ -117,6 +128,8 @@ export const GET_USER = gql`
       firstName
       lastName
       pronouns      
+      preferredName
+      profilePicture
       college
       expectedGraduation
       registrationDate
@@ -202,6 +215,14 @@ export const UPDATE_STUDENT_PROFILE = gql`
       college: $college
       expectedGraduation: $expectedGraduation
     ) {
+      id
+    }
+  }
+`;
+
+export const SET_USER_PREFERRED_NAME = gql`
+  mutation SetUserPreferredName($userID: ID!, $preferredName: String) {
+    setUserPreferredName(userID: $userID, preferredName: $preferredName) {
       id
     }
   }

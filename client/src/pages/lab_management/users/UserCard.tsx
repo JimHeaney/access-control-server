@@ -1,7 +1,7 @@
-import { Avatar, Card, CardActionArea, Stack, Typography } from "@mui/material";
+import { Card, CardActionArea, Stack, Typography } from "@mui/material";
 import { PartialUser } from "../../../queries/userQueries";
 import PrivilegeChip from "./PrivilegeChip";
-import { stringAvatar } from "../../../common/avatarGenerator";
+import UserAvatar from "../../../common/UserAvatar";
 
 interface UserCardProps {
   user: PartialUser;
@@ -15,9 +15,12 @@ export default function UserCard({ user, onClick }: UserCardProps) {
     }}>
       <CardActionArea sx={{ p: 2, height: "100%" }} onClick={onClick}>
         <Stack alignItems="center" spacing={1.5} height="100%">
-          <Avatar
-            alt={`Profile picture for ${user.firstName} ${user.lastName}`}
-            {...stringAvatar(user.firstName, user.lastName, { width: "80px", height: "80px", fontSize: 36 })}
+          <UserAvatar
+            firstName={user.firstName}
+            lastName={user.lastName}
+            profilePicture={user.profilePicture}
+            size={80}
+            fontSize={36}
           />
 
           <Typography

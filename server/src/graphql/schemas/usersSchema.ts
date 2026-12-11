@@ -30,6 +30,10 @@ export const UsersTypeDefs = gql`
     firstName: String!
     lastName: String!
     pronouns: String
+    "Id of the uploaded profile picture (served from /api/uploads/:id). Null means use initials."
+    profilePicture: String
+    "Name the user prefers to be shown by; falls back to firstName when empty"
+    preferredName: String
     isStudent: Boolean!
     registrationDate: DateTime!
     admin: Boolean!
@@ -112,6 +116,10 @@ export const UsersTypeDefs = gql`
     ): User
 
     archiveUser(userID: ID!): User
+
+    "Staff (or the user themself): set the profile picture to an uploaded image id, or null to remove it"
+    setUserPreferredName(userID: ID!, preferredName: String): User
+    setUserProfilePicture(userID: ID!, fileID: String): User
 
     setCardTagID(
       userID: ID!

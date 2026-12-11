@@ -1,6 +1,10 @@
-import { Alert, Avatar, Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack, Typography } from "@mui/material";
 import { useIsMobile } from "../../../../common/IsMobileProvider";
-import { stringAvatar } from "../../../../common/avatarGenerator";
+import UserAvatar from "../../../../common/UserAvatar";
+import FileUploadButton from "../../../../common/FileUploadButton";
+import { useMutation } from "@apollo/client/react";
+import { toast } from "react-toastify";
+import { GET_USER, SET_USER_PROFILE_PICTURE } from "../../../../queries/userQueries";
 import { useNavigate, useParams } from "react-router-dom";
 import HistoryIcon from "@mui/icons-material/History";
 import InfoBlob from "../InfoBlob";
@@ -16,6 +20,12 @@ export default function Info(props: InfoProps) {
   const navigate = useNavigate();
   const { makerspaceID } = useParams<{ makerspaceID: string }>();
 
+  const [setProfilePicture] = useMutation(SET_USER_PROFILE_PICTURE, {
+    refetchQueries: [{ query: GET_USER, variables: { id: props.user.id } }],
+    onCompleted: () => toast.success("Profile picture updated", { position: "bottom-left" }),
+    onError: (e) => toast.error(e.message, { position: "bottom-left" }),
+  });
+
 
   return (
     <Stack>
@@ -24,9 +34,12 @@ export default function Info(props: InfoProps) {
           {
             isMobile
               ? null
-              : <Avatar
-                alt="Profile Picture"
-                {...stringAvatar(props.user.firstName, props.user.lastName, { width: 80, height: 80, fontSize: 35 })}
+              : <UserAvatar
+                firstName={props.user.firstName}
+                lastName={props.user.lastName}
+                profilePicture={props.user.profilePicture}
+                size={80}
+                fontSize={35}
               />
           }
           <Stack>
@@ -34,6 +47,25 @@ export default function Info(props: InfoProps) {
               {`${props.user.firstName} ${props.user.lastName} (${props.user.ritUsername})`}
             </Typography>
             <Typography>{props.user.pronouns}</Typography>
+            <Stack direction="row" spacing={1} mt={0.5}>
+              <FileUploadButton
+                text={props.user.profilePicture ? "Change picture" : "Upload picture"}
+                variant="outlined"
+                endpoint="/api/uploads/profile-picture"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                unsupportedMessage="profile pictures must be PNG, JPEG, GIF or WebP"
+                onUpload={(fileID) => setProfilePicture({ variables: { userID: props.user.id, fileID } })}
+              />
+              {
+                props.user.profilePicture &&
+                <Button
+                  color="error"
+                  onClick={() => setProfilePicture({ variables: { userID: props.user.id, fileID: null } })}
+                >
+                  Remove
+                </Button>
+              }
+            </Stack>
           </Stack>
         </Stack>
         <Button

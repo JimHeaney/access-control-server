@@ -294,6 +294,9 @@ export interface UserRow {
    * false: never archive no matter what role the user has
    */
   forceArchive: boolean | null;
+  /** UploadedFiles id of the user's profile picture. Null falls back to initials */
+  profilePictureID: string | null;
+  preferredName: string | null;
 }
 
 export interface ReaderRow {
@@ -833,6 +836,14 @@ export interface ShiftAssignmentRow {
   status: ShiftAssignmentStatus;
 }
 
+export interface ShiftCalendarTokenRow {
+  /** Primary Key */
+  userID: number;
+  /** Unguessable secret embedded in the user's calendar subscription URL */
+  token: string;
+  createdAt: Date;
+}
+
 declare module "knex/types/tables.js" {
   interface Tables {
     ShiftTags: ShiftTagRow;
@@ -840,6 +851,7 @@ declare module "knex/types/tables.js" {
     ShiftSeries: ShiftSeriesRow;
     Shifts: ShiftRow;
     ShiftAssignments: ShiftAssignmentRow;
+    ShiftCalendarTokens: ShiftCalendarTokenRow;
     AuditLogs: AuditLogRow;
     Equipment: EquipmentRow;
     EquipmentInstances: EquipmentInstancesRow;
