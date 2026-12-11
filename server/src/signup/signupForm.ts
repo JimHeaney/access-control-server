@@ -1,6 +1,8 @@
 // The sign-up form shown to new users is a list of blocks an admin can edit:
 // markdown text, images and questions. All answers are stored on the user by
-// block id; one question may also be marked as the user's pronouns.
+// block id; one question may also be marked as the user's pronouns and one as their preferred name.
+
+import { normalizePreferredName } from "../users/preferredName.js";
 
 export type SignupQuestionType = "text" | "select" | "checkbox";
 
@@ -23,6 +25,8 @@ export interface SignupBlock {
   graduationOptions?: boolean;
   /** question: the answer is saved as the user's pronouns, which are shown on staff displays */
   isPronouns?: boolean;
+  /** question: the answer is saved as the user's preferred name, shown on the staff on shift page */
+  isPreferredName?: boolean;
   /** text: quick-fill chips shown under the input */
   suggestions?: string[];
   /** question: hidden (and not required) for usernames matching this regex */
@@ -53,7 +57,7 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
   {
     id: "intro",
     type: "markdown",
-    text: "# Welcome to {{title}}!\n\n{{title}} is the gateway to accessing trainings and equipment at our makerspaces. Join a community of creative thinkers and makers, and use our tools and machinery to bring your project to life.\n\nBefore you get started, please answer a few questions to finish setting up your account.",
+    text: "# Welcome to **{{title}}!**\n\n{{title}} is the gateway to accessing trainings and equipment at our makerspaces. Join a community of creative thinkers and makers, and use our tools and machinery to bring your project to life.\n\nBefore you get started, please answer a few questions to finish setting up your account.",
   },
   {
     id: "pronouns",
@@ -132,6 +136,7 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
   }
   const ids = new Set<string>();
   let pronounsBlocks = 0;
+  let preferredNameBlocks = 0;
   for (const raw of input) {
     const block = raw as SignupBlock;
     if (!block || typeof block !== "object" || typeof block.id !== "string" || block.id.trim() === "") {
@@ -166,6 +171,12 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
     if (block.hideForUsernameRegex && !safeRegex(block.hideForUsernameRegex)) {
       throw new Error(`Question "${block.label}" has an invalid hide pattern`);
     }
+    if (block.isPronouns && block.isPreferredName) {
+      throw new Error(`Question "${block.label}" can't be both pronouns and preferred name`);
+    }
+    if (block.isPreferredName && ++preferredNameBlocks > 1) {
+      throw new Error("Only one question can be used as the preferred name");
+    }
     if (block.isPronouns && ++pronounsBlocks > 1) {
       throw new Error("Only one question can be used as pronouns");
     }
@@ -174,7 +185,7 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
 }
 
 export type SignupSubmissionResult =
-  | { ok: true; answers: SignupAnswers; profile: { pronouns?: string } }
+  | { ok: true; answers: SignupAnswers; profile: { pronouns?: string; preferredName?: string | null } }
   | { ok: false; message: string };
 
 /** Validates a user's answers against the form and works out what to store */
@@ -185,7 +196,7 @@ export function processSignupAnswers(
   now?: Date
 ): SignupSubmissionResult {
   const answers: SignupAnswers = {};
-  const profile: { pronouns?: string } = {};
+  const profile: { pronouns?: string; preferredName?: string | null } = {};
 
   for (const block of blocks) {
     if (block.type !== "question") {
@@ -217,6 +228,13 @@ export function processSignupAnswers(
     answers[block.id] = value;
     if (block.isPronouns) {
       profile.pronouns = value;
+    }
+    if (block.isPreferredName) {
+      const preferred = normalizePreferredName(value);
+      if (!preferred.ok) {
+        return { ok: false, message: preferred.message };
+      }
+      profile.preferredName = preferred.value;
     }
   }
 

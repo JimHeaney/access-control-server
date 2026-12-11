@@ -13,6 +13,8 @@ export interface SignupBlock {
   options?: string[];
   graduationOptions?: boolean;
   isPronouns?: boolean;
+  /** question: the answer is saved as the user's preferred name, shown on the staff on shift page */
+  isPreferredName?: boolean;
   suggestions?: string[];
   hideForUsernameRegex?: string;
   hiddenValue?: string;

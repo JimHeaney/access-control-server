@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import {
   Button,
   Checkbox,
@@ -9,6 +9,7 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 import {
   useCurrentUser,
@@ -38,6 +39,7 @@ export default function SignupPage() {
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
   const branding = useBranding();
+  const theme = useTheme();
 
   const formResult = useQuery<{ getSignupForm: SignupBlock[] }>(GET_SIGNUP_FORM, { fetchPolicy: "network-only" });
   const [submitSignupForm, result] = useMutation(SUBMIT_SIGNUP_FORM);
@@ -71,7 +73,7 @@ export default function SignupPage() {
 
   function renderBlock(block: SignupBlock) {
     if (block.type === "markdown") {
-      return <ThemedMarkdown key={block.id}>{(block.text ?? "").replaceAll("{{title}}", makeTheme.title)}</ThemedMarkdown>;
+      return <ThemedMarkdown key={block.id} components={{ strong: ({ children }: { children?: ReactNode }) => <strong style={{ color: theme.palette.primary.main }}>{children}</strong> }}>{(block.text ?? "").replaceAll("{{title}}", makeTheme.title)}</ThemedMarkdown>;
     }
 
     if (block.type === "image") {
@@ -144,7 +146,10 @@ export default function SignupPage() {
       </RequestWrapper>
 
       <Stack direction="row" spacing={4}>
-        <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
+        <Stack flex={1} spacing={0.5}>
+          <Typography variant="caption" color="text.secondary">Full Name (Provided by SSO)</Typography>
+          <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
+        </Stack>
       </Stack>
 
       {

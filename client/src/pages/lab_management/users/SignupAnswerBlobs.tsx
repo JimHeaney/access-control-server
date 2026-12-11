@@ -19,7 +19,7 @@ export default function SignupAnswerBlobs({ user, grid }: Props) {
   const answers: Record<string, string> = user.signupAnswers ?? {};
 
   const items = blocks
-    .filter((b) => b.type === "question" && b.questionType !== "checkbox" && !b.isPronouns)
+    .filter((b) => b.type === "question" && b.questionType !== "checkbox" && !b.isPronouns && !b.isPreferredName)
     .map((b) => ({
       id: b.id,
       label: b.label ?? b.id,

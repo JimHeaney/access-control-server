@@ -48,7 +48,7 @@ function BlockEditor(props: {
         {block.type === "markdown" && (
           <TextField
             label="Markdown"
-            helperText="Use {{title}} to insert the site name."
+            helperText="Use {{title}} to insert the site name. **Bold** text is shown in the theme color on the sign-up page."
             multiline
             minRows={3}
             value={block.text ?? ""}
@@ -97,6 +97,10 @@ function BlockEditor(props: {
             <FormControlLabel
               label="Use answer as the user's pronouns"
               control={<Checkbox checked={!!block.isPronouns} onChange={(e) => set({ isPronouns: e.target.checked })} />}
+            />
+            <FormControlLabel
+              label="Use answer as the user's preferred name (shown on the staff on shift page)"
+              control={<Checkbox checked={!!block.isPreferredName} onChange={(e) => set({ isPreferredName: e.target.checked })} />}
             />
 
             {block.questionType === "select" && (

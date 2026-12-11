@@ -63,3 +63,10 @@ test("required checkbox must be checked and custom answers are kept", () => {
   const ok = processSignupAnswers(blocks, { agree: "true", why: "To make" }, "u");
   assert.deepEqual(ok.ok && ok.answers, { agree: "true", why: "To make" });
 });
+
+test("preferred name answer is saved and length limited", () => {
+  const blocks = [{ id: "n", type: "question" as const, questionType: "text" as const, label: "Preferred name", isPreferredName: true }];
+  const ok = processSignupAnswers(blocks, { n: "  Sam  " }, "abc1234");
+  assert.equal(ok.ok && ok.profile.preferredName, "Sam");
+  assert.equal(processSignupAnswers(blocks, { n: "x".repeat(51) }, "abc1234").ok, false);
+});
