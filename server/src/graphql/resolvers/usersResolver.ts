@@ -17,6 +17,8 @@ import { User } from "../../database/models/users/User.js";
 import { GraphQLError } from "graphql";
 import { getFile, isProfilePictureType } from "../../database/repositories/Files/FileRepository.js";
 import { normalizePreferredName } from "../../users/preferredName.js";
+import { getSignupForm } from "../../database/repositories/SiteSettings/SignupFormRepository.js";
+import { processSignupAnswers } from "../../signup/signupForm.js";
 
 const UsersResolvers = {
   User: {
@@ -243,6 +245,51 @@ const UsersResolvers = {
           expectedGraduation: args.expectedGraduation
         });
       }),
+
+    /**
+     * Finish a user's setup from the admin-configurable sign-up form
+     * @argument userID ID of User to modify
+     * @argument answers Answers keyed by sign-up form block id
+     * @throws GraphQLError if the answers don't satisfy the form
+     */
+    submitSignupForm: async (
+      _: any,
+      args: { userID: string; answers: Record<string, unknown> },
+      { ifStaffOrSelf }: ApolloContext) =>
+      ifStaffOrSelf(Number(args.userID), async () => {
+        const user = await UserRepo.getUserByID(Number(args.userID));
+        const blocks = await getSignupForm();
+        const result = processSignupAnswers(blocks, args.answers ?? {}, user.ritUsername);
+        if (!result.ok) {
+          throw new GraphQLError(result.message);
+        }
+        return await UserRepo.completeSignup({
+          userID: user.id,
+          profile: result.profile,
+          answers: result.answers
+        });
+      }),
+
+    /**
+     * Permanently delete a user (admin only, never yourself)
+     */
+    deleteUser: async (
+      _parent: any,
+      args: { userID: string },
+      { isAdmin }: ApolloContext
+    ) => isAdmin(async (executingUser: CurrentUser) => {
+      if (Number(args.userID) === executingUser.id) {
+        throw new GraphQLError("You can't delete your own account.");
+      }
+      const subject = await UserRepo.getUserByID(Number(args.userID));
+      await UserRepo.deleteUser(subject.id);
+      await createUnassocaitedAuditLog(
+        `{user} deleted the account of ${getUsersFullName(subject)} (${subject.ritUsername}).`,
+        "admin",
+        { id: executingUser.id, label: getUsersFullName(executingUser) }
+      );
+      return true;
+    }),
 
     /**
      * Modify a User's cardTagID

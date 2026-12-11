@@ -165,6 +165,64 @@ export async function updateStudentProfile(args: {
 }
 
 /**
+ * Complete a user's setup from their (already validated) sign-up form answers
+ * @param args.profile values for built-in profile columns; fields the form doesn't ask about are left alone
+ * @param args.answers every answer, keyed by sign-up form block id
+ */
+export async function completeSignup(args: {
+  userID: number;
+  profile: { pronouns?: string; college?: string; expectedGraduation?: string };
+  answers: Record<string, string>;
+}): Promise<UserRow> {
+  const user = await getUserByID(args.userID);
+
+  if (!user.setupComplete) {
+    await createUnassocaitedAuditLog("{user} has joined The SHED!",
+      "server",
+      {
+        id: args.userID,
+        label: getUsersFullName(user),
+      });
+  }
+
+  await knex("Users").where({ id: args.userID }).update({
+    ...args.profile,
+    signupAnswers: JSON.stringify(args.answers) as unknown as Record<string, string>,
+    setupComplete: true,
+  });
+
+  return getUserByID(args.userID);
+}
+
+/**
+ * Permanently delete a user. Rows in other tables that point at the user are
+ * cleared (set to null when the column allows it, deleted otherwise).
+ */
+export async function deleteUser(userID: number): Promise<void> {
+  await knex.transaction(async (trx) => {
+    const references = await trx.raw(
+      `SELECT DISTINCT kcu.table_schema AS "schema", kcu.table_name AS "table", kcu.column_name AS "column", c.is_nullable = 'YES' AS "nullable"
+       FROM information_schema.table_constraints tc
+       JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.constraint_schema = tc.constraint_schema
+       JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.constraint_schema = tc.constraint_schema
+       JOIN information_schema.columns c ON c.table_schema = kcu.table_schema AND c.table_name = kcu.table_name AND c.column_name = kcu.column_name
+       WHERE tc.constraint_type = 'FOREIGN KEY' AND ccu.table_name = 'Users' AND ccu.column_name = 'id'`
+    );
+
+    for (const ref of references.rows as { schema: string, table: string, column: string, nullable: boolean }[]) {
+      const table = trx.withSchema(ref.schema).table(ref.table).where(ref.column, userID);
+      if (ref.nullable) {
+        await table.update({ [ref.column]: null });
+      } else {
+        await table.delete();
+      }
+    }
+
+    await trx("Users").where({ id: userID }).delete();
+  });
+}
+
+/**
  * Update a user's first and last name
  * @param id ID of the User entry
  * @param firstName new first name

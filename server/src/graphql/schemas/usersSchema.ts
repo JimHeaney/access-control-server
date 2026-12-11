@@ -42,6 +42,8 @@ export const UsersTypeDefs = gql`
     accessChecks: [AccessCheck]
     expectedGraduation: String
     college: String
+    "Answers to the sign-up form, keyed by form block id"
+    signupAnswers: JSON
     cardTagID: String
     room: Room
     roomMonitoring: Room
@@ -114,6 +116,12 @@ export const UsersTypeDefs = gql`
       college: String
       expectedGraduation: String
     ): User
+
+    "Finish setup from the sign-up form; answers are keyed by form block id"
+    submitSignupForm(userID: ID!, answers: JSON!): User
+
+    "Admin only: permanently delete a user"
+    deleteUser(userID: ID!): Boolean
 
     archiveUser(userID: ID!): User
 

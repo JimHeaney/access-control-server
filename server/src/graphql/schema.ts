@@ -67,6 +67,8 @@ import { ThemeTypeDefs } from "./schemas/themeSchema.js";
 import ThemeResolver from "./resolvers/themeResolver.js";
 import { SiteBrandingTypeDefs } from "./schemas/siteBrandingSchema.js";
 import SiteBrandingResolver from "./resolvers/siteBrandingResolver.js";
+import { SignupFormTypeDefs } from "./schemas/signupFormSchema.js";
+import SignupFormResolver from "./resolvers/signupFormResolver.js";
 import { ShiftsTypeDefs } from "./schemas/shiftsSchema.js";
 import ShiftsResolver from "./resolvers/shiftsResolver.js";
 import { ShiftDisplayTypeDefs } from "./schemas/shiftDisplaySchema.js";
@@ -113,6 +115,7 @@ export const schema = makeExecutableSchema({
     DeviceTypeDefs,
     ThemeTypeDefs,
     SiteBrandingTypeDefs,
+    SignupFormTypeDefs,
     ShiftsTypeDefs,
     ShiftDisplayTypeDefs
   ],
@@ -149,6 +152,7 @@ export const schema = makeExecutableSchema({
     DeviceResolver,
     ThemeResolver,
     SiteBrandingResolver,
+    SignupFormResolver,
     ShiftsResolver,
     ShiftDisplayResolver
   ]

@@ -297,6 +297,8 @@ export interface UserRow {
   /** UploadedFiles id of the user's profile picture. Null falls back to initials */
   profilePictureID: string | null;
   preferredName: string | null;
+  /** Answers to the sign-up form, keyed by block id */
+  signupAnswers: Record<string, string>;
 }
 
 export interface ReaderRow {
@@ -780,6 +782,11 @@ export interface ThemeRow {
   default: boolean;
 }
 
+export interface SignupFormRow {
+  id: number;
+  blocks: object;
+}
+
 export interface SiteBrandingRow {
   id: number;
   overrides: object;
@@ -906,6 +913,7 @@ declare module "knex/types/tables.js" {
     FirmwareLocations: FirmwareLocationRow;
     Themes: ThemeRow;
     SiteBranding: SiteBrandingRow;
+    SignupForm: SignupFormRow;
     UploadedFiles: UploadedFileRow;
   }
 }
