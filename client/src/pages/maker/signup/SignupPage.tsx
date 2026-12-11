@@ -150,7 +150,7 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
   }
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 715, mx: "auto", mt: 8 }}>
+    <Stack spacing={3} sx={{ maxWidth: 715, mx: "auto", mt: 8, mb: 12 }}>
       <title>{`Signup | ${makeTheme.title}`}</title>
       {preview && <Alert severity="info">Preview of the sign-up page as new users see it. Nothing you enter here is saved.</Alert>}
       <RequestWrapper loading={formResult.loading} error={formResult.error} minHeight={100}>
