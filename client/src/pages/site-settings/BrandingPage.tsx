@@ -75,7 +75,9 @@ export default function BrandingPage() {
 
   async function handleSave() {
     try {
-      const result = await updateSiteBranding({ variables: { branding: values } });
+      // Values saved earlier carry Apollo's __typename, which the input type rejects
+      const { __typename, ...input } = values as SiteBranding & { __typename?: string };
+      const result = await updateSiteBranding({ variables: { branding: input } });
       const saved = (result.data as { updateSiteBranding?: SiteBranding } | null | undefined)?.updateSiteBranding;
       if (saved) setBranding(saved);
       toast.success("Branding saved!");
