@@ -14,6 +14,9 @@ const BRANDING_FIELDS = `
   siteDomain
   placeholderImageUrl
   analyticsId
+  signupButtonText
+  startingModuleId
+  trainingButtonText
 `;
 
 export const UPDATE_SITE_BRANDING = gql`

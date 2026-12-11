@@ -14,6 +14,9 @@ export interface SiteBranding {
   siteDomain: string; // Public hostname, e.g. make.example.edu, used for short links and signage
   placeholderImageUrl: string; // Image used when a makerspace or item has no image
   analyticsId: string; // Google Analytics measurement ID (e.g. G-XXXXXXXXXX), empty disables analytics
+    signupButtonText: string; // Home page button shown to logged-out visitors, empty hides it
+    startingModuleId: string; // Training module the logged-in home page button links to, empty hides it
+    trainingButtonText: string; // Text of the training button for users who haven't passed the starting module
 }
 
 export type SiteBrandingKey = keyof SiteBranding;
@@ -31,7 +34,10 @@ export const SITE_BRANDING_KEYS: SiteBrandingKey[] = [
   "policiesUrl",
   "siteDomain",
   "placeholderImageUrl",
-  "analyticsId"
+  "analyticsId",
+  "signupButtonText",
+  "startingModuleId",
+  "trainingButtonText"
 ];
 
 // Environment variable and fallback for each setting
@@ -51,7 +57,10 @@ const ENV_DEFAULTS: Record<SiteBrandingKey, { env: string, fallback: string }> =
   policiesUrl: { env: "SITE_POLICIES_URL", fallback: "" },
   siteDomain: { env: "SITE_DOMAIN", fallback: "" },
   placeholderImageUrl: { env: "SITE_PLACEHOLDER_IMAGE_URL", fallback: "" },
-  analyticsId: { env: "SITE_ANALYTICS_ID", fallback: "" }
+  analyticsId: { env: "SITE_ANALYTICS_ID", fallback: "" },
+  signupButtonText: { env: "SITE_SIGNUP_BUTTON_TEXT", fallback: "New Maker? Click to create an account." },
+  startingModuleId: { env: "SITE_STARTING_MODULE_ID", fallback: process.env.VITE_STARTING_MODULE_ID ?? "" },
+  trainingButtonText: { env: "SITE_TRAINING_BUTTON_TEXT", fallback: "Click here to learn how to access equipment" }
 };
 
 export function getEnvBranding(): SiteBranding {

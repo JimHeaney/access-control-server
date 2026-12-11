@@ -15,6 +15,9 @@ export const SiteBrandingTypeDefs = gql`
     siteDomain: String!
     placeholderImageUrl: String!
     analyticsId: String!
+    signupButtonText: String!
+    startingModuleId: String!
+    trainingButtonText: String!
   }
 
   input SiteBrandingInput {
@@ -31,6 +34,9 @@ export const SiteBrandingTypeDefs = gql`
     siteDomain: String
     placeholderImageUrl: String
     analyticsId: String
+    signupButtonText: String
+    startingModuleId: String
+    trainingButtonText: String
   }
 
   extend type Query {

@@ -39,27 +39,29 @@ export function Dashboard() {
         window.location.replace(import.meta.env.VITE_LOGIN_URL + "?redir=" + import.meta.env.VITE_ORIGIN + window.location.pathname)
       } else {
         // navigate to quiz
-        navigate(`/maker/training/${import.meta.env.VITE_STARTING_MODULE_ID}`)
+        navigate(`/maker/training/${startingModuleId}`)
       }
     }
     const buttonColor = loggedIn ? "primary" :  "secondary"
-    const buttonText = !loggedIn ? "New Maker? Click to create an account." : "Click here to learn how to access equipment"
+    const buttonText = !loggedIn ? branding.signupButtonText : branding.trainingButtonText
     return <Stack justifyContent={"center"} alignItems={"center"} spacing={"10px"} paddingY={"1em"} margin={"10px"}>
       <Typography variant="h2" fontWeight={"bold"} display={"inline"} textAlign={"center"}>
           {branding.welcomeMessage}
       </Typography>
+      {buttonText.trim() === "" ? undefined :
       <Button variant="contained" sx={{borderRadius: "2.5em", paddingX: "2em", textTransform: 'none'}} onClick={buttonAction} color={buttonColor}>
         <Typography fontSize={"2.5em"}  fontWeight={"bold"} display={"inline"}>
             {buttonText}
         </Typography>
-        </Button>
+        </Button>}
       <Typography variant="h3" fontWeight={"bold"} display={"inline"}  textAlign={"center"}>
         Select a makerspace to learn more:
       </Typography>  
     </Stack>
   }
   
-  const finishedTraining = import.meta.env.VITE_STARTING_MODULE_ID == "" ? true : currentUser.passedModules.map(o => Number(o.moduleID)).includes(Number(import.meta.env.VITE_STARTING_MODULE_ID)) 
+  const startingModuleId = branding.startingModuleId.trim()
+  const finishedTraining = startingModuleId == "" ? true : currentUser.passedModules.map(o => Number(o.moduleID)).includes(Number(startingModuleId)) 
   return (
     <Box>
       <title>{makeTheme.title}</title>

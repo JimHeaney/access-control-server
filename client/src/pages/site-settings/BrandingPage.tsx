@@ -25,6 +25,14 @@ const FIELD_GROUPS: { title: string, fields: FieldDefinition[] }[] = [
     ]
   },
   {
+    title: "Call to Action Buttons",
+    fields: [
+      { key: "signupButtonText", label: "Sign-up Button Text", helperText: "Button shown to logged-out visitors. Leave blank to hide it." },
+      { key: "startingModuleId", label: "Required Training Module ID", helperText: "ID of the training module new users are prompted to complete. Leave blank to hide the training button." },
+      { key: "trainingButtonText", label: "Training Button Text", helperText: "Button shown to logged-in users who haven't passed the required training." }
+    ]
+  },
+  {
     title: "Footer",
     fields: [
       { key: "footerTagline", label: "Tagline", helperText: "Large text in the footer. Leave blank to hide." },
