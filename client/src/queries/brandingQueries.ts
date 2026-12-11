@@ -10,7 +10,6 @@ const BRANDING_FIELDS = `
   slackUrl
   helpUrl
   navLinks
-  policiesUrl
   siteDomain
   placeholderImageUrl
   analyticsId

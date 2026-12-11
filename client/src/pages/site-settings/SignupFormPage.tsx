@@ -37,12 +37,12 @@ function BlockEditor(props: {
       <Stack spacing={2}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="subtitle1" fontWeight="bold">
-            {block.type === "markdown" ? "Text" : block.type === "image" ? "Image" : "Question"}
+            {block.type === "markdown" ? "Text" : block.type === "image" ? "Image" : block.type === "name" ? "Full name" : "Question"}
           </Typography>
           <Stack direction="row">
             <IconButton aria-label="Move up" onClick={() => props.onMove(-1)}><ArrowUpwardIcon /></IconButton>
             <IconButton aria-label="Move down" onClick={() => props.onMove(1)}><ArrowDownwardIcon /></IconButton>
-            <IconButton aria-label="Delete block" color="error" onClick={props.onDelete}><DeleteIcon /></IconButton>
+            {block.type !== "name" && <IconButton aria-label="Delete block" color="error" onClick={props.onDelete}><DeleteIcon /></IconButton>}
           </Stack>
         </Stack>
 
@@ -56,6 +56,8 @@ function BlockEditor(props: {
             onChange={(e) => set({ text: e.target.value })}
           />
         )}
+
+        {block.type === "name" && (<Typography variant="body2">The user's full name from SSO, shown read-only. It can be moved but not removed.</Typography>)}
 
         {block.type === "image" && (
           <Stack spacing={2}>
@@ -77,7 +79,7 @@ function BlockEditor(props: {
 
         {block.type === "question" && (
           <Stack spacing={2}>
-            <TextField label="Question" value={block.label ?? ""} onChange={(e) => set({ label: e.target.value })} />
+            <TextField label="Question" helperText={block.questionType === "checkbox" ? "Links work here, e.g. I agree to the [policies](https://example.edu/policies)" : undefined} value={block.label ?? ""} onChange={(e) => set({ label: e.target.value })} />
             <Stack direction="row" spacing={2}>
               <TextField
                 select

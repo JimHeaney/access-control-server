@@ -11,7 +11,6 @@ export const SiteBrandingTypeDefs = gql`
     slackUrl: String!
     helpUrl: String!
     navLinks: String!
-    policiesUrl: String!
     siteDomain: String!
     placeholderImageUrl: String!
     analyticsId: String!
@@ -30,7 +29,6 @@ export const SiteBrandingTypeDefs = gql`
     slackUrl: String
     helpUrl: String
     navLinks: String
-    policiesUrl: String
     siteDomain: String
     placeholderImageUrl: String
     analyticsId: String

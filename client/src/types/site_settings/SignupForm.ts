@@ -2,7 +2,7 @@ export type SignupQuestionType = "text" | "select" | "checkbox";
 
 export interface SignupBlock {
   id: string;
-  type: "markdown" | "image" | "question";
+  type: "markdown" | "image" | "question" | "name";
   text?: string;
   image?: string;
   alt?: string;

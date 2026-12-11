@@ -1,12 +1,12 @@
 import { knex } from "../../knex/index.js";
-import { DEFAULT_SIGNUP_BLOCKS, SignupBlock, validateSignupBlocks } from "../../../signup/signupForm.js";
+import { DEFAULT_SIGNUP_BLOCKS, ensureNameBlock, SignupBlock, validateSignupBlocks } from "../../../signup/signupForm.js";
 
 const ROW_ID = 1;
 
 /** The admin-edited sign-up form, or the default one if it has never been edited */
 export async function getSignupForm(): Promise<SignupBlock[]> {
   const row = await knex("SignupForm").where({ id: ROW_ID }).first();
-  return (row?.blocks as SignupBlock[] | undefined) ?? DEFAULT_SIGNUP_BLOCKS;
+  return ensureNameBlock((row?.blocks as SignupBlock[] | undefined) ?? DEFAULT_SIGNUP_BLOCKS);
 }
 
 export async function updateSignupForm(blocks: unknown): Promise<SignupBlock[]> {

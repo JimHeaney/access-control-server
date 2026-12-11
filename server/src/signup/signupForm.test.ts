@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_SIGNUP_BLOCKS, processSignupAnswers, validateSignupBlocks } from "./signupForm.js";
+import { DEFAULT_SIGNUP_BLOCKS, ensureNameBlock, processSignupAnswers, validateSignupBlocks } from "./signupForm.js";
 
 const NOW = new Date("2026-06-01");
 
@@ -69,4 +69,11 @@ test("preferred name answer is saved and length limited", () => {
   const ok = processSignupAnswers(blocks, { n: "  Sam  " }, "abc1234");
   assert.equal(ok.ok && ok.profile.preferredName, "Sam");
   assert.equal(processSignupAnswers(blocks, { n: "x".repeat(51) }, "abc1234").ok, false);
+});
+
+test("the name block is added when missing and cannot be duplicated", () => {
+  const blocks = validateSignupBlocks([{ id: "a", type: "markdown", text: "x" }]);
+  assert.equal(blocks[blocks.length - 1].type, "name");
+  assert.equal(ensureNameBlock(blocks).length, blocks.length);
+  assert.throws(() => validateSignupBlocks([{ id: "n1", type: "name" }, { id: "n2", type: "name" }]), /once/);
 });

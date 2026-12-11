@@ -5,7 +5,6 @@ import {
   Checkbox,
   Chip,
   FormControlLabel,
-  Link,
   MenuItem,
   Stack,
   TextField,
@@ -26,7 +25,6 @@ import ThemedMarkdown from "../../../common/ThemedMarkdown";
 import { makeCDNLink } from "../../../common/ImageFinder";
 import RequestWrapper from "../../../common/RequestWrapper";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
-import { useBranding } from "../../../common/BrandingProvider";
 
 const StyledFakeTextField = styled.div`
   border-radius: 4px;
@@ -41,7 +39,6 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
-  const branding = useBranding();
   const theme = useTheme();
 
   const formResult = useQuery<{ getSignupForm: SignupBlock[] }>(GET_SIGNUP_FORM, { fetchPolicy: "network-only" });
@@ -81,6 +78,15 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
   function renderBlock(block: SignupBlock) {
     if (block.type === "markdown") {
       return <ThemedMarkdown key={block.id} components={{ strong: ({ children }: { children?: ReactNode }) => <strong style={{ color: theme.palette.primary.main }}>{children}</strong> }}>{(block.text ?? "").replaceAll("{{title}}", makeTheme.title)}</ThemedMarkdown>;
+    }
+
+    if (block.type === "name") {
+      return (
+        <Stack key={block.id} spacing={0.5}>
+          <Typography variant="caption" color="text.secondary">Full Name (Provided by SSO)</Typography>
+          <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
+        </Stack>
+      );
     }
 
     if (block.type === "image") {
@@ -152,21 +158,6 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
           {blocks.map(renderBlock)}
         </Stack>
       </RequestWrapper>
-
-      <Stack direction="row" spacing={4}>
-        <Stack flex={1} spacing={0.5}>
-          <Typography variant="caption" color="text.secondary">Full Name (Provided by SSO)</Typography>
-          <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
-        </Stack>
-      </Stack>
-
-      {
-        branding.policiesUrl === "" ? null : (
-          <Typography variant="body1">
-            <Link href={branding.policiesUrl} target="_blank" rel="noreferrer">Read about our policies here!</Link>
-          </Typography>
-        )
-      }
 
       <Button
         loading={result.loading}

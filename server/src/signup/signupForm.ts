@@ -8,7 +8,7 @@ export type SignupQuestionType = "text" | "select" | "checkbox";
 
 export interface SignupBlock {
   id: string;
-  type: "markdown" | "image" | "question";
+  type: "markdown" | "image" | "question" | "name";
   /** markdown: the text */
   text?: string;
   /** image: uploaded file id or URL */
@@ -59,6 +59,7 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
     type: "markdown",
     text: "# Welcome to **{{title}}!**\n\n{{title}} is the gateway to accessing trainings and equipment at our makerspaces. Join a community of creative thinkers and makers, and use our tools and machinery to bring your project to life.\n\nBefore you get started, please answer a few questions to finish setting up your account.",
   },
+  { id: "name", type: "name" },
   {
     id: "pronouns",
     type: "question",
@@ -87,6 +88,11 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
     hiddenValue: "Faculty",
   },
 ];
+
+/** The name shown from SSO is always on the form (it can be moved, not removed); older forms get it at the end */
+export function ensureNameBlock(blocks: SignupBlock[]): SignupBlock[] {
+  return blocks.some((b) => b.type === "name") ? blocks : [...blocks, { id: "name", type: "name" }];
+}
 
 export function graduationOptions(now: Date = new Date()): string[] {
   const year = now.getFullYear();
@@ -135,6 +141,7 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
     throw new Error("Sign-up form must be a list of blocks");
   }
   const ids = new Set<string>();
+  let nameBlocks = 0;
   let pronounsBlocks = 0;
   let preferredNameBlocks = 0;
   for (const raw of input) {
@@ -148,6 +155,12 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
     ids.add(block.id);
 
     if (block.type === "markdown") {
+      continue;
+    }
+    if (block.type === "name") {
+      if (++nameBlocks > 1) {
+        throw new Error("The full name can only appear once");
+      }
       continue;
     }
     if (block.type === "image") {
@@ -181,7 +194,7 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
       throw new Error("Only one question can be used as pronouns");
     }
   }
-  return input as SignupBlock[];
+  return ensureNameBlock(input as SignupBlock[]);
 }
 
 export type SignupSubmissionResult =
