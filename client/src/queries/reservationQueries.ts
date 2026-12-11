@@ -53,15 +53,15 @@ export const CREATE_RESERVATION = gql`
 `;
 
 export const SET_RESERVATION_APPROVAL = gql`
-  mutation setReservationApproval($id: Int!, $approve: Boolean!) {
-    setReservationApproval(id: $id, approve: $approve) {
+  mutation setReservationApproval($id: Int!, $approve: Boolean!, $note: String) {
+    setReservationApproval(id: $id, approve: $approve, note: $note) {
       id
     }
   }
 `;
 
 export const DELETE_RESERVATION = gql`
-  mutation DeleteReservation($id: Int!) {
-    deleteReservation(id: $id)
+  mutation DeleteReservation($id: Int!, $note: String) {
+    deleteReservation(id: $id, note: $note)
   }
 `;

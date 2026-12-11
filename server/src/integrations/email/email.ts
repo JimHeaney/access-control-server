@@ -4,6 +4,7 @@ import { generateReceiptEmail } from "./receipt-template.js"
 import { generateExpiryEmail, ExpiryDescription } from "./training-expiry-template.js"
 import { BalanceChangeInfo, generateBalanceChangeEmail } from "./balance-change-template.js";
 import { generateHoldPlacedEmail } from "./hold-placed-template.js";
+import { generateReservationStatusEmail, ReservationStatusInfo } from "./reservation-status-template.js";
 const mailgun = new Mailgun.default(FormData);
 const mg = mailgun.client({ username: 'api', key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere' });
 const MAIL_DOMAIN = process.env.MAIL_DOMAIN ?? "";
@@ -86,6 +87,17 @@ export async function send_cc_balance_change_email(email: string, desc: BalanceC
         textContent: content.text,
         htmlContent: content.html,
     })
+}
+
+export async function send_reservation_status_email(email: string, info: ReservationStatusInfo) {
+    const content = generateReservationStatusEmail(info);
+    return send_generic_email({
+        fromAccount: "reservations",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending reservation status email", err) });
 }
 
 export async function send_hold_placed_email(email: string, desc: string) {

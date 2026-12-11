@@ -7,6 +7,7 @@ import * as RoomRepo from "../../database/repositories/Rooms/RoomRepository.js";
 import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessChecksRepository.js"
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
+import { send_reservation_status_email } from "../../integrations/email/email.js";
 import { meetsReservationLeadTime, parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
 
 const ReservationResolver = {
@@ -154,17 +155,23 @@ const ReservationResolver = {
       _parent: any,
       args: {
         id: number,
-        approve: boolean
+        approve: boolean,
+        note?: string
       },
       { isManager }: ApolloContext // Should really be isManagerFor
     ) => isManager(async (_user) => {
-      return await ReservationRepo.setReservationApproval(args.id, args.approve);
+      const result = await ReservationRepo.setReservationApproval(args.id, args.approve);
+      if (result && args.approve) {
+        await emailReservationHolder(result, "approved", args.note);
+      }
+      return result;
     }),
 
     deleteReservation: async (
       _parent: any,
       args: {
-        id: number
+        id: number,
+        note?: string
       },
       { ifManagerOrSelf }: ApolloContext // Should check if they are correct manager
     ) => {
@@ -172,11 +179,33 @@ const ReservationResolver = {
       if (!target) {
         throw new GraphQLError(`Reservation ${args.id} does not exist`);
       }
-      return ifManagerOrSelf(target.userID, async (_user) => {
-        return await ReservationRepo.deleteReservation(args.id);
+      return ifManagerOrSelf(target.userID, async (user) => {
+        const deleted = await ReservationRepo.deleteReservation(args.id);
+        // Holders who cancel their own reservation don't need an email
+        if (Number(user.id) !== Number(target.userID)) {
+          await emailReservationHolder(target, target.approved ? "cancelled" : "denied", args.note);
+        }
+        return deleted;
       })
     }
   }
 };
+
+async function emailReservationHolder(reservation: ReservationRow, status: "approved" | "denied" | "cancelled", note?: string) {
+  try {
+    const holder = await UserRepo.getUserByID(reservation.userID);
+    const equipment = await EquipmentRepo.getEquipmentByID(reservation.equipmentID);
+    await send_reservation_status_email(holder.ritUsername + "@rit.edu", {
+      status,
+      firstName: holder.firstName,
+      equipmentName: equipment.name,
+      start: Number(reservation.start),
+      end: Number(reservation.end),
+      note
+    });
+  } catch (e) {
+    console.error("Failed to send reservation status email", e);
+  }
+}
 
 export default ReservationResolver;
