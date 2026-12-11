@@ -7,6 +7,7 @@ import * as RoomRepo from "../../database/repositories/Rooms/RoomRepository.js";
 import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessChecksRepository.js"
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
+import { parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
 
 const ReservationResolver = {
   Reservation: {
@@ -38,6 +39,20 @@ const ReservationResolver = {
       try {
         return ifStaffOrSelf(parent.userID, async (_user) => (
           parent.description
+        ))
+      } catch {
+        return undefined
+      }
+    },
+
+    answers: async (
+      parent: ReservationRow,
+      _args: any,
+      { ifStaffOrSelf }: ApolloContext
+    ) => {
+      try {
+        return await ifStaffOrSelf(parent.userID, async (_user) => (
+          parent.answers
         ))
       } catch {
         return undefined
@@ -80,7 +95,8 @@ const ReservationResolver = {
         start: string,
         end: string,
         description?: string,
-        approved?: boolean
+        approved?: boolean,
+        answers?: string
       },
       { ifAuthenticated }: ApolloContext
     ) => ifAuthenticated(async (user) => {
@@ -110,9 +126,20 @@ const ReservationResolver = {
         throw new GraphQLError("User attempting to make reservation has incomplete trainings or access checks");
       }
 
-      const result = await ReservationRepo.createReservation(args.userID, args.equipmentID, args.start, args.end, args.description, args.approved);
+      let submitted: Record<string, unknown> = {};
+      try {
+        submitted = args.answers ? JSON.parse(args.answers) : {};
+      } catch {
+        throw new GraphQLError("Invalid reservation answers");
+      }
+      const processed = processReservationAnswers(parseReservationBlocks(equipment.reservationForm), submitted ?? {});
+      if (!processed.ok) {
+        throw new GraphQLError(processed.message);
+      }
+
+      const result = await ReservationRepo.createReservation(args.userID, args.equipmentID, args.start, args.end, args.description, args.approved, JSON.stringify(processed.answers));
       if (!result.approved) {
-        notifyReservationRequest(result, equipment, room?.makerspaceID ?? -1, user);
+        notifyReservationRequest(result, equipment, room?.makerspaceID ?? -1, user, processed.answers);
       }
       return result;
     }),

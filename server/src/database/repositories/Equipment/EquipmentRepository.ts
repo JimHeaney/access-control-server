@@ -257,6 +257,11 @@ export async function updateModules(
   }
 }
 
+export async function setReservationForm(id: number, reservationForm: string): Promise<EquipmentRow> {
+  await knex("Equipment").where("id", id).update({ reservationForm });
+  return getEquipmentByID(id);
+}
+
 /**
  * Update an equipment entry
  * @param id the ID of the existing equipment

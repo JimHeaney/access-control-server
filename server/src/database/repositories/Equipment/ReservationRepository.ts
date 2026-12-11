@@ -1,8 +1,9 @@
 import { ReservationRow } from "../../knex/tables.js";
 import { knex } from "../../knex/index.js";
 
-export async function createReservation(userID: number, equipmentID: number, start: string, end: string, description?: string, approved?: boolean): Promise<ReservationRow> {
+export async function createReservation(userID: number, equipmentID: number, start: string, end: string, description?: string, approved?: boolean, answers?: string): Promise<ReservationRow> {
   return (await knex("Reservations").insert({
+    answers: answers ?? "[]",
     userID: userID,
     equipmentID: equipmentID,
     start: start,

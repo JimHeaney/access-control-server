@@ -15,6 +15,7 @@ export default interface Equipment {
   archived: boolean;
   subName: string;
   signOffUrl: string;
+  reservationForm?: string;
 }
 
 export interface EquipmentWithRoom {

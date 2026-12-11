@@ -68,6 +68,7 @@ export const GET_EQUIPMENT_BY_ID = gql`
       schedulable
       subName
       signOffUrl
+      reservationForm
     }
   }
 `;
@@ -217,6 +218,15 @@ export const UPDATE_EQUIPMENT = gql`
       }
     ) {
       id
+    }
+  }
+`;
+
+export const SET_EQUIPMENT_RESERVATION_FORM = gql`
+  mutation SetEquipmentReservationForm($id: ID!, $blocks: String!) {
+    setEquipmentReservationForm(id: $id, blocks: $blocks) {
+      id
+      reservationForm
     }
   }
 `;

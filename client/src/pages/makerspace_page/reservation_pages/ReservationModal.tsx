@@ -2,7 +2,7 @@ import { Button, Card, Stack, Typography } from "@mui/material";
 import PrettyModal from "../../../common/PrettyModal";
 import { Reservation } from "../../../types/Reservation";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
-import { isManager, isManagerOrSelf, isStaffOrSelf } from "../../../common/PrivilegeUtils";
+import { isManager, isManagerOrSelf, isStaff, isStaffOrSelf } from "../../../common/PrivilegeUtils";
 import { useMutation } from "@apollo/client/react";
 import { DELETE_RESERVATION, SET_RESERVATION_APPROVAL } from "../../../queries/reservationQueries";
 import { toast } from "react-toastify";
@@ -71,6 +71,16 @@ export default function ReservationModal(props: ReservationModalProps) {
     return;
   }
 
+  let answers: { id: string, label: string, values: string[] }[] = [];
+  try {
+    const parsed = props.reservation.answers ? JSON.parse(props.reservation.answers) : [];
+    if (Array.isArray(parsed)) {
+      answers = parsed;
+    }
+  } catch {
+    answers = [];
+  }
+
   return (
     <PrettyModal open={props.open} onClose={props.onClose} width={"500px"}>
       <Stack spacing={2}>
@@ -96,6 +106,19 @@ export default function ReservationModal(props: ReservationModalProps) {
             ? <Stack>
               <Typography variant="subtitle1">Description:</Typography>
               <Typography>{props.reservation.description}</Typography>
+            </Stack>
+            : null
+        }
+        {
+          isStaff(user) && answers.length > 0
+            ? <Stack spacing={1}>
+              <Typography variant="subtitle1">Reservation Form Responses:</Typography>
+              {answers.map((a) => (
+                <Stack key={a.id}>
+                  <Typography fontWeight={"bold"}>{a.label}</Typography>
+                  <Typography>{a.values.length > 0 ? a.values.join(", ") : "(no answer)"}</Typography>
+                </Stack>
+              ))}
             </Stack>
             : null
         }

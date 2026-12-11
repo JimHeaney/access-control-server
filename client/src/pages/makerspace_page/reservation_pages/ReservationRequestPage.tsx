@@ -20,6 +20,8 @@ import RequestWrapper2 from "../../../common/RequestWrapper2";
 import { toast } from "react-toastify";
 import { Reservation, ReservationEvent } from "../../../types/Reservation";
 import ReservationModal from "./ReservationModal";
+import ReservationFormFields from "./ReservationFormFields";
+import { firstMissingAnswer, parseReservationBlocks, ReservationAnswers } from "../../../types/ReservationForm";
 import { GET_EQUIPMENT_BY_ID } from "../../../queries/equipmentQueries";
 import { isStaff, isStaffOrSelf } from "../../../common/PrivilegeUtils";
 import Equipment from "../../../types/Equipment";
@@ -85,6 +87,7 @@ export default function ReservationRequestPage() {
   const selectionMade = draftReservation.start !== undefined && draftReservation.end !== undefined;
 
   const [description, setDescription] = useState("");
+  const [answers, setAnswers] = useState<ReservationAnswers>({});
 
   function handleSlotSelect(selection: SlotInfo) {
     if (selection.action === "select") {
@@ -118,6 +121,11 @@ export default function ReservationRequestPage() {
       toast.error("Reservations must be made at least 3 days in advance!")
       return;
     }
+    const missing = firstMissingAnswer(parseReservationBlocks((getEquipmentById.data as { equipment?: Equipment } | undefined)?.equipment?.reservationForm), answers);
+    if (missing !== undefined) {
+      toast.error(`Please answer: ${missing}`);
+      return;
+    }
     try {
       await createReservation({
         variables: {
@@ -125,7 +133,8 @@ export default function ReservationRequestPage() {
           equipmentID: Number(equipmentID),
           start: draftReservation.start?.toISOString(),
           end: draftReservation.end?.toISOString(),
-          description: description
+          description: description,
+          answers: JSON.stringify(answers)
         }
       });
     } catch (e) {
@@ -136,6 +145,7 @@ export default function ReservationRequestPage() {
     toast.success("Request made!");
     setDraftReservation({ ...draftReservation, start: undefined, end: undefined });
     setDescription("");
+    setAnswers({});
   }
 
   function eventPropGetter(event: ReservationEvent, _start: Date, _end: Date, _isSelected: boolean) {
@@ -190,6 +200,7 @@ export default function ReservationRequestPage() {
   return (
     <RequestWrapper2 result={getEquipmentById} render={(data) => {
       const equipment: Equipment = data.equipment;
+      const formBlocks = equipment.schedulable ? parseReservationBlocks(equipment.reservationForm) : [];
 
       if (!equipment.schedulable && !equipment.byReservationOnly) {
         return <NotFoundPage />
@@ -250,6 +261,12 @@ export default function ReservationRequestPage() {
                       Calendar for reference only, please {branding.contactEmail === "" ? "contact staff" : <>email <Link href={`mailto:${branding.contactEmail}`} color="primary" rel="noopener noreferrer">{branding.contactEmail}</Link></>} to schedule this equipment.
                     </Typography>
                 }
+                <ReservationFormFields
+                  blocks={formBlocks.filter((b) => b.type !== "question")}
+                  answers={answers}
+                  onChange={setAnswers}
+                  showQuestions={false}
+                />
                 {
                   selectionMade ?
                     <Stack spacing={2}>
@@ -273,6 +290,12 @@ export default function ReservationRequestPage() {
                           }
                         </Stack>
                       </Card>
+                      <ReservationFormFields
+                        blocks={formBlocks.filter((b) => b.type === "question")}
+                        answers={answers}
+                        onChange={setAnswers}
+                        showQuestions={true}
+                      />
                       <TextField
                         multiline
                         rows={3}
@@ -288,6 +311,7 @@ export default function ReservationRequestPage() {
                           onClick={() => {
                             setDraftReservation({ ...draftReservation, start: undefined, end: undefined });
                             setDescription("");
+                            setAnswers({});
                           }}
                         >
                           Cancel
