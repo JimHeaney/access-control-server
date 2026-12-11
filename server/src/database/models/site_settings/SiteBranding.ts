@@ -10,7 +10,6 @@ export interface SiteBranding {
   slackUrl: string; // Footer Slack button, empty hides it
   helpUrl: string; // Footer/help page link, empty hides it
   navLinks: string; // Extra top navigation links, one "Label | URL | icon_name" per line
-  policiesUrl: string; // Makerspace policies link on the signup page, empty hides it
   siteDomain: string; // Public hostname, e.g. make.example.edu, used for short links and signage
   placeholderImageUrl: string; // Image used when a makerspace or item has no image
   analyticsId: string; // Google Analytics measurement ID (e.g. G-XXXXXXXXXX), empty disables analytics
@@ -31,7 +30,6 @@ export const SITE_BRANDING_KEYS: SiteBrandingKey[] = [
   "slackUrl",
   "helpUrl",
   "navLinks",
-  "policiesUrl",
   "siteDomain",
   "placeholderImageUrl",
   "analyticsId",
@@ -54,7 +52,6 @@ const ENV_DEFAULTS: Record<SiteBrandingKey, { env: string, fallback: string }> =
   slackUrl: { env: "SITE_SLACK_URL", fallback: "" },
   helpUrl: { env: "SITE_HELP_URL", fallback: "" },
   navLinks: { env: "SITE_NAV_LINKS", fallback: "" },
-  policiesUrl: { env: "SITE_POLICIES_URL", fallback: "" },
   siteDomain: { env: "SITE_DOMAIN", fallback: "" },
   placeholderImageUrl: { env: "SITE_PLACEHOLDER_IMAGE_URL", fallback: "" },
   analyticsId: { env: "SITE_ANALYTICS_ID", fallback: "" },

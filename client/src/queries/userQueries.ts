@@ -132,6 +132,7 @@ export const GET_USER = gql`
       profilePicture
       college
       expectedGraduation
+      signupAnswers
       registrationDate
       ritUsername
       cardTagID

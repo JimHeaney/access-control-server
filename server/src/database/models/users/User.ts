@@ -27,6 +27,7 @@ export class User implements UserRow {
   forceArchive: boolean | null;
   profilePictureID: string | null;
   preferredName: string | null;
+  signupAnswers: Record<string, string>;
 
   constructor(row: UserRow) {
     this.id = row.id;
@@ -48,6 +49,7 @@ export class User implements UserRow {
     this.forceArchive = row.forceArchive;
     this.profilePictureID = row.profilePictureID;
     this.preferredName = row.preferredName;
+    this.signupAnswers = row.signupAnswers ?? {};
   }
 
   async hasHolds(): Promise<boolean> {

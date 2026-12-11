@@ -2,6 +2,7 @@ import { useCurrentUser } from "../../../../common/CurrentUserProvider";
 import { Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, Grid, IconButton, Stack, TextField, Typography } from "@mui/material";
 import { useMutation, useQuery } from "@apollo/client/react";
 import InfoBlob from "../../../lab_management/users/InfoBlob";
+import SignupAnswerBlobs from "../../../lab_management/users/SignupAnswerBlobs";
 import EditIcon from '@mui/icons-material/Edit';
 import { useState } from "react";
 import RequestWrapper2 from "../../../../common/RequestWrapper2";
@@ -129,12 +130,7 @@ export default function UserSettingsPage() {
                             <Grid minWidth="155px">
                                 <InfoBlob label="Preferred Name" value={user.preferredName ?? ""} />
                             </Grid>
-                            <Grid minWidth="155px">
-                                <InfoBlob label="College" value={user.college} />
-                            </Grid>
-                            <Grid minWidth="155px">
-                                <InfoBlob label="Expected Graduation" value={user.expectedGraduation} />
-                            </Grid>
+                            <SignupAnswerBlobs user={user} grid />
                         </Grid>
                         <InfoBlob label="Member Since" value={user.registrationDate.slice(0, 10)} />
                     </Stack>

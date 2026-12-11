@@ -165,6 +165,36 @@ export async function updateStudentProfile(args: {
 }
 
 /**
+ * Complete a user's setup from their (already validated) sign-up form answers
+ * @param args.profile values for built-in profile columns; fields the form doesn't ask about are left alone
+ * @param args.answers every answer, keyed by sign-up form block id
+ */
+export async function completeSignup(args: {
+  userID: number;
+  profile: { pronouns?: string; preferredName?: string | null };
+  answers: Record<string, string>;
+}): Promise<UserRow> {
+  const user = await getUserByID(args.userID);
+
+  if (!user.setupComplete) {
+    await createUnassocaitedAuditLog("{user} has joined The SHED!",
+      "server",
+      {
+        id: args.userID,
+        label: getUsersFullName(user),
+      });
+  }
+
+  await knex("Users").where({ id: args.userID }).update({
+    ...args.profile,
+    signupAnswers: JSON.stringify(args.answers) as unknown as Record<string, string>,
+    setupComplete: true,
+  });
+
+  return getUserByID(args.userID);
+}
+
+/**
  * Update a user's first and last name
  * @param id ID of the User entry
  * @param firstName new first name

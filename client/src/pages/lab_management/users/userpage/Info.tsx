@@ -8,6 +8,7 @@ import { GET_USER, SET_USER_PROFILE_PICTURE } from "../../../../queries/userQuer
 import { useNavigate, useParams } from "react-router-dom";
 import HistoryIcon from "@mui/icons-material/History";
 import InfoBlob from "../InfoBlob";
+import SignupAnswerBlobs from "../SignupAnswerBlobs";
 import { format, parseISO } from "date-fns";
 
 
@@ -88,14 +89,7 @@ export default function Info(props: InfoProps) {
               label="Member Since"
               value={format(parseISO(props.user.registrationDate), "MM/dd/yyyy")}
             />
-            <InfoBlob
-              label="College"
-              value={props.user.college}
-            />
-            <InfoBlob
-              label="Expected Graduation"
-              value={props.user.expectedGraduation}
-            />
+            <SignupAnswerBlobs user={props.user} />
           </Stack>
       }
       {

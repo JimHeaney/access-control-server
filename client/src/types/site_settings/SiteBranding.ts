@@ -8,7 +8,6 @@ export interface SiteBranding {
   slackUrl: string;
   helpUrl: string;
   navLinks: string;
-  policiesUrl: string;
   siteDomain: string;
   placeholderImageUrl: string;
   analyticsId: string;

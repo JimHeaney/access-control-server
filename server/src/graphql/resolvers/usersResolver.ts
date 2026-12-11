@@ -17,6 +17,8 @@ import { User } from "../../database/models/users/User.js";
 import { GraphQLError } from "graphql";
 import { getFile, isProfilePictureType } from "../../database/repositories/Files/FileRepository.js";
 import { normalizePreferredName } from "../../users/preferredName.js";
+import { getSignupForm } from "../../database/repositories/SiteSettings/SignupFormRepository.js";
+import { processSignupAnswers } from "../../signup/signupForm.js";
 
 const UsersResolvers = {
   User: {
@@ -241,6 +243,30 @@ const UsersResolvers = {
           pronouns: args.pronouns,
           college: args.college,
           expectedGraduation: args.expectedGraduation
+        });
+      }),
+
+    /**
+     * Finish a user's setup from the admin-configurable sign-up form
+     * @argument userID ID of User to modify
+     * @argument answers Answers keyed by sign-up form block id
+     * @throws GraphQLError if the answers don't satisfy the form
+     */
+    submitSignupForm: async (
+      _: any,
+      args: { userID: string; answers: Record<string, unknown> },
+      { ifStaffOrSelf }: ApolloContext) =>
+      ifStaffOrSelf(Number(args.userID), async () => {
+        const user = await UserRepo.getUserByID(Number(args.userID));
+        const blocks = await getSignupForm();
+        const result = processSignupAnswers(blocks, args.answers ?? {}, user.ritUsername);
+        if (!result.ok) {
+          throw new GraphQLError(result.message);
+        }
+        return await UserRepo.completeSignup({
+          userID: user.id,
+          profile: result.profile,
+          answers: result.answers
         });
       }),
 
