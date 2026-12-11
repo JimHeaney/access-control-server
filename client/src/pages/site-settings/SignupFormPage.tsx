@@ -48,6 +48,7 @@ function BlockEditor(props: {
         {block.type === "markdown" && (
           <TextField
             label="Markdown"
+            helperText="Use {{title}} to insert the site name."
             multiline
             minRows={3}
             value={block.text ?? ""}

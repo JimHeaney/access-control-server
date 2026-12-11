@@ -71,7 +71,7 @@ export default function SignupPage() {
 
   function renderBlock(block: SignupBlock) {
     if (block.type === "markdown") {
-      return <ThemedMarkdown key={block.id}>{block.text ?? ""}</ThemedMarkdown>;
+      return <ThemedMarkdown key={block.id}>{(block.text ?? "").replaceAll("{{title}}", makeTheme.title)}</ThemedMarkdown>;
     }
 
     if (block.type === "image") {
@@ -137,34 +137,23 @@ export default function SignupPage() {
   return (
     <Stack spacing={3} sx={{ maxWidth: 715, mx: "auto", mt: 8 }}>
       <title>{`Signup | ${makeTheme.title}`}</title>
-      <Typography variant="h3">Welcome to <Typography variant="h3" display={"inline"} color="primary" fontWeight={"bold"}>{makeTheme.title}!</Typography></Typography>
-      <Typography variant="body1">
-        {makeTheme.title} is the gateway to accessing trainings and equipment at our makerspaces.
-        Join a community of creative thinkers and makers, and use our tools and machinery
-        to bring your project to life.
-        {
-          branding.policiesUrl === "" ? null : <>
-            {" "}
-            <Link
-              href={branding.policiesUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Read about our policies here!
-            </Link>
-          </>
-        }
-      </Typography>
-
-      <Stack direction="row" spacing={4}>
-        <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
-      </Stack>
-
       <RequestWrapper loading={formResult.loading} error={formResult.error} minHeight={100}>
         <Stack spacing={3}>
           {blocks.map(renderBlock)}
         </Stack>
       </RequestWrapper>
+
+      <Stack direction="row" spacing={4}>
+        <StyledFakeTextField>{`${currentUser.firstName} ${currentUser.lastName}`}</StyledFakeTextField>
+      </Stack>
+
+      {
+        branding.policiesUrl === "" ? null : (
+          <Typography variant="body1">
+            <Link href={branding.policiesUrl} target="_blank" rel="noreferrer">Read about our policies here!</Link>
+          </Typography>
+        )
+      }
 
       <Button
         loading={result.loading}

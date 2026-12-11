@@ -53,7 +53,7 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
   {
     id: "intro",
     type: "markdown",
-    text: "Before you get started, please answer a few questions to finish setting up your account.",
+    text: "# Welcome to {{title}}!\n\n{{title}} is the gateway to accessing trainings and equipment at our makerspaces. Join a community of creative thinkers and makers, and use our tools and machinery to bring your project to life.\n\nBefore you get started, please answer a few questions to finish setting up your account.",
   },
   {
     id: "pronouns",
