@@ -12,6 +12,9 @@ export interface SiteBranding {
   siteDomain: string;
   placeholderImageUrl: string;
   analyticsId: string;
+  signupButtonText: string;
+  startingModuleId: string;
+  trainingButtonText: string;
 }
 
 export type SiteBrandingKey = keyof SiteBranding;
