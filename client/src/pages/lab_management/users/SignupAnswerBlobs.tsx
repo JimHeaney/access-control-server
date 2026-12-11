@@ -4,6 +4,8 @@ import InfoBlob from "./InfoBlob";
 import { GET_SIGNUP_FORM } from "../../../queries/signupFormQueries";
 import { SignupBlock } from "../../../types/site_settings/SignupForm";
 
+const LEGACY_COLUMNS = ["college", "expectedGraduation"];
+
 interface Props {
   user: any;
   /** wrap each blob in a grid cell (for grid layouts) */
@@ -17,12 +19,12 @@ export default function SignupAnswerBlobs({ user, grid }: Props) {
   const answers: Record<string, string> = user.signupAnswers ?? {};
 
   const items = blocks
-    .filter((b) => b.type === "question" && b.questionType !== "checkbox" && b.field !== "pronouns")
+    .filter((b) => b.type === "question" && b.questionType !== "checkbox" && !b.isPronouns)
     .map((b) => ({
       id: b.id,
       label: b.label ?? b.id,
       // Users who signed up before answers were stored keep their profile columns
-      value: answers[b.id] ?? (b.field ? user[b.field] : "") ?? "",
+      value: answers[b.id] ?? (LEGACY_COLUMNS.includes(b.id) ? user[b.id] : "") ?? "",
     }))
     .filter((i) => i.value !== "");
 

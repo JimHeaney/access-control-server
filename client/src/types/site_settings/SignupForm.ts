@@ -1,4 +1,3 @@
-export type SignupProfileField = "pronouns" | "college" | "expectedGraduation";
 export type SignupQuestionType = "text" | "select" | "checkbox";
 
 export interface SignupBlock {
@@ -13,7 +12,7 @@ export interface SignupBlock {
   /** "value|Label" or just "Label" */
   options?: string[];
   graduationOptions?: boolean;
-  field?: SignupProfileField;
+  isPronouns?: boolean;
   suggestions?: string[];
   hideForUsernameRegex?: string;
   hiddenValue?: string;

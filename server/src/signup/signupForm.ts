@@ -1,8 +1,7 @@
 // The sign-up form shown to new users is a list of blocks an admin can edit:
-// markdown text, images and questions. Questions may be mapped to a built-in
-// user profile field; all answers are also stored on the user by block id.
+// markdown text, images and questions. All answers are stored on the user by
+// block id; one question may also be marked as the user's pronouns.
 
-export type SignupProfileField = "pronouns" | "college" | "expectedGraduation";
 export type SignupQuestionType = "text" | "select" | "checkbox";
 
 export interface SignupBlock {
@@ -22,8 +21,8 @@ export interface SignupBlock {
   options?: string[];
   /** select: generate options for upcoming graduation semesters instead of using `options` */
   graduationOptions?: boolean;
-  /** question: also saved to this column on the user */
-  field?: SignupProfileField;
+  /** question: the answer is saved as the user's pronouns, which are shown on staff displays */
+  isPronouns?: boolean;
   /** text: quick-fill chips shown under the input */
   suggestions?: string[];
   /** question: hidden (and not required) for usernames matching this regex */
@@ -33,8 +32,6 @@ export interface SignupBlock {
 }
 
 export type SignupAnswers = Record<string, string>;
-
-export const PROFILE_FIELDS: SignupProfileField[] = ["pronouns", "college", "expectedGraduation"];
 
 const COLLEGES = [
   "CAD - College of Art and Design",
@@ -63,7 +60,7 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
     type: "question",
     questionType: "text",
     label: "Pronouns",
-    field: "pronouns",
+    isPronouns: true,
     suggestions: ["He / Him", "She / Her", "They / Them"],
   },
   {
@@ -72,7 +69,6 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
     questionType: "select",
     label: "College",
     required: true,
-    field: "college",
     options: COLLEGES.map((c) => `${c.split(" ")[0]}|${c}`),
     hideForUsernameRegex: FACULTY_REGEX,
   },
@@ -82,7 +78,6 @@ export const DEFAULT_SIGNUP_BLOCKS: SignupBlock[] = [
     questionType: "select",
     label: "Expected Graduation",
     required: true,
-    field: "expectedGraduation",
     graduationOptions: true,
     hideForUsernameRegex: FACULTY_REGEX,
     hiddenValue: "Faculty",
@@ -136,7 +131,7 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
     throw new Error("Sign-up form must be a list of blocks");
   }
   const ids = new Set<string>();
-  const usedFields = new Set<string>();
+  let pronounsBlocks = 0;
   for (const raw of input) {
     const block = raw as SignupBlock;
     if (!block || typeof block !== "object" || typeof block.id !== "string" || block.id.trim() === "") {
@@ -171,21 +166,15 @@ export function validateSignupBlocks(input: unknown): SignupBlock[] {
     if (block.hideForUsernameRegex && !safeRegex(block.hideForUsernameRegex)) {
       throw new Error(`Question "${block.label}" has an invalid hide pattern`);
     }
-    if (block.field) {
-      if (!PROFILE_FIELDS.includes(block.field)) {
-        throw new Error(`Question "${block.label}" maps to an unknown profile field`);
-      }
-      if (usedFields.has(block.field)) {
-        throw new Error(`More than one question maps to ${block.field}`);
-      }
-      usedFields.add(block.field);
+    if (block.isPronouns && ++pronounsBlocks > 1) {
+      throw new Error("Only one question can be used as pronouns");
     }
   }
   return input as SignupBlock[];
 }
 
 export type SignupSubmissionResult =
-  | { ok: true; answers: SignupAnswers; profile: Partial<Record<SignupProfileField, string>> }
+  | { ok: true; answers: SignupAnswers; profile: { pronouns?: string } }
   | { ok: false; message: string };
 
 /** Validates a user's answers against the form and works out what to store */
@@ -196,7 +185,7 @@ export function processSignupAnswers(
   now?: Date
 ): SignupSubmissionResult {
   const answers: SignupAnswers = {};
-  const profile: Partial<Record<SignupProfileField, string>> = {};
+  const profile: { pronouns?: string } = {};
 
   for (const block of blocks) {
     if (block.type !== "question") {
@@ -226,8 +215,8 @@ export function processSignupAnswers(
     }
 
     answers[block.id] = value;
-    if (block.field) {
-      profile[block.field] = value;
+    if (block.isPronouns) {
+      profile.pronouns = value;
     }
   }
 

@@ -14,7 +14,7 @@ import RequestWrapper from "../../common/RequestWrapper";
 import FileUploadButton from "../../common/FileUploadButton";
 import { makeCDNLink } from "../../common/ImageFinder";
 import { GET_SIGNUP_FORM, RESET_SIGNUP_FORM, UPDATE_SIGNUP_FORM } from "../../queries/signupFormQueries";
-import { SignupBlock, SignupProfileField } from "../../types/site_settings/SignupForm";
+import { SignupBlock } from "../../types/site_settings/SignupForm";
 
 const lines = (value: string) => value.split("\n").map((l) => l.trim()).filter((l) => l !== "");
 
@@ -88,23 +88,14 @@ function BlockEditor(props: {
                 <MenuItem value="select">Dropdown</MenuItem>
                 <MenuItem value="checkbox">Checkbox (agreement)</MenuItem>
               </TextField>
-              <TextField
-                select
-                label="Save to profile field"
-                value={block.field ?? ""}
-                onChange={(e) => set({ field: (e.target.value || undefined) as SignupProfileField | undefined })}
-                sx={{ minWidth: 200 }}
-                helperText="Optional. Answers are always stored with the user."
-              >
-                <MenuItem value="">None</MenuItem>
-                <MenuItem value="pronouns">Pronouns</MenuItem>
-                <MenuItem value="college">College</MenuItem>
-                <MenuItem value="expectedGraduation">Expected graduation</MenuItem>
-              </TextField>
             </Stack>
             <FormControlLabel
               label="Required"
               control={<Checkbox checked={!!block.required} onChange={(e) => set({ required: e.target.checked })} />}
+            />
+            <FormControlLabel
+              label="Use answer as the user's pronouns"
+              control={<Checkbox checked={!!block.isPronouns} onChange={(e) => set({ isPronouns: e.target.checked })} />}
             />
 
             {block.questionType === "select" && (
@@ -218,7 +209,7 @@ export default function SignupFormPage() {
       <Typography variant="h4">Sign-up Form</Typography>
       <Typography variant="body2">
         What new users are shown after their first login. Combine text, images and questions;
-        questions can optionally be saved to a profile field.
+        one question can be used as the user's pronouns.
       </Typography>
 
       <RequestWrapper loading={formResult.loading} error={formResult.error} minHeight={100}>

@@ -171,7 +171,7 @@ export async function updateStudentProfile(args: {
  */
 export async function completeSignup(args: {
   userID: number;
-  profile: { pronouns?: string; college?: string; expectedGraduation?: string };
+  profile: { pronouns?: string };
   answers: Record<string, string>;
 }): Promise<UserRow> {
   const user = await getUserByID(args.userID);
