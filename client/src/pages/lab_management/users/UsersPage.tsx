@@ -7,14 +7,12 @@ import { GET_NUM_USERS, GET_USERS_LIMIT, PartialUser } from "../../../queries/us
 import RequestWrapper from "../../../common/RequestWrapper";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
-import { useCurrentUser } from "../../../common/CurrentUserProvider";
 
 export default function UsersPage() {
   const { makerspaceID } = useParams<{ makerspaceID: string }>();
   const { search } = useLocation();
   const navigate = useNavigate();
   const makeTheme = useMakeTheme();
-  const currentUser = useCurrentUser();
 
   const [query, queryResult] = useLazyQuery(GET_USERS_LIMIT);
   const numUsersResult = useQuery(GET_NUM_USERS);
@@ -70,7 +68,6 @@ export default function UsersPage() {
           onSubmit={() => setUrlParam("q", searchText)}
         />
         <Button onClick={(_e) => setUrlParam("q", searchText)} variant="contained" color="primary">Search</Button>
-        {currentUser.admin && <Button onClick={() => navigate("/admin/signup-form/preview")} variant="outlined">Preview sign-up page</Button>}
       </Stack>
 
       <RequestWrapper
