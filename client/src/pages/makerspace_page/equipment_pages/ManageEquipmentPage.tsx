@@ -39,6 +39,7 @@ export interface Equipment {
   subName: string;
   reservationForm?: string;
   reservationLeadDays?: number;
+  reservationAutoApprove?: boolean;
   room: {
     id: number;
     name: string;

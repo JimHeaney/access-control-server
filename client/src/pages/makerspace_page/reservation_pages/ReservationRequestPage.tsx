@@ -29,6 +29,9 @@ import NotFoundPage from "../../../pages/NotFoundPage";
 import { addDays, endOfDay, isAfter, startOfDay } from "date-fns";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
 import { useBranding } from "../../../common/BrandingProvider";
+import { GET_MAKERSPACE_DEFAULT_HOURS, GET_MAKERSPACE_SPECIAL_HOURS } from "../ManageMakerspaceHours";
+import { MakerspaceDefaultHours } from "../../../types/MakerspaceHours";
+import { openWindowForDay, SpecialHours } from "../shifts/shiftUtils";
 
 const withDragAndDrop = (() => {
   let fn: any = rawWithDragAndDrop;
@@ -80,6 +83,22 @@ export default function ReservationRequestPage() {
   });
 
   const getEquipmentById = useQuery(GET_EQUIPMENT_BY_ID, { variables: { id: equipmentID } })
+
+  const makerspaceIDNum = Number(makerspaceID);
+  const defaultHoursResult = useQuery(GET_MAKERSPACE_DEFAULT_HOURS, { variables: { makerspaceID: makerspaceIDNum } });
+  const specialHoursResult = useQuery(GET_MAKERSPACE_SPECIAL_HOURS, { variables: { makerspaceID: makerspaceIDNum } });
+  const defaultHours: MakerspaceDefaultHours[] = (defaultHoursResult.data as any)?.makerspaceDefaultHours ?? [];
+  const specialHours: SpecialHours[] = (specialHoursResult.data as any)?.makerspaceSpecialHours ?? [];
+
+  // Shade the slots when the makerspace is open
+  function slotStyle(slot: Date) {
+    const window = openWindowForDay(slot, defaultHours, specialHours);
+    if (!window) return {};
+    const minutes = slot.getHours() * 60 + slot.getMinutes();
+    return minutes >= window.open && minutes < window.close
+      ? { style: { backgroundColor: "rgba(25, 118, 210, 0.12)" } }
+      : {};
+  }
 
   const [createReservation] = useMutation(CREATE_RESERVATION, { refetchQueries: ["Reservations"] });
 
@@ -134,8 +153,9 @@ export default function ReservationRequestPage() {
       toast.error(`Please answer: ${missing}`);
       return;
     }
+    let approved = false;
     try {
-      await createReservation({
+      const result = await createReservation({
         variables: {
           userID: Number(user.id),
           equipmentID: Number(equipmentID),
@@ -144,12 +164,13 @@ export default function ReservationRequestPage() {
           answers: JSON.stringify(answers)
         }
       });
+      approved = (result.data as any)?.createReservation?.approved ?? false;
     } catch (e) {
       toast.error("Failed to request reservation: " + e);
       return;
     }
 
-    toast.success("Request made!");
+    toast.success(approved ? "Reservation approved!" : "Request made!");
     setDraftReservation({ ...draftReservation, start: undefined, end: undefined });
     setAnswers({});
   }
@@ -262,6 +283,10 @@ export default function ReservationRequestPage() {
                       Calendar for reference only, please {branding.contactEmail === "" ? "contact staff" : <>email <Link href={`mailto:${branding.contactEmail}`} color="primary" rel="noopener noreferrer">{branding.contactEmail}</Link></>} to schedule this equipment.
                     </Typography>
                 }
+                <Typography variant="caption" textAlign={"center"}>
+                  Blue shading marks the makerspace's open hours.
+                  {equipment.schedulable && equipment.reservationAutoApprove ? " Reservations within open hours that don't overlap another are approved automatically." : ""}
+                </Typography>
                 {
                   selectionMade ?
                     <Stack spacing={2}>
@@ -331,6 +356,7 @@ export default function ReservationRequestPage() {
                       height: 800
                     }}
                     eventPropGetter={eventPropGetter}
+                    slotPropGetter={slotStyle}
                     onSelectSlot={equipment.schedulable ? handleSlotSelect : undefined}
                     events={[...liveReservationEvents, { ...draftReservation, isDraggable: true }]}
                     onSelectEvent={handleEventSelect}

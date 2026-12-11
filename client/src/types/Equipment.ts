@@ -17,6 +17,7 @@ export default interface Equipment {
   signOffUrl: string;
   reservationForm?: string;
   reservationLeadDays?: number;
+  reservationAutoApprove?: boolean;
 }
 
 export interface EquipmentWithRoom {

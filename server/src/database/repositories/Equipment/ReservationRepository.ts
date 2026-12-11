@@ -13,6 +13,16 @@ export async function createReservation(userID: number, equipmentID: number, sta
   }).returning("*"))[0];
 }
 
+/** Whether any reservation (pending or approved) for this equipment overlaps the given time range */
+export async function hasConflictingReservation(equipmentID: number, start: string, end: string): Promise<boolean> {
+  const conflict = await knex("Reservations")
+    .where({ equipmentID })
+    .andWhere("start", "<", end)
+    .andWhere("end", ">", start)
+    .first("id");
+  return conflict !== undefined;
+}
+
 export async function getReservationById(id: number): Promise<ReservationRow | undefined> {
   return await knex("Reservations").select().where({ id: id }).first();
 }

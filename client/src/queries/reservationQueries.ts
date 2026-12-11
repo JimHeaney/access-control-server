@@ -48,6 +48,7 @@ export const CREATE_RESERVATION = gql`
   mutation CreateReservation($userID: Int!, $equipmentID: Int!, $start: String!, $end: String!, $description: String, $approved: Boolean, $answers: String) {
     createReservation(userID: $userID, equipmentID: $equipmentID, start: $start, end: $end, description: $description, approved: $approved, answers: $answers) {
       id
+      approved
     }
   }
 `;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  fitsOpenHours,
   formatReservationAnswers,
   meetsReservationLeadTime,
   processReservationAnswers,
@@ -58,4 +59,15 @@ test("processReservationAnswers keeps answered questions and formatting lists th
   assert.ok(result.ok);
   assert.deepEqual(result.answers.map((a) => a.id), ["purpose", "extras"]);
   assert.equal(formatReservationAnswers(result.answers), "*Purpose:* Prototype\n*Extras:* Tools, Help");
+});
+
+test("fitsOpenHours requires one day fully inside open hours (Eastern)", () => {
+  const hours = { open: "09:00:00", close: "17:00:00", closed: false };
+  // January is EST (UTC-5)
+  assert.equal(fitsOpenHours(new Date("2027-01-12T14:00:00Z"), new Date("2027-01-12T16:00:00Z"), hours), true);
+  assert.equal(fitsOpenHours(new Date("2027-01-12T13:30:00Z"), new Date("2027-01-12T16:00:00Z"), hours), false);
+  assert.equal(fitsOpenHours(new Date("2027-01-12T20:00:00Z"), new Date("2027-01-12T22:30:00Z"), hours), false);
+  assert.equal(fitsOpenHours(new Date("2027-01-12T20:00:00Z"), new Date("2027-01-13T15:00:00Z"), hours), false);
+  assert.equal(fitsOpenHours(new Date("2027-01-12T14:00:00Z"), new Date("2027-01-12T16:00:00Z"), { ...hours, closed: true }), false);
+  assert.equal(fitsOpenHours(new Date("2027-01-12T14:00:00Z"), new Date("2027-01-12T16:00:00Z"), undefined), false);
 });

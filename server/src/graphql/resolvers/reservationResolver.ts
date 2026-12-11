@@ -8,7 +8,8 @@ import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessCh
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
 import { send_reservation_status_email } from "../../integrations/email/email.js";
-import { meetsReservationLeadTime, parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
+import * as HoursRepo from "../../database/repositories/Makerspaces/MakerspaceHoursRepository.js";
+import { fitsOpenHours, meetsReservationLeadTime, parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
 
 const ReservationResolver = {
   Reservation: {
@@ -144,7 +145,12 @@ const ReservationResolver = {
         throw new GraphQLError(processed.message);
       }
 
-      const result = await ReservationRepo.createReservation(args.userID, args.equipmentID, args.start, args.end, args.description, args.approved, JSON.stringify(processed.answers));
+      let approved = args.approved;
+      if (!approved && equipment.reservationAutoApprove && room?.makerspaceID !== undefined && room?.makerspaceID !== null) {
+        approved = await qualifiesForAutoApproval(equipment.id, room.makerspaceID, args.start, args.end);
+      }
+
+      const result = await ReservationRepo.createReservation(args.userID, args.equipmentID, args.start, args.end, args.description, approved, JSON.stringify(processed.answers));
       if (!result.approved) {
         notifyReservationRequest(result, equipment, room?.makerspaceID ?? -1, user, processed.answers);
       }
@@ -190,6 +196,21 @@ const ReservationResolver = {
     }
   }
 };
+
+/** Auto-approval needs no overlapping reservation and the whole reservation inside the makerspace's open hours */
+async function qualifiesForAutoApproval(equipmentID: number, makerspaceID: number, start: string, end: string): Promise<boolean> {
+  try {
+    if (await ReservationRepo.hasConflictingReservation(equipmentID, start, end)) {
+      return false;
+    }
+    const hours = await HoursRepo.getMakerspaceHoursOnDay(new Date(start), makerspaceID);
+    return fitsOpenHours(new Date(start), new Date(end), hours);
+  } catch (e) {
+    // Fall back to manual approval if anything about the check fails
+    console.error("Failed to check reservation auto-approval", e);
+    return false;
+  }
+}
 
 async function emailReservationHolder(reservation: ReservationRow, status: "approved" | "denied" | "cancelled", note?: string) {
   try {

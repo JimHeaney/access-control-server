@@ -94,9 +94,10 @@ function BlockEditor(props: {
 }
 
 /** Lets managers edit the text, images and questions shown beside the reservation calendar */
-export default function ReservationFormEditor(props: { equipmentID: number; reservationForm?: string; reservationLeadDays?: number }) {
+export default function ReservationFormEditor(props: { equipmentID: number; reservationForm?: string; reservationLeadDays?: number; reservationAutoApprove?: boolean }) {
   const [blocks, setBlocks] = useState<ReservationBlock[]>(() => parseReservationBlocks(props.reservationForm));
   const [leadDays, setLeadDays] = useState(String(props.reservationLeadDays ?? 3));
+  const [autoApprove, setAutoApprove] = useState(props.reservationAutoApprove ?? false);
   const [save, { loading }] = useMutation(SET_EQUIPMENT_RESERVATION_FORM, {
     refetchQueries: [{ query: GET_EQUIPMENT_BY_ID, variables: { id: props.equipmentID } }],
   });
@@ -108,6 +109,10 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
   useEffect(() => {
     setLeadDays(String(props.reservationLeadDays ?? 3));
   }, [props.reservationLeadDays]);
+
+  useEffect(() => {
+    setAutoApprove(props.reservationAutoApprove ?? false);
+  }, [props.reservationAutoApprove]);
 
   const add = (block: Omit<ReservationBlock, "id">) => setBlocks((b) => [...b, { ...block, id: newId() }]);
 
@@ -128,7 +133,7 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
       return;
     }
     try {
-      await save({ variables: { id: props.equipmentID, blocks: JSON.stringify(blocks), leadDays: days } });
+      await save({ variables: { id: props.equipmentID, blocks: JSON.stringify(blocks), leadDays: days, autoApprove } });
       toast.success("Reservation form saved");
     } catch (e) {
       toast.error((e as Error).message);
@@ -146,6 +151,10 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
         onChange={(e) => setLeadDays(e.target.value)}
         slotProps={{ htmlInput: { min: 0, max: 365 } }}
         sx={{ maxWidth: 360 }}
+      />
+      <FormControlLabel
+        control={<Checkbox checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />}
+        label="Auto-approve reservations when they don't overlap another reservation and fall within open hours"
       />
       <Typography variant="body2">
         Shown beside the calendar when requesting a reservation, in this order. Questions can only be filled once a time is selected. Answers are included in the Slack notification.

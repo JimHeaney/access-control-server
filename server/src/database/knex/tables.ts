@@ -69,6 +69,8 @@ export interface EquipmentRow {
   /** JSON list of ReservationBlocks shown beside the reservation calendar */
   reservationForm: string;
   reservationLeadDays: number;
+  /** Approve reservations automatically when they are conflict-free and within open hours */
+  reservationAutoApprove: boolean;
 }
 
 /**

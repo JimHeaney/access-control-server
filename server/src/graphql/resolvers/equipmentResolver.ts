@@ -200,7 +200,7 @@ const EquipmentResolvers = {
      */
     setEquipmentReservationForm: async (
       _: any,
-      args: { id: string; blocks: string; leadDays?: number },
+      args: { id: string; blocks: string; leadDays?: number; autoApprove?: boolean },
       { isManager }: ApolloContext) =>
       isManager(async (user: CurrentUser) => {
         const equipment = await EquipmentRepo.getEquipmentByID(Number(args.id));
@@ -218,7 +218,7 @@ const EquipmentResolvers = {
         if (args.leadDays !== undefined && args.leadDays !== null && (!Number.isInteger(args.leadDays) || args.leadDays < 0 || args.leadDays > 365)) {
           throw new GraphQLError("Lead time must be a whole number of days between 0 and 365");
         }
-        return await EquipmentRepo.setReservationForm(Number(args.id), JSON.stringify(blocks), args.leadDays ?? undefined);
+        return await EquipmentRepo.setReservationForm(Number(args.id), JSON.stringify(blocks), args.leadDays ?? undefined, args.autoApprove ?? undefined);
       }),
 
     /**

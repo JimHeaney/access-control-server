@@ -39,6 +39,33 @@ export function meetsReservationLeadTime(start: Date, now: Date, leadDays: numbe
   return dayFormatter.format(start) >= dayFormatter.format(earliest);
 }
 
+const minutesFormatter = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+function easternMinutes(date: Date): number {
+  const parts = minutesFormatter.formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return get("hour") * 60 + get("minute");
+}
+
+/**
+ * Whether a reservation lies entirely within a single day's open hours (Eastern time).
+ * `hours.open` / `hours.close` are "HH:MM[:SS]" strings as stored in the database.
+ */
+export function fitsOpenHours(
+  start: Date,
+  end: Date,
+  hours: { open: string | null; close: string | null; closed: boolean } | undefined
+): boolean {
+  if (!hours || hours.closed || !hours.open || !hours.close) {
+    return false;
+  }
+  if (!(end > start) || dayFormatter.format(start) !== dayFormatter.format(end)) {
+    return false;
+  }
+  const toMinutes = (t: string) => Number(t.substring(0, 2)) * 60 + Number(t.substring(3, 5));
+  return easternMinutes(start) >= toMinutes(hours.open) && easternMinutes(end) <= toMinutes(hours.close);
+}
+
 export function parseReservationBlocks(json: string | null | undefined): ReservationBlock[] {
   if (!json) {
     return [];

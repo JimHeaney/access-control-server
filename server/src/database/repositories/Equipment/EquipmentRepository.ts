@@ -257,10 +257,11 @@ export async function updateModules(
   }
 }
 
-export async function setReservationForm(id: number, reservationForm: string, reservationLeadDays?: number): Promise<EquipmentRow> {
+export async function setReservationForm(id: number, reservationForm: string, reservationLeadDays?: number, reservationAutoApprove?: boolean): Promise<EquipmentRow> {
   await knex("Equipment").where("id", id).update({
     reservationForm,
-    ...(reservationLeadDays === undefined ? {} : { reservationLeadDays })
+    ...(reservationLeadDays === undefined ? {} : { reservationLeadDays }),
+    ...(reservationAutoApprove === undefined ? {} : { reservationAutoApprove })
   });
   return getEquipmentByID(id);
 }
