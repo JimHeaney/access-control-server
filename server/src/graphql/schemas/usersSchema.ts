@@ -120,9 +120,6 @@ export const UsersTypeDefs = gql`
     "Finish setup from the sign-up form; answers are keyed by form block id"
     submitSignupForm(userID: ID!, answers: JSON!): User
 
-    "Admin only: permanently delete a user"
-    deleteUser(userID: ID!): Boolean
-
     archiveUser(userID: ID!): User
 
     "Staff (or the user themself): set the profile picture to an uploaded image id, or null to remove it"

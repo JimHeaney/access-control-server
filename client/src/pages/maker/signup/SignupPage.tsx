@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { ReactNode, useEffect, useState } from "react";
 import {
   Button,
@@ -8,6 +9,7 @@ import {
   MenuItem,
   Stack,
   TextField,
+  Alert,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -34,7 +36,8 @@ const StyledFakeTextField = styled.div`
   flex: 1;
 `;
 
-export default function SignupPage() {
+/** `preview` lets an admin see the page as a new user would, without saving anything */
+export default function SignupPage({ preview = false }: { preview?: boolean }) {
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
@@ -50,6 +53,10 @@ export default function SignupPage() {
   const setAnswer = (id: string, value: string) => setAnswers((a) => ({ ...a, [id]: value }));
 
   const handleSubmit = () => {
+    if (preview) {
+      toast.info("This is a preview, nothing was saved.", { position: "bottom-left" });
+      return;
+    }
     for (const block of blocks) {
       if (block.type !== "question" || !block.required || isHidden(block, currentUser.ritUsername)) {
         continue;
@@ -68,8 +75,8 @@ export default function SignupPage() {
 
   // Redirect to home page if setupComplete
   useEffect(() => {
-    if (currentUser?.setupComplete) navigate("/");
-  }, [currentUser, navigate]);
+    if (!preview && currentUser?.setupComplete) navigate("/");
+  }, [currentUser, navigate, preview]);
 
   function renderBlock(block: SignupBlock) {
     if (block.type === "markdown") {
@@ -139,6 +146,7 @@ export default function SignupPage() {
   return (
     <Stack spacing={3} sx={{ maxWidth: 715, mx: "auto", mt: 8 }}>
       <title>{`Signup | ${makeTheme.title}`}</title>
+      {preview && <Alert severity="info">Preview of the sign-up page as new users see it. Nothing you enter here is saved.</Alert>}
       <RequestWrapper loading={formResult.loading} error={formResult.error} minHeight={100}>
         <Stack spacing={3}>
           {blocks.map(renderBlock)}

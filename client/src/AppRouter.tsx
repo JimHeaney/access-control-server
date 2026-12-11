@@ -236,6 +236,7 @@ export const routes = [
                     { path: "/admin/themes/:themeKey", element: <ManageThemePage /> },
                     { path: "/admin/branding", element: <BrandingPage /> },
                     { path: "/admin/signup-form", element: <SignupFormPage /> },
+                    { path: "/admin/signup-form/preview", element: <SignupPage preview /> },
 
                     { path: "/admin/inventory", element: <AdminInventoryPage /> },
                     { path: "/admin/makerspaces", element: <ManageMakerspacesAdminPage /> },

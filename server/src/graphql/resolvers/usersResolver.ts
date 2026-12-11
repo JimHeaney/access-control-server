@@ -271,27 +271,6 @@ const UsersResolvers = {
       }),
 
     /**
-     * Permanently delete a user (admin only, never yourself)
-     */
-    deleteUser: async (
-      _parent: any,
-      args: { userID: string },
-      { isAdmin }: ApolloContext
-    ) => isAdmin(async (executingUser: CurrentUser) => {
-      if (Number(args.userID) === executingUser.id) {
-        throw new GraphQLError("You can't delete your own account.");
-      }
-      const subject = await UserRepo.getUserByID(Number(args.userID));
-      await UserRepo.deleteUser(subject.id);
-      await createUnassocaitedAuditLog(
-        `{user} deleted the account of ${getUsersFullName(subject)} (${subject.ritUsername}).`,
-        "admin",
-        { id: executingUser.id, label: getUsersFullName(executingUser) }
-      );
-      return true;
-    }),
-
-    /**
      * Modify a User's cardTagID
      * @argument userID ID of User to modify
      * @argument cardTagID New value

@@ -4,6 +4,7 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import SaveIcon from "@mui/icons-material/Save";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
@@ -157,6 +158,7 @@ function BlockEditor(props: {
 
 export default function SignupFormPage() {
   const makeTheme = useMakeTheme();
+  const navigate = useNavigate();
   const formResult = useQuery<{ getSignupForm: SignupBlock[] }>(GET_SIGNUP_FORM, { fetchPolicy: "network-only" });
   const [updateSignupForm, updateResult] = useMutation<{ updateSignupForm: SignupBlock[] }>(UPDATE_SIGNUP_FORM);
   const [resetSignupForm, resetResult] = useMutation<{ resetSignupForm: SignupBlock[] }>(RESET_SIGNUP_FORM);
@@ -241,6 +243,7 @@ export default function SignupFormPage() {
 
       <Stack direction="row" spacing={1}>
         <Button variant="contained" startIcon={<SaveIcon />} loading={updateResult.loading} onClick={handleSave}>Save</Button>
+        <Button variant="outlined" onClick={() => navigate("/admin/signup-form/preview")}>Preview (saved version)</Button>
         <Button variant="outlined" color="error" startIcon={<RestartAltIcon />} loading={resetResult.loading} onClick={handleReset}>Reset to default</Button>
       </Stack>
     </Stack>

@@ -274,9 +274,3 @@ export const GET_CURRENT_USER = gql`
 `;
 
 export default GET_USERS;
-
-export const DELETE_USER = gql`
-  mutation DeleteUser($userID: ID!) {
-    deleteUser(userID: $userID)
-  }
-`;
