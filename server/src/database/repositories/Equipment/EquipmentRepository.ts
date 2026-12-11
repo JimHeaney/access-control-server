@@ -257,8 +257,11 @@ export async function updateModules(
   }
 }
 
-export async function setReservationForm(id: number, reservationForm: string): Promise<EquipmentRow> {
-  await knex("Equipment").where("id", id).update({ reservationForm });
+export async function setReservationForm(id: number, reservationForm: string, reservationLeadDays?: number): Promise<EquipmentRow> {
+  await knex("Equipment").where("id", id).update({
+    reservationForm,
+    ...(reservationLeadDays === undefined ? {} : { reservationLeadDays })
+  });
   return getEquipmentByID(id);
 }
 

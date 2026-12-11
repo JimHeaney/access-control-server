@@ -1,4 +1,4 @@
-export type ReservationQuestionType = "short" | "single" | "multi";
+export type ReservationQuestionType = "short" | "long" | "single" | "multi";
 
 export interface ReservationBlock {
   id: string;

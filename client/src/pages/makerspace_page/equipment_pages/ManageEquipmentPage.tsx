@@ -38,6 +38,7 @@ export interface Equipment {
   signOffUrl: string;
   subName: string;
   reservationForm?: string;
+  reservationLeadDays?: number;
   room: {
     id: number;
     name: string;

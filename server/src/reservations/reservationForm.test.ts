@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   formatReservationAnswers,
+  meetsReservationLeadTime,
   processReservationAnswers,
   ReservationBlock,
   validateReservationBlocks,
@@ -32,6 +33,24 @@ test("processReservationAnswers enforces required, choices and single answers", 
   assert.equal(processReservationAnswers(BLOCKS, { purpose: "x", material: "Wood" }).ok, false);
   assert.equal(processReservationAnswers(BLOCKS, { purpose: "x", material: ["PLA", "ABS"] }).ok, false);
   assert.equal(processReservationAnswers(BLOCKS, { purpose: "x", extras: ["Tools", "Nope"] }).ok, false);
+});
+
+test("meetsReservationLeadTime compares Eastern calendar days", () => {
+  const now = new Date("2026-12-10T15:00:00Z");
+  assert.equal(meetsReservationLeadTime(new Date("2026-12-13T15:00:00Z"), now, 3), true);
+  assert.equal(meetsReservationLeadTime(new Date("2026-12-12T23:00:00Z"), now, 3), false);
+  assert.equal(meetsReservationLeadTime(new Date("2026-12-10T20:00:00Z"), now, 0), true);
+});
+
+test("long answer questions allow longer text", () => {
+  const blocks: ReservationBlock[] = [
+    { id: "l", type: "question", label: "Details", questionType: "long" },
+    { id: "s", type: "question", label: "Short", questionType: "short" },
+  ];
+  assert.doesNotThrow(() => validateReservationBlocks(blocks));
+  const text = "x".repeat(2000);
+  assert.equal(processReservationAnswers(blocks, { l: text }).ok, true);
+  assert.equal(processReservationAnswers(blocks, { s: text }).ok, false);
 });
 
 test("processReservationAnswers keeps answered questions and formatting lists them", () => {

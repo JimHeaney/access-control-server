@@ -67,6 +67,7 @@ function BlockEditor(props: {
               sx={{ minWidth: 200 }}
             >
               <MenuItem value="short">Short answer</MenuItem>
+              <MenuItem value="long">Long answer</MenuItem>
               <MenuItem value="single">Multiple choice (pick one)</MenuItem>
               <MenuItem value="multi">Multiple answer (pick any)</MenuItem>
             </TextField>
@@ -74,7 +75,7 @@ function BlockEditor(props: {
               label="Required"
               control={<Checkbox checked={!!block.required} onChange={(e) => set({ required: e.target.checked })} />}
             />
-            {(block.questionType ?? "short") !== "short" && (
+            {(block.questionType === "single" || block.questionType === "multi") && (
               <TextField
                 label="Options"
                 multiline
@@ -93,8 +94,9 @@ function BlockEditor(props: {
 }
 
 /** Lets managers edit the text, images and questions shown beside the reservation calendar */
-export default function ReservationFormEditor(props: { equipmentID: number; reservationForm?: string }) {
+export default function ReservationFormEditor(props: { equipmentID: number; reservationForm?: string; reservationLeadDays?: number }) {
   const [blocks, setBlocks] = useState<ReservationBlock[]>(() => parseReservationBlocks(props.reservationForm));
+  const [leadDays, setLeadDays] = useState(String(props.reservationLeadDays ?? 3));
   const [save, { loading }] = useMutation(SET_EQUIPMENT_RESERVATION_FORM, {
     refetchQueries: [{ query: GET_EQUIPMENT_BY_ID, variables: { id: props.equipmentID } }],
   });
@@ -102,6 +104,10 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
   useEffect(() => {
     setBlocks(parseReservationBlocks(props.reservationForm));
   }, [props.reservationForm]);
+
+  useEffect(() => {
+    setLeadDays(String(props.reservationLeadDays ?? 3));
+  }, [props.reservationLeadDays]);
 
   const add = (block: Omit<ReservationBlock, "id">) => setBlocks((b) => [...b, { ...block, id: newId() }]);
 
@@ -116,8 +122,13 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
   });
 
   async function handleSave() {
+    const days = Number(leadDays);
+    if (leadDays.trim() === "" || !Number.isInteger(days) || days < 0 || days > 365) {
+      toast.error("Advance notice must be a whole number of days from 0 to 365");
+      return;
+    }
     try {
-      await save({ variables: { id: props.equipmentID, blocks: JSON.stringify(blocks) } });
+      await save({ variables: { id: props.equipmentID, blocks: JSON.stringify(blocks), leadDays: days } });
       toast.success("Reservation form saved");
     } catch (e) {
       toast.error((e as Error).message);
@@ -127,8 +138,17 @@ export default function ReservationFormEditor(props: { equipmentID: number; rese
   return (
     <Stack spacing={2}>
       <Typography variant="subtitle1">Reservation Form</Typography>
+      <TextField
+        label="Required advance notice (days)"
+        type="number"
+        helperText="Reservations must start at least this many days from now. Managers and admins are exempt."
+        value={leadDays}
+        onChange={(e) => setLeadDays(e.target.value)}
+        slotProps={{ htmlInput: { min: 0, max: 365 } }}
+        sx={{ maxWidth: 360 }}
+      />
       <Typography variant="body2">
-        Shown beside the calendar when requesting a reservation. Answers are included in the Slack notification.
+        Shown beside the calendar when requesting a reservation, in this order. Questions can only be filled once a time is selected. Answers are included in the Slack notification.
       </Typography>
       {blocks.map((block, index) => (
         <BlockEditor

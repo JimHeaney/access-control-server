@@ -16,6 +16,7 @@ export default interface Equipment {
   subName: string;
   signOffUrl: string;
   reservationForm?: string;
+  reservationLeadDays?: number;
 }
 
 export interface EquipmentWithRoom {

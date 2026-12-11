@@ -1,4 +1,4 @@
-import { Alert, AlertTitle, Button, Card, Link, Paper, Stack, TextField, ThemeProvider, Typography } from "@mui/material";
+import { Alert, AlertTitle, Button, Card, Link, Paper, Stack, ThemeProvider, Typography } from "@mui/material";
 import { useParams } from "react-router";
 import { Calendar, dateFnsLocalizer, SlotInfo, Event } from "react-big-calendar";
 import rawWithDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
@@ -23,7 +23,7 @@ import ReservationModal from "./ReservationModal";
 import ReservationFormFields from "./ReservationFormFields";
 import { firstMissingAnswer, parseReservationBlocks, ReservationAnswers } from "../../../types/ReservationForm";
 import { GET_EQUIPMENT_BY_ID } from "../../../queries/equipmentQueries";
-import { isStaff, isStaffOrSelf } from "../../../common/PrivilegeUtils";
+import { isManagerFor, isStaff, isStaffOrSelf } from "../../../common/PrivilegeUtils";
 import Equipment from "../../../types/Equipment";
 import NotFoundPage from "../../../pages/NotFoundPage";
 import { addDays, endOfDay, isAfter, startOfDay } from "date-fns";
@@ -62,7 +62,7 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export default function ReservationRequestPage() {
-  const { equipmentID } = useParams<{ makerspaceID: string, equipmentID: string }>();
+  const { makerspaceID, equipmentID } = useParams<{ makerspaceID: string, equipmentID: string }>();
   const user = useCurrentUser();
   const makeTheme = useMakeTheme();
   const branding = useBranding();
@@ -86,8 +86,12 @@ export default function ReservationRequestPage() {
   const [draftReservation, setDraftReservation] = useState<Event>({ title: "Draft Reservation", start: undefined, end: undefined });
   const selectionMade = draftReservation.start !== undefined && draftReservation.end !== undefined;
 
-  const [description, setDescription] = useState("");
   const [answers, setAnswers] = useState<ReservationAnswers>({});
+
+  const loadedEquipment = (getEquipmentById.data as { equipment?: Equipment } | undefined)?.equipment;
+  const leadDays = loadedEquipment?.reservationLeadDays ?? 3;
+  // Managers and admins can reserve at any time regardless of the advance notice
+  const exemptFromLeadTime = isManagerFor(user, Number(makerspaceID));
 
   function handleSlotSelect(selection: SlotInfo) {
     if (selection.action === "select") {
@@ -112,16 +116,20 @@ export default function ReservationRequestPage() {
       return false;
     }
 
-    return isAfter(startOfDay(draftReservation.start), endOfDay(addDays(new Date(), 2)));
+    if (exemptFromLeadTime) {
+      return true;
+    }
+
+    return isAfter(startOfDay(draftReservation.start), endOfDay(addDays(new Date(), leadDays - 1)));
   }
 
   async function handleSubmitReservation() {
     if (!selectionMade) return;
     if (!validDates()) {
-      toast.error("Reservations must be made at least 3 days in advance!")
+      toast.error(`Reservations must be made at least ${leadDays} days in advance!`)
       return;
     }
-    const missing = firstMissingAnswer(parseReservationBlocks((getEquipmentById.data as { equipment?: Equipment } | undefined)?.equipment?.reservationForm), answers);
+    const missing = firstMissingAnswer(parseReservationBlocks(loadedEquipment?.reservationForm), answers);
     if (missing !== undefined) {
       toast.error(`Please answer: ${missing}`);
       return;
@@ -133,7 +141,6 @@ export default function ReservationRequestPage() {
           equipmentID: Number(equipmentID),
           start: draftReservation.start?.toISOString(),
           end: draftReservation.end?.toISOString(),
-          description: description,
           answers: JSON.stringify(answers)
         }
       });
@@ -144,7 +151,6 @@ export default function ReservationRequestPage() {
 
     toast.success("Request made!");
     setDraftReservation({ ...draftReservation, start: undefined, end: undefined });
-    setDescription("");
     setAnswers({});
   }
 
@@ -240,17 +246,12 @@ export default function ReservationRequestPage() {
                 </Typography>
                 {
                   equipment.schedulable
-                    ? <Typography
-                      variant="body1"
-                      textAlign={"center"}
-                      sx={{
-                        fontStyle: "italic"
-                      }}
-                    >
-                      To request a reservation, click and drag on the calender to select the time period you would like to reserve.
-                      Reservations must be made at least 3 days in advance.
-                      Once your request has been submitted, it will be approved or denied by staff.
-                    </Typography>
+                    ? <ReservationFormFields
+                      blocks={formBlocks}
+                      answers={answers}
+                      onChange={setAnswers}
+                      disabled={!selectionMade}
+                    />
                     : <Typography
                       variant="body1"
                       textAlign={"center"}
@@ -261,12 +262,6 @@ export default function ReservationRequestPage() {
                       Calendar for reference only, please {branding.contactEmail === "" ? "contact staff" : <>email <Link href={`mailto:${branding.contactEmail}`} color="primary" rel="noopener noreferrer">{branding.contactEmail}</Link></>} to schedule this equipment.
                     </Typography>
                 }
-                <ReservationFormFields
-                  blocks={formBlocks.filter((b) => b.type !== "question")}
-                  answers={answers}
-                  onChange={setAnswers}
-                  showQuestions={false}
-                />
                 {
                   selectionMade ?
                     <Stack spacing={2}>
@@ -285,24 +280,11 @@ export default function ReservationRequestPage() {
                               ? null
                               : <Alert severity="error" variant="filled">
                                 <AlertTitle>Invalid Dates</AlertTitle>
-                                Reservations must be made at least 3 days in advance!
+                                Reservations must be made at least {leadDays} days in advance!
                               </Alert>
                           }
                         </Stack>
                       </Card>
-                      <ReservationFormFields
-                        blocks={formBlocks.filter((b) => b.type === "question")}
-                        answers={answers}
-                        onChange={setAnswers}
-                        showQuestions={true}
-                      />
-                      <TextField
-                        multiline
-                        rows={3}
-                        placeholder="Description..."
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                      />
                       <Stack direction={"row"} justifyContent={"space-between"}>
                         <Button
                           color="error"
@@ -310,7 +292,6 @@ export default function ReservationRequestPage() {
                           startIcon={<CloseIcon />}
                           onClick={() => {
                             setDraftReservation({ ...draftReservation, start: undefined, end: undefined });
-                            setDescription("");
                             setAnswers({});
                           }}
                         >

@@ -95,14 +95,13 @@ export async function notifyReservationRequest(reservation: ReservationRow, equi
           text: `Reservation requested for <${process.env.VITE_URL}/makerspace/${makerspaceID}/reservations|${equipment.name}> at ${format(new Date(Number(reservation.start)), "dd/MM/yyyy hh:mm")} from ${creator.firstName} ${creator.lastName} (${creator.ritUsername})`,
         }
       },
-      {
-        "type": "section",
-        "text": {
-          "type": "mrkdwn",
-          "text": `> ${reservation.description}`
-        }
-      },
   ];
+  if (reservation.description) {
+    blocks.push({
+      type: "section",
+      text: { type: "mrkdwn", text: `> ${reservation.description}` }
+    });
+  }
   if (answers.length > 0) {
     blocks.push({
       type: "section",

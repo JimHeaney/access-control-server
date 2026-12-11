@@ -68,6 +68,7 @@ export interface EquipmentRow {
   subName: string;
   /** JSON list of ReservationBlocks shown beside the reservation calendar */
   reservationForm: string;
+  reservationLeadDays: number;
 }
 
 /**

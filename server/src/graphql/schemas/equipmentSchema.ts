@@ -43,6 +43,7 @@ export const EquipmentTypeDefs = gql`
     subName: String!
     signOffUrl: String!
     reservationForm: String
+    reservationLeadDays: Int
   }
 
   input EquipmentInput {
@@ -76,6 +77,6 @@ export const EquipmentTypeDefs = gql`
     updateEquipment(id: ID!, equipment: EquipmentInput): Equipment
     archiveEquipment(id: ID!): Equipment
     publishEquipment(id: ID!): Equipment
-    setEquipmentReservationForm(id: ID!, blocks: String!): Equipment
+    setEquipmentReservationForm(id: ID!, blocks: String!, leadDays: Int): Equipment
   }
 `;

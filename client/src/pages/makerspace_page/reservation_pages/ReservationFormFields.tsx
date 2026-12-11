@@ -8,8 +8,8 @@ export default function ReservationFormFields(props: {
   blocks: ReservationBlock[];
   answers: ReservationAnswers;
   onChange: (answers: ReservationAnswers) => void;
-  /** questions are only shown while a time slot is selected */
-  showQuestions: boolean;
+  /** questions are only fillable while a time slot is selected */
+  disabled: boolean;
 }) {
   const setAnswer = (id: string, values: string[]) => props.onChange({ ...props.answers, [id]: values });
 
@@ -22,15 +22,12 @@ export default function ReservationFormFields(props: {
         if (block.type === "image") {
           return <img key={block.id} src={makeCDNLink(block.image)} alt={block.alt ?? ""} style={{ maxWidth: "100%", alignSelf: "center" }} />;
         }
-        if (!props.showQuestions) {
-          return null;
-        }
 
         const values = props.answers[block.id] ?? [];
 
         if (block.questionType === "single") {
           return (
-            <FormControl key={block.id} required={block.required}>
+            <FormControl key={block.id} required={block.required} disabled={props.disabled}>
               <FormLabel>{block.label}</FormLabel>
               <RadioGroup value={values[0] ?? ""} onChange={(e) => setAnswer(block.id, [e.target.value])}>
                 {(block.options ?? []).map((o) => <FormControlLabel key={o} value={o} label={o} control={<Radio />} />)}
@@ -41,7 +38,7 @@ export default function ReservationFormFields(props: {
 
         if (block.questionType === "multi") {
           return (
-            <FormControl key={block.id} required={block.required}>
+            <FormControl key={block.id} required={block.required} disabled={props.disabled}>
               <FormLabel>{block.label}</FormLabel>
               <FormGroup>
                 {(block.options ?? []).map((o) => (
@@ -66,6 +63,9 @@ export default function ReservationFormFields(props: {
             key={block.id}
             label={block.label}
             required={block.required}
+            disabled={props.disabled}
+            multiline={block.questionType === "long"}
+            minRows={block.questionType === "long" ? 3 : undefined}
             value={values[0] ?? ""}
             onChange={(e) => setAnswer(block.id, [e.target.value])}
           />

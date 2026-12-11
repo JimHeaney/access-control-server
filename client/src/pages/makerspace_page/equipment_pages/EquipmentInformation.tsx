@@ -261,7 +261,7 @@ export default function EquipmentInformation(props: EquipmentInformationProps) {
               >
                 Schedulable
               </ToggleButton>
-              {schedulable && <ReservationFormEditor equipmentID={props.equipment.id} reservationForm={props.equipment.reservationForm} />}
+              {schedulable && <ReservationFormEditor equipmentID={props.equipment.id} reservationForm={props.equipment.reservationForm} reservationLeadDays={props.equipment.reservationLeadDays} />}
             </Stack>
             : null
         }

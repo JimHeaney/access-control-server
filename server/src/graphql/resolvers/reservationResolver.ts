@@ -7,7 +7,7 @@ import * as RoomRepo from "../../database/repositories/Rooms/RoomRepository.js";
 import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessChecksRepository.js"
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
-import { parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
+import { meetsReservationLeadTime, parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
 
 const ReservationResolver = {
   Reservation: {
@@ -124,6 +124,12 @@ const ReservationResolver = {
         )
       ) {
         throw new GraphQLError("User attempting to make reservation has incomplete trainings or access checks");
+      }
+
+      if (!(user.manager.includes(room?.makerspaceID ?? -1) || user.admin)
+        && !meetsReservationLeadTime(new Date(args.start), new Date(), equipment.reservationLeadDays ?? 3)
+      ) {
+        throw new GraphQLError(`Reservations must be made at least ${equipment.reservationLeadDays} days in advance`);
       }
 
       let submitted: Record<string, unknown> = {};
