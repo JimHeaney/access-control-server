@@ -14,6 +14,7 @@ export interface SiteBranding {
   signupButtonText: string;
   startingModuleId: string;
   trainingButtonText: string;
+  hiddenStaffActions: string;
 }
 
 export type SiteBrandingKey = keyof SiteBranding;

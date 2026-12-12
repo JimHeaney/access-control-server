@@ -16,6 +16,7 @@ const BRANDING_FIELDS = `
   signupButtonText
   startingModuleId
   trainingButtonText
+  hiddenStaffActions
 `;
 
 export const UPDATE_SITE_BRANDING = gql`

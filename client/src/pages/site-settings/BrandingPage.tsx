@@ -8,6 +8,7 @@ import { useMakeTheme } from "../../common/MakeThemeProvider";
 import { useBranding, useSetBranding } from "../../common/BrandingProvider";
 import { RESET_SITE_BRANDING, UPDATE_SITE_BRANDING } from "../../queries/brandingQueries";
 import { SiteBranding, SiteBrandingKey } from "../../types/site_settings/SiteBranding";
+import StaffActionPicker from "../../common/StaffActionPicker";
 
 interface FieldDefinition {
   key: SiteBrandingKey;
@@ -148,6 +149,15 @@ export default function BrandingPage() {
           </Stack>
         ))
       }
+      <Divider />
+      <Typography variant="h6">Hidden Staff Actions</Typography>
+      <Typography variant="body2" color="text.secondary">
+        Checked links are hidden from the staff bar in every makerspace. The pages still exist, only the links are removed.
+      </Typography>
+      <StaffActionPicker
+        value={values.hiddenStaffActions}
+        onChange={(hiddenStaffActions) => setValues({ ...values, hiddenStaffActions })}
+      />
     </Stack>
   );
 }
