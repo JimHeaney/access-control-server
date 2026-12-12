@@ -111,6 +111,8 @@ const UsersResolvers = {
     }
 
   },
+
+  Query: {
     /**
      * Fetch all users by search text
      * @argument searchText String to inclusively filter by related username, firstName, and lastName
