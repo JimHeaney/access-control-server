@@ -17,8 +17,6 @@ export interface EmailTemplateDefinition {
     defaultBody: string;
 }
 
-const LOGO = "![RIT SHED Logo](https://d1msoab4sbdxmc.cloudfront.net/email-images/SHED_all_horizontal_black_orange_white_bg.png)";
-
 export const EMAIL_TEMPLATES: EmailTemplateDefinition[] = [
     {
         key: "hold_placed",
@@ -28,14 +26,22 @@ export const EMAIL_TEMPLATES: EmailTemplateDefinition[] = [
             { name: "date", description: "Today's date", example: "12/11/2026" },
             { name: "reason", description: "Reason given for the hold", example: "Unpaid print fees" },
         ],
-        defaultSubject: "RIT SHED: Hold Placed On Account - {{date}}",
-        defaultBody: `${LOGO}
+        defaultSubject: "MakeACS: Account Hold Notification",
+        defaultBody: `![MakeACS Logo](https://demo.makeacs.com/api/uploads/63576cad-6ffb-4da0-9f31-5d1ebf251c64)
 
-## A hold has been placed on your account for the following reason:
+# Account Hold Notification
+
+This is a notification that your MakeACS account was restricted on {{date}} for the following reason;
 
 > {{reason}}
 
-You wont be able to use makerspace equipment until the hold is resolved. Email [make@rit.edu](mailto:make@rit.edu) to talk to professional staff for more information.`,
+With a hold on your account, you will be unable to;
+
+* Access any makerspace resources
+* Use any equipment, tools, etc.
+* Create reservations
+
+Please contact professional staff at [contact@example.com](mailto:contact@example.com) for more information.`,
     },
     {
         key: "cc_balance_change",
@@ -45,19 +51,19 @@ You wont be able to use makerspace equipment until the hold is resolved. Email [
             { name: "date", description: "Today's date", example: "12/11/2026" },
             { name: "action", description: "\"credited\" or \"charged\"", example: "credited" },
             { name: "amount", description: "Amount of the change", example: "$5.00" },
-                        { name: "balance", description: "The account's total Construct Credit balance after the change", example: "$12.50" },
+            { name: "balance", description: "The account's total Construct Credit balance after the change", example: "$12.50" },
             { name: "reason", description: "Reason for the change", example: "Refund for failed print" },
         ],
-        defaultSubject: "RIT SHED: Account Balance Adjusted - {{date}}",
-        defaultBody: `${LOGO}
+        defaultSubject: "MakeACS: Balance Adjusted",
+        defaultBody: `![image](https://demo.makeacs.com/api/uploads/5024da65-9745-43ff-aa45-27154d67bd19)
 
-# Construct Credit Account Balance Modification Notice
+# Account Balance Change Notice
 
-## Your Construct Credit balance has been {{action}} {{amount}}. This is not your Tiger Bucks balance.
+This is an automated email to notify you that your MakeACS Construct Credit Balance was **{{action}}** in the amount of **{{amount}}** for the following reason;
 
-Your new Construct Credit balance is {{balance}}.
+> {{reason}}
 
-#### Reason: {{reason}}`,
+This brings your total Construct Credit Balance to **{{balance}}**.`,
     },
     {
         key: "training_expiry",
@@ -70,18 +76,18 @@ Your new Construct Credit balance is {{balance}}.
             { name: "status", description: "Sentence introducing the list of trainings", example: "The following trainings have expired" },
             { name: "trainings", description: "Bulleted list of links to the affected trainings", example: "Laser Cutter Safety" },
         ],
-        defaultSubject: "RIT SHED: {{subject_kind}} - {{date}}",
-        defaultBody: `${LOGO}
+        defaultSubject: "MakeACS: {{subject_kind}} - {{date}}",
+        defaultBody: `![MakeACS Logo](https://demo.makeacs.com/api/uploads/6cd6943a-9952-4fb2-bc86-7130f2675082)
 
-# Training Expiry {{kind}}
+# {{subject_kind}}
 
-**If your training lapses, you will be unable to use this equipment. Once you re-take the trainings, your access will be restored.**
+Safety-related trainings in MakeACS expire regularly in accordance with EHS policy.
 
-## {{status}}
+{{status}}:
 
 {{trainings}}
 
-If you already have the staff sign-off, you will not need to re-take it.`,
+To maintain access to equipment, you must re-complete the above-linked trainings. Please note, you will **not** have to complete any in-person sign-off or similar to maintain access.`,
     },
     {
         key: "reservation_status",
@@ -95,16 +101,18 @@ If you already have the staff sign-off, you will not need to re-take it.`,
             { name: "when", description: "Start and end time of the reservation", example: "Friday, December 18 at 1:00 PM to Friday, December 18 at 3:00 PM" },
             { name: "note", description: "Optional note from staff, blank when there is none", example: "See you then!" },
         ],
-        defaultSubject: "RIT SHED: Reservation {{Status}} - {{equipmentName}}",
-        defaultBody: `${LOGO}
+        defaultSubject: "MakeACS: Reservation {{Status}} - {{equipmentName}}",
+        defaultBody: `![MakeACS Logo](https://demo.makeacs.com/api/uploads/8857e11f-75ae-4121-b040-e2ba658a2f82)
 
-## Hi {{firstName}}, your reservation for {{equipmentName}} has been {{status}}.
+## Update on Your {{equipmentName}} Reservation
 
-{{when}}
+Hi {{firstName}},
+
+This email is a notice that your reservation request for **{{when}}** for the **{{equipmentName}}** has been **{{status}}**.
 
 {{note}}
 
-Questions? Email [make@rit.edu](mailto:make@rit.edu).`,
+Questions? Email [contact@example.com](mailto:contact@example.com).`,
     },
 ];
 
