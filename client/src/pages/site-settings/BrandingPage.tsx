@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Box, Button, Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import SaveIcon from "@mui/icons-material/Save";
@@ -65,6 +65,7 @@ const FIELD_GROUPS: { title: string, fields: FieldDefinition[] }[] = [
 
 export default function BrandingPage() {
   const makeTheme = useMakeTheme();
+  const theme = useTheme();
   const branding = useBranding();
   const setBranding = useSetBranding();
 
@@ -198,7 +199,12 @@ export default function BrandingPage() {
         fullWidth
       >
         {ALERT_COLORS.map((color) => (
-          <MenuItem key={color} value={color} sx={{ textTransform: "capitalize" }}>{color}</MenuItem>
+          <MenuItem key={color} value={color} sx={{ textTransform: "capitalize" }}>
+            <Stack direction={"row"} spacing={1.5} alignItems={"center"}>
+              <Box sx={{ width: 20, height: 20, borderRadius: "4px", border: 1, borderColor: "divider", bgcolor: theme.palette[color].main }} />
+              <span>{color}</span>
+            </Stack>
+          </MenuItem>
         ))}
       </TextField>
       <TextField
