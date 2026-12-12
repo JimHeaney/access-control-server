@@ -280,8 +280,8 @@ export interface UserRow {
   college: string;
   /** Whether or not the user has completely gone through setup yet */
   setupComplete: boolean;
-  /** the username used to identify a person through shib/email */
-  username: string;
+  /** the username used to identify a person through shib/email. Null for unclaimed accounts until their first login */
+  username: string | null;
   /** Address used to contact the user; kept separate from username. Null until first login after the migration */
   email: string | null;
   /** An archived user is a user who at one point had access to make/machine shops but has since graduated and lost access*/

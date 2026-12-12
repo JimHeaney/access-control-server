@@ -154,8 +154,6 @@ export async function createUnclaimedUser(email: string): Promise<UserRow> {
   const [newID] = await knex("Users").insert({
     firstName: normalized,
     lastName: "",
-    // The username is only known once they log in, so the email stands in until then
-    username: normalized,
     email: normalized,
     claimed: false,
     accountID,

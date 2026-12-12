@@ -16,7 +16,7 @@ export class User implements UserRow {
   expectedGraduation: string;
   college: string;
   setupComplete: boolean;
-  username: string;
+  username: string | null;
   email: string | null;
   archived: boolean;
   cardTagID: string;

@@ -190,7 +190,7 @@ export async function getAccountOwner(accountID: number): Promise<AccountOwner |
   if (user) {
     return {
       displayName: `${user.firstName} ${user.lastName}`,
-      username: user.username,
+      username: user.username ?? getUserEmail(user),
       email: getUserEmail(user),
       userID: user.id,
       orgID: null

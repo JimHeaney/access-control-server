@@ -24,6 +24,8 @@ import { send_account_invite_email } from "../../integrations/email/email.js";
 
 const UsersResolvers = {
   User: {
+    // Unclaimed accounts have no username until they log in, so show their email instead
+    username: (parent: { username?: string | null; email?: string | null }) => parent.username ?? parent.email ?? "",
     profilePicture: (parent: { profilePictureID?: string | null }) => parent.profilePictureID ?? null,
 
     //Map holds field to array of Holds
@@ -286,7 +288,7 @@ const UsersResolvers = {
       ifStaffOrSelf(Number(args.userID), async () => {
         const user = await UserRepo.getUserByID(Number(args.userID));
         const blocks = await getSignupForm();
-        const result = processSignupAnswers(blocks, args.answers ?? {}, user.username);
+        const result = processSignupAnswers(blocks, args.answers ?? {}, user.username ?? "");
         if (!result.ok) {
           throw new GraphQLError(result.message);
         }
