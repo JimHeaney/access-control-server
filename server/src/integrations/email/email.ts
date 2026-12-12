@@ -19,6 +19,10 @@ type MessageSendResult = {
     details?: string;
 }
 const OVERRIDE_EMAIL_TARGET = process.env.OVERRIDE_EMAIL_TARGET;
+// Public address shown as the sender name and used for replies
+const MAIL_FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS?.trim() || undefined;
+// Comma separated list of addresses that get a copy of every email
+const MAIL_BCC_ADDRESSES = (process.env.MAIL_BCC_ADDRESSES ?? "").split(",").map((a) => a.trim()).filter((a) => a !== "");
 
 
 export async function send_generic_email(args: { fromAccount: string, to: string[], subject: string, htmlContent: string, textContent: string }): Promise<MessageSendResult> {
@@ -28,13 +32,15 @@ export async function send_generic_email(args: { fromAccount: string, to: string
             emailAddresses = [OVERRIDE_EMAIL_TARGET];
         }
         return mg.messages.create(MAIL_DOMAIN, {
-            from: `make@rit.edu <${args.fromAccount}@${MAIL_DOMAIN}>`,
-            bcc: ((process.env.NODE_ENV !== "development") ? ['make@rit.edu'] : []),
+            from: MAIL_FROM_ADDRESS
+                ? `${MAIL_FROM_ADDRESS} <${args.fromAccount}@${MAIL_DOMAIN}>`
+                : `${args.fromAccount}@${MAIL_DOMAIN}`,
+            bcc: MAIL_BCC_ADDRESSES,
             to: emailAddresses,
             subject: args.subject,
             text: args.textContent,
             html: args.htmlContent,
-            "h:Reply-To": 'make@rit.edu'
+            ...(MAIL_FROM_ADDRESS ? { "h:Reply-To": MAIL_FROM_ADDRESS } : {})
         });
     } else {
         console.log("NOT SENDING EMAIL BC DEV ENVIRONMENT: ", args);
