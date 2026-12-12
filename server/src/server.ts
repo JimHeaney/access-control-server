@@ -290,7 +290,7 @@ async function startServer() {
 
       const certString = await response.text();
       // normalize \r\n to \n
-      setReaderCertCA(certString.replace(/\r/g, ""));
+      await setReaderCertCA(certString.replace(/\r/g, ""));
       console.log("Successfully updated root cert. New cert ends in ", certString.substring(certString.length - 50, certString.length - 27))
       lastCertUpdateTime = new Date()
     } catch (error) {
