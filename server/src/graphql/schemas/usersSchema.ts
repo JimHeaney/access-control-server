@@ -78,6 +78,8 @@ export const UsersTypeDefs = gql`
     """
     archived: Boolean!
     forceArchive: Boolean
+    "False for accounts created ahead of time that the person hasn't logged in to yet"
+    claimed: Boolean!
   }
 
   input StudentUserInput {
@@ -106,6 +108,8 @@ export const UsersTypeDefs = gql`
     isUserWelcomed(userID: ID!, roomID: ID!): Boolean
     numUsers: Count
     userByUsernameorUID(value: String): User
+    "Whether admins may permanently delete users (testing only, set by ALLOW_USER_DELETION)"
+    userDeletionEnabled: Boolean!
   }
 
   extend type Mutation {
@@ -126,6 +130,9 @@ export const UsersTypeDefs = gql`
     submitSignupForm(userID: ID!, answers: JSON!): User
 
     archiveUser(userID: ID!): User
+
+    "Admin only, testing only: permanently delete another user and all their records"
+    deleteUser(userID: ID!): Boolean!
 
     "Staff (or the user themself): set the profile picture to an uploaded image id, or null to remove it"
     setUserPreferredName(userID: ID!, preferredName: String): User
@@ -152,5 +159,11 @@ export const UsersTypeDefs = gql`
     revokeUserTrainer(userID: ID!, equipmentID: ID!): [Int]
 
     forceArchiveUser(userID: ID!, force: Boolean): User
+
+    """
+    Create an unclaimed account for an email and send them an invite to finish setting it up.
+    Fails if an account for that email already exists.
+    """
+    createUnclaimedUser(email: String!): User
   }
 `;

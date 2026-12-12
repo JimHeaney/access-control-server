@@ -32,5 +32,7 @@ export const EmailTemplateTypeDefs = gql`
   extend type Mutation {
     updateEmailTemplate(key: String!, subject: String!, body: String!): EmailTemplate!
     resetEmailTemplate(key: String!): EmailTemplate!
+    "Email the rendered template, with example values, to the calling admin"
+    sendTestEmailTemplate(key: String!, subject: String!, body: String!): Boolean!
   }
 `;

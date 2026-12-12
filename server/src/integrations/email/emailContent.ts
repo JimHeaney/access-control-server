@@ -34,6 +34,20 @@ export function buildHoldPlacedEmail(template: Template, reason: string): Render
     return renderEmailTemplate(template, { date: today(), reason });
 }
 
+const appUrl = () => process.env.VITE_URL ?? "";
+
+export function buildWelcomeEmail(template: Template, firstName: string): RenderedEmail {
+    return renderEmailTemplate(template, { firstName, appUrl: appUrl() });
+}
+
+export function buildAccountInviteEmail(template: Template): RenderedEmail {
+    return renderEmailTemplate(template, { appUrl: appUrl() });
+}
+
+export function buildCreditsPendingEmail(template: Template, amountCents: number, reason: string): RenderedEmail {
+    return renderEmailTemplate(template, { amount: centsToDollarString(amountCents), reason, appUrl: appUrl() });
+}
+
 export function buildBalanceChangeEmail(template: Template, info: BalanceChangeInfo): RenderedEmail {
     return renderEmailTemplate(template, {
         date: today(),

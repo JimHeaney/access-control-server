@@ -3,11 +3,17 @@ import * as Mailgun from "mailgun.js"
 import { generateReceiptEmail } from "./receipt-template.js"
 import {
     BalanceChangeInfo, ExpiryDescription, ReservationStatusInfo,
+    buildAccountInviteEmail, buildCreditsPendingEmail, buildWelcomeEmail,
     buildBalanceChangeEmail, buildHoldPlacedEmail, buildReservationStatusEmail, buildTrainingExpiryEmail
 } from "./emailContent.js";
 import { getEmailTemplate } from "../../database/repositories/SiteSettings/EmailTemplatesRepository.js";
 const mailgun = new Mailgun.default(FormData);
-const mg = mailgun.client({ username: 'api', key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere' });
+const mg = mailgun.client({
+    username: 'api',
+    key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere',
+    // Defaults to the US API; EU accounts need https://api.eu.mailgun.net
+    url: process.env.MAILGUN_API_URL || "https://api.mailgun.net",
+});
 const MAIL_DOMAIN = process.env.MAIL_DOMAIN ?? "";
 
 
@@ -18,6 +24,10 @@ type MessageSendResult = {
     details?: string;
 }
 const OVERRIDE_EMAIL_TARGET = process.env.OVERRIDE_EMAIL_TARGET;
+// Public address shown as the sender name and used for replies
+const MAIL_FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS?.trim() || undefined;
+// Comma separated list of addresses that get a copy of every email
+const MAIL_BCC_ADDRESSES = (process.env.MAIL_BCC_ADDRESSES ?? "").split(",").map((a) => a.trim()).filter((a) => a !== "");
 
 
 export async function send_generic_email(args: { fromAccount: string, to: string[], subject: string, htmlContent: string, textContent: string }): Promise<MessageSendResult> {
@@ -27,13 +37,15 @@ export async function send_generic_email(args: { fromAccount: string, to: string
             emailAddresses = [OVERRIDE_EMAIL_TARGET];
         }
         return mg.messages.create(MAIL_DOMAIN, {
-            from: `make@rit.edu <${args.fromAccount}@${MAIL_DOMAIN}>`,
-            bcc: ((process.env.NODE_ENV !== "development") ? ['make@rit.edu'] : []),
+            from: MAIL_FROM_ADDRESS
+                ? `${MAIL_FROM_ADDRESS} <${args.fromAccount}@${MAIL_DOMAIN}>`
+                : `${args.fromAccount}@${MAIL_DOMAIN}`,
+            bcc: MAIL_BCC_ADDRESSES,
             to: emailAddresses,
             subject: args.subject,
             text: args.textContent,
             html: args.htmlContent,
-            "h:Reply-To": 'make@rit.edu'
+            ...(MAIL_FROM_ADDRESS ? { "h:Reply-To": MAIL_FROM_ADDRESS } : {})
         });
     } else {
         console.log("NOT SENDING EMAIL BC DEV ENVIRONMENT: ", args);
@@ -99,6 +111,39 @@ export async function send_reservation_status_email(email: string, info: Reserva
         textContent: content.text,
         htmlContent: content.html,
     }).catch((err: any) => { console.error("Error sending reservation status email", err) });
+}
+
+export async function send_welcome_email(email: string, firstName: string) {
+    const content = buildWelcomeEmail(await getEmailTemplate("welcome"), firstName);
+    return send_generic_email({
+        fromAccount: "welcome",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending welcome email", err) });
+}
+
+export async function send_account_invite_email(email: string) {
+    const content = buildAccountInviteEmail(await getEmailTemplate("account_invite"));
+    return send_generic_email({
+        fromAccount: "welcome",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending account invite email", err) });
+}
+
+export async function send_credits_pending_email(email: string, amountCents: number, reason: string) {
+    const content = buildCreditsPendingEmail(await getEmailTemplate("credits_pending"), amountCents, reason);
+    return send_generic_email({
+        fromAccount: "cc",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending credits pending email", err) });
 }
 
 export async function send_hold_placed_email(email: string, desc: string) {

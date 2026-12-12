@@ -2,12 +2,13 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { Alert, Button, Chip, Divider, MenuItem, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import SendIcon from "@mui/icons-material/Send";
 import SaveIcon from "@mui/icons-material/Save";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import FileUploadButton from "../../common/FileUploadButton";
 import { useDebounce } from "../../common/useDebounce";
 import { useMakeTheme } from "../../common/MakeThemeProvider";
-import { GET_EMAIL_TEMPLATES, PREVIEW_EMAIL_TEMPLATE, RESET_EMAIL_TEMPLATE, UPDATE_EMAIL_TEMPLATE } from "../../queries/emailTemplateQueries";
+import { GET_EMAIL_TEMPLATES, PREVIEW_EMAIL_TEMPLATE, RESET_EMAIL_TEMPLATE, SEND_TEST_EMAIL_TEMPLATE, UPDATE_EMAIL_TEMPLATE } from "../../queries/emailTemplateQueries";
 
 interface EmailTemplate {
   key: string;
@@ -34,6 +35,11 @@ export default function EmailTemplatesPage() {
   const refetch = { refetchQueries: [{ query: GET_EMAIL_TEMPLATES }], awaitRefetchQueries: true };
   const [updateTemplate, updateResult] = useMutation(UPDATE_EMAIL_TEMPLATE, refetch);
   const [resetTemplate, resetResult] = useMutation(RESET_EMAIL_TEMPLATE, refetch);
+
+  const [sendTest, sendTestResult] = useMutation(SEND_TEST_EMAIL_TEMPLATE, {
+    onCompleted: () => toast.success("Test email sent to your address"),
+    onError: (e) => toast.error(e.message),
+  });
 
   const selected = templates.find((t) => t.key === selectedKey);
 
@@ -186,6 +192,7 @@ export default function EmailTemplatesPage() {
                   srcDoc={preview.data?.previewEmailTemplate.html ?? ""}
                   style={{ width: "100%", height: 500, border: "1px solid #888", background: "white" }}
                 />
+                <Button variant="outlined" startIcon={<SendIcon />} disabled={sendTestResult.loading || preview.error !== undefined} onClick={() => sendTest({ variables: { key: selectedKey, subject, body } })} sx={{ alignSelf: "flex-start" }}>Send test email to me</Button>
               </>}
           </Stack>
         </Stack>

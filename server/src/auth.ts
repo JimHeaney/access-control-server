@@ -14,7 +14,6 @@ import assert from "assert";
 import express from "express";
 import {
   archiveUser,
-  createUser,
   getUserByUsername,
   getUserManagerPerms,
   getUsersFullName,
@@ -32,6 +31,7 @@ import { generateAtriumToken } from './integrations/atrium-integration/atrium.js
 import * as SessionRepo from "./database/repositories/Users/SessionRepository.js";
 import { setupGoogleAuth } from "./googleAuth.js";
 import { promoteIfInitialAdmin } from "./bootstrapAdmin.js";
+import { registerLogin } from "./users/loginRegistration.js";
 
 const __dirname = import.meta.dirname;
 
@@ -174,17 +174,12 @@ export function setupDevAuth(app: express.Application) {
     const ritUser = mapSamlTestToRit(user);
 
     // Create user in our database if they don't exist
-    let existingUser = await getUserByUsername(ritUser.username);
-    if (!existingUser) {
-      existingUser = await createUser({
-        firstName: ritUser.firstName,
-        lastName: ritUser.lastName,
-        username: ritUser.username,
-        email: ritUser.email,
-      });
-    } else if (existingUser.email !== ritUser.email) {
-      await updateUserEmail(existingUser.id, ritUser.email);
-    }
+    const { user: existingUser } = await registerLogin({
+      firstName: ritUser.firstName,
+      lastName: ritUser.lastName,
+      username: ritUser.username,
+      email: ritUser.email,
+    });
 
     // Archive user if they do not have a whitelisted role
     if (process.env.USER_WHITELIST) { // If the env variable is not set, skip the check. We don't want to archive everyone
@@ -443,15 +438,14 @@ export function setupSamlAuth(app: express.Application) {
       */
 
       // Create user in our database if they don't exist
-      let existingUser = await getUserByUsername(username);
-      if (!existingUser) {
-        existingUser = await createUser({
-          firstName: firstName,
-          lastName: lastName,
-          username: username,
-          email: email,
-        });
-      } else if (existingUser.firstName !== firstName || existingUser.lastName != lastName) {
+      const registered = await registerLogin({
+        firstName: firstName,
+        lastName: lastName,
+        username: username,
+        email: email,
+      });
+      let existingUser = registered.user;
+      if (!registered.isNew && (existingUser.firstName !== firstName || existingUser.lastName != lastName)) {
         //If Shibboleth name does not match, overwrite user's name to Shibboleth provided info
         await updateUserName(existingUser.id, firstName, lastName);
       }

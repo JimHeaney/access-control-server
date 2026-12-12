@@ -11,18 +11,17 @@ import crypto from "crypto";
 import express from "express";
 import {
   archiveUser,
-  createUser,
   getUserByUsername,
   getUserManagerPerms,
   getUserStaffPerms,
   getUserTrainerPerms,
   updateUserName,
-  updateUserEmail,
 } from "./database/repositories/Users/UserRepository.js";
 import { getHoldsByUser } from "./database/repositories/Holds/HoldsRepository.js";
 import { CurrentUser } from "./context.js";
 import { createUnassocaitedAuditLog } from "./database/repositories/AuditLogs/AuditLogRepository.js";
 import { promoteIfInitialAdmin } from "./bootstrapAdmin.js";
+import { registerLogin } from "./users/loginRegistration.js";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -86,19 +85,14 @@ export function setupGoogleAuth(app: express.Application) {
   passport.serializeUser(async (user: any, done) => {
     try {
       const googleUser = user as GoogleUser;
-      let existingUser = await getUserByUsername(googleUser.username);
-      if (!existingUser) {
-        existingUser = await createUser({
-          firstName: googleUser.firstName,
-          lastName: googleUser.lastName,
-          username: googleUser.username,
-          email: googleUser.email,
-        });
-      } else if (existingUser.email !== googleUser.email) {
-        await updateUserEmail(existingUser.id, googleUser.email);
-      }
-      if (existingUser.firstName !== googleUser.firstName ||
-        existingUser.lastName !== googleUser.lastName
+      const { user: existingUser, isNew } = await registerLogin({
+        firstName: googleUser.firstName,
+        lastName: googleUser.lastName,
+        username: googleUser.username,
+        email: googleUser.email,
+      });
+      if (!isNew && (existingUser.firstName !== googleUser.firstName ||
+        existingUser.lastName !== googleUser.lastName)
       ) {
         await updateUserName(existingUser.id, googleUser.firstName, googleUser.lastName);
       }

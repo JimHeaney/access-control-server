@@ -1,4 +1,4 @@
-import { Card, CardActionArea, Stack, Typography } from "@mui/material";
+import { Card, CardActionArea, Chip, Stack, Typography } from "@mui/material";
 import { PartialUser } from "../../../queries/userQueries";
 import PrivilegeChip from "./PrivilegeChip";
 import UserAvatar from "../../../common/UserAvatar";
@@ -46,6 +46,7 @@ export default function UserCard({ user, onClick }: UserCardProps) {
           </Typography>
 
           <PrivilegeChip user={user} />
+          {user.claimed === false && <Chip label="Unclaimed" variant="outlined" size="small" color="warning" />}
         </Stack>
       </CardActionArea>
     </Card>

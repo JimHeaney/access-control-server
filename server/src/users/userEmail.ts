@@ -9,8 +9,9 @@ export function normalizeOrganizationEmail(email: string): string | null {
 }
 
 /** The address to contact a user at, lowercased because external services match emails case-sensitively. Prefers the stored email, falling back to the legacy guess from the username */
-export function getUserEmail(user: { email?: string | null; username: string }): string {
+export function getUserEmail(user: { email?: string | null; username?: string | null }): string {
   const stored = user.email?.trim();
   if (stored) return stored.toLowerCase();
-  return (user.username.includes("@") ? user.username : `${user.username}@${LEGACY_EMAIL_DOMAIN}`).toLowerCase();
+  const username = user.username ?? "";
+  return (username.includes("@") ? username : `${username}@${LEGACY_EMAIL_DOMAIN}`).toLowerCase();
 }
