@@ -44,3 +44,9 @@ export const RESET_EMAIL_TEMPLATE = gql`
     }
   }
 `;
+
+export const SEND_TEST_EMAIL_TEMPLATE = gql`
+  mutation SendTestEmailTemplate($key: String!, $subject: String!, $body: String!) {
+    sendTestEmailTemplate(key: $key, subject: $subject, body: $body)
+  }
+`;
