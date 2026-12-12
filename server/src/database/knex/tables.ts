@@ -801,6 +801,12 @@ export interface SiteBrandingRow {
   overrides: object;
 }
 
+export interface EmailTemplateRow {
+  key: string;
+  subject: string;
+  body: string;
+}
+
 export interface UploadedFileRow {
   id: string;
   contentType: string;
@@ -922,6 +928,7 @@ declare module "knex/types/tables.js" {
     FirmwareLocations: FirmwareLocationRow;
     Themes: ThemeRow;
     SiteBranding: SiteBrandingRow;
+    EmailTemplates: EmailTemplateRow;
     SignupForm: SignupFormRow;
     UploadedFiles: UploadedFileRow;
   }

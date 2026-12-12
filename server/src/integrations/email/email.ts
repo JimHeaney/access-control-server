@@ -1,10 +1,11 @@
 import FormData from "form-data";
 import * as Mailgun from "mailgun.js"
 import { generateReceiptEmail } from "./receipt-template.js"
-import { generateExpiryEmail, ExpiryDescription } from "./training-expiry-template.js"
-import { BalanceChangeInfo, generateBalanceChangeEmail } from "./balance-change-template.js";
-import { generateHoldPlacedEmail } from "./hold-placed-template.js";
-import { generateReservationStatusEmail, ReservationStatusInfo } from "./reservation-status-template.js";
+import {
+    BalanceChangeInfo, ExpiryDescription, ReservationStatusInfo,
+    buildBalanceChangeEmail, buildHoldPlacedEmail, buildReservationStatusEmail, buildTrainingExpiryEmail
+} from "./emailContent.js";
+import { getEmailTemplate } from "../../database/repositories/SiteSettings/EmailTemplatesRepository.js";
 const mailgun = new Mailgun.default(FormData);
 const mg = mailgun.client({ username: 'api', key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere' });
 const MAIL_DOMAIN = process.env.MAIL_DOMAIN ?? "";
@@ -68,29 +69,29 @@ export async function send_transaction_email(transactionId: number) {
 
 
 export async function send_training_expiry_email(email: string, desc: ExpiryDescription) {
-    const content = generateExpiryEmail(desc);
+    const content = buildTrainingExpiryEmail(await getEmailTemplate("training_expiry"), desc);
     send_generic_email({
         fromAccount: "training",
         to: [email],
-        subject: "RIT SHED: " + ((desc.type == "warning") ? "Trainings Expiring Soon" : "Training Expiry Notice") + " - " + new Date().toLocaleDateString(),
+        subject: content.subject,
         textContent: content.text,
         htmlContent: content.html,
     })
 }
 
 export async function send_cc_balance_change_email(email: string, desc: BalanceChangeInfo) {
-    const content = generateBalanceChangeEmail(desc);
+    const content = buildBalanceChangeEmail(await getEmailTemplate("cc_balance_change"), desc);
     send_generic_email({
         fromAccount: "cc",
         to: [email], 
-        subject: "RIT SHED: Account Balance Adjusted - " + new Date().toLocaleDateString(),
+        subject: content.subject,
         textContent: content.text,
         htmlContent: content.html,
     })
 }
 
 export async function send_reservation_status_email(email: string, info: ReservationStatusInfo) {
-    const content = generateReservationStatusEmail(info);
+    const content = buildReservationStatusEmail(await getEmailTemplate("reservation_status"), info);
     return send_generic_email({
         fromAccount: "reservations",
         to: [email],
@@ -101,11 +102,11 @@ export async function send_reservation_status_email(email: string, info: Reserva
 }
 
 export async function send_hold_placed_email(email: string, desc: string) {
-    const content = generateHoldPlacedEmail(desc);
+    const content = buildHoldPlacedEmail(await getEmailTemplate("hold_placed"), desc);
     send_generic_email({
         fromAccount: "holds",
         to: [email],
-        subject: "RIT SHED: Hold Placed On Account - " + new Date().toLocaleDateString(),
+        subject: content.subject,
         textContent: content.text,
         htmlContent: content.html,
     })

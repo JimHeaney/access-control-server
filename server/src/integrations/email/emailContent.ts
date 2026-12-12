@@ -1,0 +1,76 @@
+import { centsToDollarString } from "../currency/currency.js";
+import { noteValue } from "./emailTemplateDefaults.js";
+import { escapeHtml, renderEmailTemplate, RenderedEmail } from "./emailTemplateEngine.js";
+
+type Template = { subject: string, body: string };
+
+export type ExpiryDescription = {
+    type: "expiry" | "warning",
+    modules: { name: string, link: string }[],
+}
+
+export type BalanceChangeInfo = {
+    amount: number
+    type: "credit" | "charge"
+    desc: string
+}
+
+export interface ReservationStatusInfo {
+    status: "approved" | "denied" | "cancelled";
+    firstName: string;
+    equipmentName: string;
+    /** epoch ms */
+    start: number;
+    end: number;
+    /** optional message from staff */
+    note?: string;
+}
+
+const today = () => new Date().toLocaleDateString();
+
+export function buildHoldPlacedEmail(template: Template, reason: string): RenderedEmail {
+    return renderEmailTemplate(template, { date: today(), reason });
+}
+
+export function buildBalanceChangeEmail(template: Template, info: BalanceChangeInfo): RenderedEmail {
+    return renderEmailTemplate(template, {
+        date: today(),
+        action: info.type === "credit" ? "credited" : "charged",
+        amount: centsToDollarString(info.amount),
+        reason: info.desc,
+    });
+}
+
+export function buildTrainingExpiryEmail(template: Template, desc: ExpiryDescription): RenderedEmail {
+    const warning = desc.type === "warning";
+    return renderEmailTemplate(template, {
+        date: today(),
+        kind: warning ? "Warning" : "Notice",
+        subject_kind: warning ? "Trainings Expiring Soon" : "Training Expiry Notice",
+        status: warning ? "The following trainings will expire in 1 week" : "The following trainings have expired",
+        trainings: {
+            text: desc.modules.map((m) => `- ${m.name}: ${m.link}`).join("\n"),
+            html: `<ul>${desc.modules.map((m) => `<li><a href="${escapeHtml(m.link)}">${escapeHtml(m.name)}</a></li>`).join("")}</ul>`,
+        },
+    });
+}
+
+const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+});
+
+export function buildReservationStatusEmail(template: Template, info: ReservationStatusInfo): RenderedEmail {
+    return renderEmailTemplate(template, {
+        firstName: info.firstName,
+        equipmentName: info.equipmentName,
+        status: info.status,
+        Status: `${info.status[0].toUpperCase()}${info.status.slice(1)}`,
+        when: `${formatter.format(info.start)} to ${formatter.format(info.end)}`,
+        note: noteValue(info.note ?? ""),
+    });
+}

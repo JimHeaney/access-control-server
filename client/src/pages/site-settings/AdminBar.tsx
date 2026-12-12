@@ -12,6 +12,7 @@ import AnnouncementIcon from '@mui/icons-material/Announcement';
 import PaletteIcon from '@mui/icons-material/Palette';
 import BrandingWatermarkIcon from '@mui/icons-material/BrandingWatermark';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import EmailIcon from '@mui/icons-material/Email';
 
 export default function AdminBar() {
   const isMobile = useIsMobile();
@@ -63,6 +64,11 @@ export default function AdminBar() {
       primary="Sign-up"
       to={"/admin/signup-form"}
       icon={<AssignmentIcon />}
+    />
+    <NavLink
+      primary="Emails"
+      to={"/admin/email-templates"}
+      icon={<EmailIcon />}
     />
   </Stack>
 
