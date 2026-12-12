@@ -207,21 +207,25 @@ export async function getAccountOwner(accountID: number): Promise<AccountOwner |
  * @returns Up to {@link limit} accounts that match the {@link searchText}
  */
 export async function getAccountsLimit(searchText?: string, limit = 25): Promise<CurrencyAccountsRow[]> {
-  if (!searchText || searchText === "") {
-    return (await knex("CurrencyAccounts").select("*").limit(limit).orderBy("id", "asc"));
-  }
-
-  const res = await knex("CurrencyAccounts")
+  const query = knex("CurrencyAccounts")
     .leftOuterJoin("Users", "Users.accountID", "CurrencyAccounts.id")
     .leftOuterJoin("Organizations", "Organizations.accountID", "CurrencyAccounts.id")
-    .whereILike("Users.username", `%${searchText}%`)
-    .orWhere("Users.accountID", Number.isNaN(Number(searchText)) ? -1 : searchText)
-    .orWhere("Organizations.accountID", Number.isNaN(Number(searchText)) ? -1 : searchText)
-    .orWhereILike("Organizations.displayname", `%${searchText}%`)
-    .orWhereILike("Organizations.email", `%${searchText}%`)
-    .orWhereILike("Users.firstName", `%${searchText}%`)
-    .orWhereILike("Users.lastName", `%${searchText}%`)
-    .select("CurrencyAccounts.*").limit(limit).orderBy("id", "asc");
+    // Skip accounts nobody owns; the API cannot present them
+    .where((b) => b.whereNotNull("Users.id").orWhereNotNull("Organizations.id"));
 
-  return res;
+  if (searchText && searchText !== "") {
+    const like = `%${searchText}%`;
+    const accountID = Number.isNaN(Number(searchText)) ? -1 : searchText;
+    query.andWhere((b) => b
+      .whereILike("Users.username", like)
+      .orWhereILike("Users.email", like)
+      .orWhere("Users.accountID", accountID)
+      .orWhere("Organizations.accountID", accountID)
+      .orWhereILike("Organizations.displayname", like)
+      .orWhereILike("Organizations.email", like)
+      .orWhereILike("Users.firstName", like)
+      .orWhereILike("Users.lastName", like));
+  }
+
+  return await query.select("CurrencyAccounts.*").limit(limit).orderBy("CurrencyAccounts.id", "asc");
 }

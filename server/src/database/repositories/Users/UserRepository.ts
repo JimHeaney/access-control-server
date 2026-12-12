@@ -139,8 +139,14 @@ export async function createUser(user: {
   email?: string | null;
 }): Promise<UserRow> {
   const accountID = await CurrencyAccountRepo.createAccount();
-  const [newID] = await knex("Users").insert({ ...user, accountID: accountID }, "id");
-  return await getUserByID(newID.id);
+  try {
+    const [newID] = await knex("Users").insert({ ...user, accountID: accountID }, "id");
+    return await getUserByID(newID.id);
+  } catch (e) {
+    // Don't leave an account behind that no user owns
+    await knex("CurrencyAccounts").where({ id: accountID }).del();
+    throw e;
+  }
 }
 
 /**
@@ -151,14 +157,20 @@ export async function createUser(user: {
 export async function createUnclaimedUser(email: string): Promise<UserRow> {
   const normalized = email.trim().toLowerCase();
   const accountID = await CurrencyAccountRepo.createAccount();
-  const [newID] = await knex("Users").insert({
-    firstName: normalized,
-    lastName: "",
-    email: normalized,
-    claimed: false,
-    accountID,
-  }, "id");
-  return await getUserByID(newID.id);
+  try {
+    const [newID] = await knex("Users").insert({
+      firstName: normalized,
+      lastName: "",
+      email: normalized,
+      claimed: false,
+      accountID,
+    }, "id");
+    return await getUserByID(newID.id);
+  } catch (e) {
+    // Don't leave an account behind that no user owns
+    await knex("CurrencyAccounts").where({ id: accountID }).del();
+    throw e;
+  }
 }
 
 /** Claim an unclaimed user on their first login, taking the identity reported by the login provider */
