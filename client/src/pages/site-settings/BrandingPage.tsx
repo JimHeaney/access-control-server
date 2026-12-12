@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, Divider, Stack, TextField, Typography } from "@mui/material";
+import { Button, Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import SaveIcon from "@mui/icons-material/Save";
@@ -9,6 +9,7 @@ import { useBranding, useSetBranding } from "../../common/BrandingProvider";
 import { RESET_SITE_BRANDING, UPDATE_SITE_BRANDING } from "../../queries/brandingQueries";
 import { SiteBranding, SiteBrandingKey } from "../../types/site_settings/SiteBranding";
 import StaffActionPicker from "../../common/StaffActionPicker";
+import { ALERT_COLORS } from "../../top_nav/SiteAlertBar";
 
 interface FieldDefinition {
   key: SiteBrandingKey;
@@ -22,7 +23,8 @@ const FIELD_GROUPS: { title: string, fields: FieldDefinition[] }[] = [
     title: "Home Page",
     fields: [
       { key: "welcomeMessage", label: "Welcome Message", helperText: "Heading shown at the top of the home page." },
-      { key: "placeholderImageUrl", label: "Placeholder Image URL", helperText: "Image used when a makerspace has no image. Leave blank for the built-in placeholder." }
+      { key: "placeholderImageUrl", label: "Placeholder Image URL", helperText: "Image used when a makerspace has no image.       leave blank for the built-in placeholder." },
+            { key: "faviconUrl", label: "Favicon URL", helperText: "Icon shown in the browser tab (http(s) or a path starting with /). Leave blank for the built-in favicon. Takes effect on the next page load." }
     ]
   },
   {
@@ -149,6 +151,56 @@ export default function BrandingPage() {
           </Stack>
         ))
       }
+      <Divider />
+      <Typography variant="h6">Alert Bar</Typography>
+      <Typography variant="body2" color="text.secondary">
+        A site-wide banner for critical information. It is shown in addition to account alerts such as holds, never instead of them.
+      </Typography>
+      <FormControlLabel
+        control={<Switch checked={values.alertEnabled === "true"} onChange={(e) => setValues({ ...values, alertEnabled: String(e.target.checked) })} />}
+        label="Show alert bar"
+      />
+      <TextField
+        label="Alert Text"
+        helperText="Supports Markdown."
+        multiline
+        value={values.alertText}
+        onChange={(e) => setValues({ ...values, alertText: e.target.value })}
+        fullWidth
+      />
+      <TextField
+        select
+        label="Color"
+        helperText="Taken from the active theme."
+        value={values.alertColor}
+        onChange={(e) => setValues({ ...values, alertColor: e.target.value })}
+        fullWidth
+      >
+        {ALERT_COLORS.map((color) => (
+          <MenuItem key={color} value={color} sx={{ textTransform: "capitalize" }}>{color}</MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        label="Icon"
+        helperText="Optional. Any name from fonts.google.com/icons, e.g. warning or campaign."
+        value={values.alertIcon}
+        onChange={(e) => setValues({ ...values, alertIcon: e.target.value })}
+        fullWidth
+      />
+      <TextField
+        select
+        label="Shown To"
+        value={values.alertAudience}
+        onChange={(e) => setValues({ ...values, alertAudience: e.target.value })}
+        fullWidth
+      >
+        <MenuItem value="everyone">Everyone</MenuItem>
+        <MenuItem value="users">Logged-in users only</MenuItem>
+      </TextField>
+      <FormControlLabel
+        control={<Switch checked={values.alertDismissable === "true"} onChange={(e) => setValues({ ...values, alertDismissable: String(e.target.checked) })} />}
+        label="Users can dismiss the alert"
+      />
       <Divider />
       <Typography variant="h6">Hidden Staff Actions</Typography>
       <Typography variant="body2" color="text.secondary">

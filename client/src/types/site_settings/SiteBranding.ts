@@ -15,6 +15,13 @@ export interface SiteBranding {
   startingModuleId: string;
   trainingButtonText: string;
   hiddenStaffActions: string;
+  faviconUrl: string;
+  alertEnabled: string;
+  alertColor: string;
+  alertIcon: string;
+  alertText: string;
+  alertDismissable: string;
+  alertAudience: string;
 }
 
 export type SiteBrandingKey = keyof SiteBranding;

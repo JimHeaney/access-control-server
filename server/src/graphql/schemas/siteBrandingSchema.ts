@@ -18,6 +18,13 @@ export const SiteBrandingTypeDefs = gql`
     startingModuleId: String!
     trainingButtonText: String!
     hiddenStaffActions: String!
+    faviconUrl: String!
+    alertEnabled: String!
+    alertColor: String!
+    alertIcon: String!
+    alertText: String!
+    alertDismissable: String!
+    alertAudience: String!
   }
 
   input SiteBrandingInput {
@@ -37,6 +44,13 @@ export const SiteBrandingTypeDefs = gql`
     startingModuleId: String
     trainingButtonText: String
     hiddenStaffActions: String
+    faviconUrl: String
+    alertEnabled: String
+    alertColor: String
+    alertIcon: String
+    alertText: String
+    alertDismissable: String
+    alertAudience: String
   }
 
   extend type Query {

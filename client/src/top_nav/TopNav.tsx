@@ -10,6 +10,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { stringAvatar } from "../common/avatarGenerator";
 import MenuIcon from '@mui/icons-material/Menu';
 import Footer from "./Footer";
+import SiteAlertBar from "./SiteAlertBar";
 import PersonIcon from '@mui/icons-material/Person';
 import { useIsMobile } from "../common/IsMobileProvider";
 import TuneIcon from '@mui/icons-material/Tune';
@@ -61,6 +62,7 @@ export default function TopNav() {
           </Alert>
           : null
       }
+      <SiteAlertBar />
     </Stack>
 
   const navlinks = [
