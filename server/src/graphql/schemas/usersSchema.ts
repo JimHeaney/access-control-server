@@ -108,6 +108,8 @@ export const UsersTypeDefs = gql`
     isUserWelcomed(userID: ID!, roomID: ID!): Boolean
     numUsers: Count
     userByUsernameorUID(value: String): User
+    "Whether admins may permanently delete users (testing only, set by ALLOW_USER_DELETION)"
+    userDeletionEnabled: Boolean!
   }
 
   extend type Mutation {
@@ -128,6 +130,9 @@ export const UsersTypeDefs = gql`
     submitSignupForm(userID: ID!, answers: JSON!): User
 
     archiveUser(userID: ID!): User
+
+    "Admin only, testing only: permanently delete another user and all their records"
+    deleteUser(userID: ID!): Boolean!
 
     "Staff (or the user themself): set the profile picture to an uploaded image id, or null to remove it"
     setUserPreferredName(userID: ID!, preferredName: String): User

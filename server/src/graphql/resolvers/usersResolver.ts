@@ -21,6 +21,9 @@ import { getUserEmail } from "../../users/userEmail.js";
 import { getSignupForm } from "../../database/repositories/SiteSettings/SignupFormRepository.js";
 import { processSignupAnswers } from "../../signup/signupForm.js";
 import { send_account_invite_email } from "../../integrations/email/email.js";
+import { deleteUserCompletely } from "../../database/repositories/Users/UserDeletion.js";
+
+const userDeletionEnabled = () => process.env.ALLOW_USER_DELETION === "true";
 
 const UsersResolvers = {
   User: {
@@ -161,6 +164,8 @@ const UsersResolvers = {
      * Fetch the user for the current Apollo session
      * @returns User
      */
+    userDeletionEnabled: () => userDeletionEnabled(),
+
     currentUser: async (
       _parent: any,
       _args: any,
@@ -212,6 +217,23 @@ const UsersResolvers = {
   },
 
   Mutation: {
+    deleteUser: async (
+      _parent: any,
+      args: { userID: string },
+      { isAdmin }: ApolloContext) =>
+      isAdmin(async (admin) => {
+        if (!userDeletionEnabled()) {
+          throw new GraphQLError("User deletion is not enabled on this server");
+        }
+        if (Number(args.userID) === Number(admin.id)) {
+          throw new GraphQLError("You cannot delete your own account");
+        }
+        if (!(await UserRepo.getUserByID(Number(args.userID)))) {
+          throw new EntityNotFound("User not found");
+        }
+        await deleteUserCompletely(Number(args.userID));
+        return true;
+      }),
     createUnclaimedUser: async (
       _parent: any,
       args: { email: string },
