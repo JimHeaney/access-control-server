@@ -2,7 +2,7 @@ import { gql } from "@apollo/client";
 
 export interface PartialUser {
   id: number;
-  ritUsername: string;
+  username: string;
   firstName: string;
   lastName: string;
   profilePicture?: string | null;
@@ -66,7 +66,7 @@ const GET_USERS = gql`
   query GetUsers($searchText: String) {
     users(searchText: $searchText) {
       id
-      ritUsername
+      username
       firstName
       lastName
     }
@@ -77,7 +77,7 @@ export const GET_USERS_LIMIT = gql`
   query GetUsers($searchText: String) {
     usersLimit(searchText: $searchText) {
       id
-      ritUsername
+      username
       firstName
       lastName
       profilePicture
@@ -134,7 +134,7 @@ export const GET_USER = gql`
       expectedGraduation
       signupAnswers
       registrationDate
-      ritUsername
+      username
       cardTagID
       notes
       archived
@@ -239,7 +239,7 @@ export const GET_CURRENT_USER = gql`
   query GetCurrentUser {
     currentUser {
       id
-      ritUsername
+      username
       firstName
       lastName
       setupComplete

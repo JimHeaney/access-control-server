@@ -92,7 +92,7 @@ export async function notifyReservationRequest(reservation: ReservationRow, equi
         type: "section",
         text: {
           type: "mrkdwn",
-          text: `Reservation requested for <${process.env.VITE_URL}/makerspace/${makerspaceID}/reservations|${equipment.name}> at ${format(new Date(Number(reservation.start)), "dd/MM/yyyy hh:mm")} from ${creator.firstName} ${creator.lastName} (${creator.ritUsername})`,
+          text: `Reservation requested for <${process.env.VITE_URL}/makerspace/${makerspaceID}/reservations|${equipment.name}> at ${format(new Date(Number(reservation.start)), "dd/MM/yyyy hh:mm")} from ${creator.firstName} ${creator.lastName} (${creator.username})`,
         }
       },
   ];
@@ -109,7 +109,7 @@ export async function notifyReservationRequest(reservation: ReservationRow, equi
     });
   }
   return await sendSlackMessage({
-    text: `Reservation requested for <${process.env.VITE_URL}/makerspace/${makerspaceID}/reservations|${equipment.name}> at ${format(new Date(Number(reservation.start)), "dd/MM/yyyy hh:mm")} from ${creator.firstName} ${creator.lastName} (${creator.ritUsername})`,
+    text: `Reservation requested for <${process.env.VITE_URL}/makerspace/${makerspaceID}/reservations|${equipment.name}> at ${format(new Date(Number(reservation.start)), "dd/MM/yyyy hh:mm")} from ${creator.firstName} ${creator.lastName} (${creator.username})`,
     blocks,
     channel: conversationId,
   });

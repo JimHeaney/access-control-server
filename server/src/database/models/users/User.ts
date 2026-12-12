@@ -16,7 +16,8 @@ export class User implements UserRow {
   expectedGraduation: string;
   college: string;
   setupComplete: boolean;
-  ritUsername: string;
+  username: string;
+  email: string | null;
   archived: boolean;
   cardTagID: string;
   notes: string;
@@ -38,7 +39,8 @@ export class User implements UserRow {
     this.expectedGraduation = row.expectedGraduation;
     this.college = row.college;
     this.setupComplete = row.setupComplete;
-    this.ritUsername = row.ritUsername;
+    this.username = row.username;
+    this.email = row.email;
     this.archived = row.archived;
     this.cardTagID = row.cardTagID;
     this.notes = row.notes;

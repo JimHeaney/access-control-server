@@ -5,10 +5,12 @@ import * as OrgRepo from "../Users/OrganizationRepository.js";
 import * as UserRepo from "../Users/UserRepository.js";
 import * as CurrencyLedgerRepo from "./CurrencyLedgerRepository.js";
 import { CurrencyType } from "../../../integrations/currency/types.js";
+import { getUserEmail } from "../../../users/userEmail.js";
 
 type AccountOwner = {
   displayName: string;
   username: string;
+  email: string;
   userID: number | null;
   orgID: number | null;
 }
@@ -157,12 +159,12 @@ export async function chargeAccountReturnRemainingCents(accountID: number, amoun
 }
 
 export async function getAccountIDByUsername(username: string): Promise<number | undefined> {
-  const org = await OrgRepo.getOrganizationByUsername(username);
+  const org = await OrgRepo.getOrganizationByEmail(username);
   if (org) {
     return org.accountID;
   }
 
-  const user = await UserRepo.getUserByRitUsername(username);
+  const user = await UserRepo.getUserByUsername(username);
   if (user) {
     return user.accountID;
   }
@@ -176,7 +178,8 @@ export async function getAccountOwner(accountID: number): Promise<AccountOwner |
   if (org) {
     return {
       displayName: org.displayname,
-      username: org.username,
+      username: org.email.toLowerCase(),
+      email: getUserEmail(org),
       userID: null,
       orgID: org.id
     }
@@ -187,7 +190,8 @@ export async function getAccountOwner(accountID: number): Promise<AccountOwner |
   if (user) {
     return {
       displayName: `${user.firstName} ${user.lastName}`,
-      username: user.ritUsername,
+      username: user.username,
+      email: getUserEmail(user),
       userID: user.id,
       orgID: null
     }
@@ -210,11 +214,11 @@ export async function getAccountsLimit(searchText?: string, limit = 25): Promise
   const res = await knex("CurrencyAccounts")
     .leftOuterJoin("Users", "Users.accountID", "CurrencyAccounts.id")
     .leftOuterJoin("Organizations", "Organizations.accountID", "CurrencyAccounts.id")
-    .whereILike("Users.ritUsername", `%${searchText}%`)
+    .whereILike("Users.username", `%${searchText}%`)
     .orWhere("Users.accountID", Number.isNaN(Number(searchText)) ? -1 : searchText)
     .orWhere("Organizations.accountID", Number.isNaN(Number(searchText)) ? -1 : searchText)
     .orWhereILike("Organizations.displayname", `%${searchText}%`)
-    .orWhereILike("Organizations.username", `%${searchText}%`)
+    .orWhereILike("Organizations.email", `%${searchText}%`)
     .orWhereILike("Users.firstName", `%${searchText}%`)
     .orWhereILike("Users.lastName", `%${searchText}%`)
     .select("CurrencyAccounts.*").limit(limit).orderBy("id", "asc");

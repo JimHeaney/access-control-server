@@ -15,13 +15,14 @@ import express from "express";
 import {
   archiveUser,
   createUser,
-  getUserByRitUsername,
+  getUserByUsername,
   getUserManagerPerms,
   getUsersFullName,
   getUserStaffPerms,
   getUserTrainerPerms,
   updateAtriumToken,
-  updateUserName
+  updateUserName,
+  updateUserEmail
 } from "./database/repositories/Users/UserRepository.js";
 import { getHoldsByUser } from "./database/repositories/Holds/HoldsRepository.js";
 import { CurrentUser } from "./context.js";
@@ -40,7 +41,8 @@ const __dirname = import.meta.dirname;
 interface RitSsoUser {
   firstName: string;
   lastName: string;
-  ritUsername: string;
+  username: string;
+  email: string;
 }
 
 // Map the test users from samltest.id to match
@@ -49,7 +51,8 @@ function mapSamlTestToRit(testUser: any): RitSsoUser {
   return {
     firstName: testUser.email.split("@")[0],
     lastName: testUser.email.split("@")[0],
-    ritUsername: testUser.email.split("@")[0], // samltest format
+    username: testUser.email.split("@")[0], // samltest format
+    email: testUser.email,
   };
 }
 
@@ -171,13 +174,16 @@ export function setupDevAuth(app: express.Application) {
     const ritUser = mapSamlTestToRit(user);
 
     // Create user in our database if they don't exist
-    let existingUser = await getUserByRitUsername(ritUser.ritUsername);
+    let existingUser = await getUserByUsername(ritUser.username);
     if (!existingUser) {
       existingUser = await createUser({
         firstName: ritUser.firstName,
         lastName: ritUser.lastName,
-        ritUsername: ritUser.ritUsername,
+        username: ritUser.username,
+        email: ritUser.email,
       });
+    } else if (existingUser.email !== ritUser.email) {
+      await updateUserEmail(existingUser.id, ritUser.email);
     }
 
     // Archive user if they do not have a whitelisted role
@@ -192,12 +198,12 @@ export function setupDevAuth(app: express.Application) {
       }
     }
 
-    done(null, ritUser.ritUsername);
+    done(null, ritUser.username);
   });
 
   passport.deserializeUser(async (user: any, done) => {
     //Here, it is just the username string, not the full object
-    const currUser = (await getUserByRitUsername(user)) as unknown as CurrentUser;
+    const currUser = (await getUserByUsername(user)) as unknown as CurrentUser;
 
     if (!user) throw new Error("Tried to deserialize user that doesn't exist");
 
@@ -331,6 +337,11 @@ export function setupSamlAuth(app: express.Application) {
     console.warn("No SAML_LAST_NAME_FIELD env var specified. Will use username as last name")
   }
 
+  const emailFieldId = process.env.SAML_EMAIL_FIELD;
+  if (!emailFieldId){
+    console.warn("No SAML_EMAIL_FIELD env var specified. Will use the username field as the email if it has a domain")
+  }
+
   const universityIdField = process.env.SAML_UNIVERSITY_ID_FIELD;
   if (!universityIdField){
     console.warn("No SAML_UNIVERSITY_FIELD env var specified. Won't regenerate atrium tokens")
@@ -394,6 +405,8 @@ export function setupSamlAuth(app: express.Application) {
     try {
       const ritUser = userAttributesField ? user[userAttributesField] : user; //user is the full response data. attributes has the things we need
       let username = ritUser[usernameFieldId];
+      const rawUsernameValue: string = ritUser[usernameFieldId];
+      const email: string | null = (emailFieldId ? ritUser[emailFieldId] : undefined) ?? (rawUsernameValue.includes("@") ? rawUsernameValue : null);
 
       if (shouldTrimDomainFromUsername){
         username = ritUser[usernameFieldId].split("@")[0]
@@ -430,16 +443,21 @@ export function setupSamlAuth(app: express.Application) {
       */
 
       // Create user in our database if they don't exist
-      let existingUser = await getUserByRitUsername(username);
+      let existingUser = await getUserByUsername(username);
       if (!existingUser) {
         existingUser = await createUser({
           firstName: firstName,
           lastName: lastName,
-          ritUsername: username,
+          username: username,
+          email: email,
         });
       } else if (existingUser.firstName !== firstName || existingUser.lastName != lastName) {
         //If Shibboleth name does not match, overwrite user's name to Shibboleth provided info
         await updateUserName(existingUser.id, firstName, lastName);
+      }
+
+      if (email && existingUser.email !== email) {
+        await updateUserEmail(existingUser.id, email);
       }
 
       // Archive user if they do not have a whitelisted role
@@ -466,7 +484,7 @@ export function setupSamlAuth(app: express.Application) {
             console.error("Failed to generate atrium token for user", res, ritUser);
           }
         } catch (e) {
-          console.error(`Failed to generate Atrium token for user '${existingUser.ritUsername}': ${e}`)
+          console.error(`Failed to generate Atrium token for user '${existingUser.username}': ${e}`)
         }
       }
 
@@ -480,7 +498,7 @@ export function setupSamlAuth(app: express.Application) {
 
   passport.deserializeUser(async (user: any, done) => {
     //Here, it is just the username string, not the full object
-    const currUser = (await getUserByRitUsername(user)) as unknown as CurrentUser;
+    const currUser = (await getUserByUsername(user)) as unknown as CurrentUser;
 
     if (!user) throw new Error("Tried to deserialize user that doesn't exist");
 

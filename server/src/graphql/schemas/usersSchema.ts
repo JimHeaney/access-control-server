@@ -57,11 +57,16 @@ export const UsersTypeDefs = gql`
     currencyAccount: CurrencyAccount!
 
     """
-    The number-letter combination that is attached to your RIT email
-    (ie. abc1234). Not sensitive info. Stored plainly.
-    Not to be confused with the universityID.
+    The unique login name (ie. abc1234 or a full email, depending on the
+    sign-in provider). Not sensitive info. Stored plainly.
+    Not to be confused with the universityID or the email.
     """
-    ritUsername: String!
+    username: String!
+
+    """
+    The user's contact email. Only returned to the user themself and staff, null for everyone else.
+    """
+    email: String
 
     """
     Has the user completed the signup form?
@@ -76,7 +81,7 @@ export const UsersTypeDefs = gql`
   }
 
   input StudentUserInput {
-    ritUsername: String!
+    username: String!
     firstName: String!
     lastName: String!
     expectedGraduation: String!
@@ -107,7 +112,7 @@ export const UsersTypeDefs = gql`
     createUser(
       firstName: String
       lastName: String
-      ritUsername: String
+      username: String
     ): User
 
     updateStudentProfile(

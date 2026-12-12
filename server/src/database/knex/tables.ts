@@ -281,7 +281,9 @@ export interface UserRow {
   /** Whether or not the user has completely gone through setup yet */
   setupComplete: boolean;
   /** the username used to identify a person through shib/email */
-  ritUsername: string;
+  username: string;
+  /** Address used to contact the user; kept separate from username. Null until first login after the migration */
+  email: string | null;
   /** An archived user is a user who at one point had access to make/machine shops but has since graduated and lost access*/
   archived: boolean;
   /** The RFID Unique ID used to identify a user at a card reader */
@@ -526,8 +528,8 @@ export interface CurrencyAccountsRow {
 export interface OrganizationsRow {
   /** Primary Key */
   id: number;
-  /** RIT Username of the organization */
-  username: string;
+  /** Unique contact email of the organization; receipts and notices are sent here */
+  email: string;
   /** Human readable name for the organization */
   displayname: string;
   /** Notes about the organization for staff */
@@ -545,7 +547,7 @@ export interface CurrencyLedgerRow {
   accountID: number | null;
   /** Type of currency this transaction used */
   currencyType: CurrencyType;
-  /** ritUsername type string that this was applied against */
+  /** username type string that this was applied against */
   owner: string;
   /** the transaction entry that this exchange of money corresponsd to */
   transactionEntryId: number;

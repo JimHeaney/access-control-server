@@ -103,7 +103,7 @@ export default function ReservationModal(props: ReservationModalProps) {
       <Stack spacing={2}>
         {
           isStaffOrSelf(user, Number(props.reservation.user.id))
-            ? <Typography variant="h5">{`${props.reservation.user.firstName}'s (${props.reservation.user.ritUsername}) ${props.reservation.equipment.name} Reservation`}</Typography>
+            ? <Typography variant="h5">{`${props.reservation.user.firstName}'s (${props.reservation.user.username}) ${props.reservation.equipment.name} Reservation`}</Typography>
             : <Typography variant="h5">{`${props.reservation.equipment.name} Reservation`}</Typography>
         }
         <Card sx={{ width: "100%", padding: "10px" }} elevation={5}>

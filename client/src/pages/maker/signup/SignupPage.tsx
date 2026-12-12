@@ -55,7 +55,7 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
       return;
     }
     for (const block of blocks) {
-      if (block.type !== "question" || !block.required || isHidden(block, currentUser.ritUsername)) {
+      if (block.type !== "question" || !block.required || isHidden(block, currentUser.username)) {
         continue;
       }
       if (!answers[block.id]) {
@@ -93,7 +93,7 @@ export default function SignupPage({ preview = false }: { preview?: boolean }) {
       return <img key={block.id} src={makeCDNLink(block.image)} alt={block.alt ?? ""} style={{ maxWidth: "100%", alignSelf: "center" }} />;
     }
 
-    if (isHidden(block, currentUser.ritUsername)) {
+    if (isHidden(block, currentUser.username)) {
       return null;
     }
 

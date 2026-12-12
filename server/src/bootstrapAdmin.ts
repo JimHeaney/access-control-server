@@ -5,7 +5,7 @@
  */
 
 import {
-  getUserByRitUsername,
+  getUserByUsername,
   setUserAdmin,
 } from "./database/repositories/Users/UserRepository.js";
 import { createUnassocaitedAuditLog } from "./database/repositories/AuditLogs/AuditLogRepository.js";
@@ -26,7 +26,7 @@ export async function promoteIfInitialAdmin(username: string): Promise<void> {
     const admins = getInitialAdminUsernames();
     if (admins.length === 0 || !admins.includes(username.toLowerCase())) return;
 
-    const user = await getUserByRitUsername(username);
+    const user = await getUserByUsername(username);
     if (!user || user.admin) return;
 
     await setUserAdmin(user.id, true);
