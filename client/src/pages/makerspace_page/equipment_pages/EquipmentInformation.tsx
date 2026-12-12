@@ -29,6 +29,7 @@ import GET_ROOMS from "../../../queries/roomQueries";
 import RequestWrapper2 from "../../../common/RequestWrapper2";
 import SaveIcon from "@mui/icons-material/Save";
 import EquipmentTrainings from "./EquipmentTrainings";
+import ReservationFormEditor from "./ReservationFormEditor";
 import ArchiveIcon from "@mui/icons-material/Archive";
 import UnarchiveIcon from "@mui/icons-material/Unarchive";
 import FileUploadButton from "../../../common/FileUploadButton";
@@ -260,6 +261,7 @@ export default function EquipmentInformation(props: EquipmentInformationProps) {
               >
                 Schedulable
               </ToggleButton>
+              {schedulable && <ReservationFormEditor equipmentID={props.equipment.id} reservationForm={props.equipment.reservationForm} reservationLeadDays={props.equipment.reservationLeadDays} reservationAutoApprove={props.equipment.reservationAutoApprove} />}
             </Stack>
             : null
         }

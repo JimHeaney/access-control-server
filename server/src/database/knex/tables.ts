@@ -66,6 +66,11 @@ export interface EquipmentRow {
   signOffUrl: string;
   /** The subname that appears under the main name */
   subName: string;
+  /** JSON list of ReservationBlocks shown beside the reservation calendar */
+  reservationForm: string;
+  reservationLeadDays: number;
+  /** Approve reservations automatically when they are conflict-free and within open hours */
+  reservationAutoApprove: boolean;
 }
 
 /**
@@ -631,6 +636,8 @@ export interface ReservationRow {
   approved: boolean;
   start: string; // ISO 8601 date string, gotten via Date.toISOString()
   end: string; // ^
+  /** JSON list of ReservationAnswers to the equipment's reservation form */
+  answers: string;
 }
 
 export enum MaintenanceTicketTimeUnit {
