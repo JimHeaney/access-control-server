@@ -10,6 +10,8 @@ import { RESET_SITE_BRANDING, UPDATE_SITE_BRANDING } from "../../queries/brandin
 import { SiteBranding, SiteBrandingKey } from "../../types/site_settings/SiteBranding";
 import StaffActionPicker from "../../common/StaffActionPicker";
 import { ALERT_COLORS } from "../../top_nav/SiteAlertBar";
+import FileUploadButton from "../../common/FileUploadButton";
+import { uploadedFileLink } from "../../common/ImageFinder";
 
 interface FieldDefinition {
   key: SiteBrandingKey;
@@ -23,8 +25,7 @@ const FIELD_GROUPS: { title: string, fields: FieldDefinition[] }[] = [
     title: "Home Page",
     fields: [
       { key: "welcomeMessage", label: "Welcome Message", helperText: "Heading shown at the top of the home page." },
-      { key: "placeholderImageUrl", label: "Placeholder Image URL", helperText: "Image used when a makerspace has no image.       leave blank for the built-in placeholder." },
-            { key: "faviconUrl", label: "Favicon URL", helperText: "Icon shown in the browser tab (http(s) or a path starting with /). Leave blank for the built-in favicon. Takes effect on the next page load." }
+      { key: "placeholderImageUrl", label: "Placeholder Image URL", helperText: "Image used when a makerspace has no image. Leave blank for the built-in placeholder." }
     ]
   },
   {
@@ -151,6 +152,26 @@ export default function BrandingPage() {
           </Stack>
         ))
       }
+      <Divider />
+      <Typography variant="h6">Favicon</Typography>
+      <Stack direction={"row"} spacing={2} alignItems={"flex-start"}>
+        <TextField
+          label="Favicon URL"
+          helperText="Icon shown in the browser tab (http(s) URL or a path starting with /). Leave blank for the built-in favicon. Use a square PNG, at least 48×48 px (192×192 recommended). Takes effect on the next page load."
+          value={values.faviconUrl}
+          onChange={(e) => setValues({ ...values, faviconUrl: e.target.value })}
+          fullWidth
+        />
+        <FileUploadButton
+          variant="contained"
+          text="Upload"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          unsupportedMessage="unsupported file type (use a square PNG, JPEG, GIF or WebP)"
+          sx={{ height: "56px", flexShrink: 0 }}
+          endpoint="/api/uploads/web-content"
+          onUpload={(id) => setValues({ ...values, faviconUrl: uploadedFileLink(id) })}
+        />
+      </Stack>
       <Divider />
       <Typography variant="h6">Alert Bar</Typography>
       <Typography variant="body2" color="text.secondary">
