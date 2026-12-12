@@ -47,14 +47,17 @@ export const CurrencyAccountResolvers = {
       { isManager }: ApolloContext
     ) => {
       const owner = await CurrencyAccountRepo.getAccountOwner(args.accountID);
-      send_cc_balance_change_email(owner?.username + "@rit.edu", {
-        amount: Math.abs(args.amount),
-        type: args.amount > 0 ? "credit" : "charge",
-        desc: args.description,
-      });
-      return isManager(async (user) => (
-        await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.ritUsername}: ${args.description}`)
-      ))
+      return isManager(async (user) => {
+        const result = await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.ritUsername}: ${args.description}`);
+        // Sent after the adjustment so the email can report the resulting balance
+        send_cc_balance_change_email(owner?.username + "@rit.edu", {
+          amount: Math.abs(args.amount),
+          type: args.amount > 0 ? "credit" : "charge",
+          desc: args.description,
+          balance: await CurrencyAccountRepo.getAccountBalanceCents(args.accountID),
+        });
+        return result;
+      })
     },
   },
 }

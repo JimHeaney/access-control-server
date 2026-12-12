@@ -45,6 +45,7 @@ You wont be able to use makerspace equipment until the hold is resolved. Email [
             { name: "date", description: "Today's date", example: "12/11/2026" },
             { name: "action", description: "\"credited\" or \"charged\"", example: "credited" },
             { name: "amount", description: "Amount of the change", example: "$5.00" },
+                        { name: "balance", description: "The account's total Construct Credit balance after the change", example: "$12.50" },
             { name: "reason", description: "Reason for the change", example: "Refund for failed print" },
         ],
         defaultSubject: "RIT SHED: Account Balance Adjusted - {{date}}",
@@ -53,6 +54,8 @@ You wont be able to use makerspace equipment until the hold is resolved. Email [
 # Construct Credit Account Balance Modification Notice
 
 ## Your Construct Credit balance has been {{action}} {{amount}}. This is not your Tiger Bucks balance.
+
+Your new Construct Credit balance is {{balance}}.
 
 #### Reason: {{reason}}`,
     },

@@ -13,6 +13,8 @@ export type BalanceChangeInfo = {
     amount: number
     type: "credit" | "charge"
     desc: string
+    /** account balance after the change, in cents */
+    balance: number
 }
 
 export interface ReservationStatusInfo {
@@ -37,6 +39,7 @@ export function buildBalanceChangeEmail(template: Template, info: BalanceChangeI
         date: today(),
         action: info.type === "credit" ? "credited" : "charged",
         amount: centsToDollarString(info.amount),
+        balance: centsToDollarString(info.balance),
         reason: info.desc,
     });
 }
