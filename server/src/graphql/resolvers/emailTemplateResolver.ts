@@ -37,13 +37,23 @@ const EmailTemplateResolver = {
     ) => isAdmin(async (user) => {
       const def = await wrapErrors(() => EmailTemplatesRepo.validateEmailTemplate(args.key, args.subject, args.body));
       const rendered = await wrapErrors(() => renderEmailTemplate(args, exampleValues(def)));
-      const result = await send_generic_email({
-        fromAccount: "test",
-        to: [getUserEmail(user)],
-        subject: `[TEST] ${rendered.subject}`,
-        htmlContent: rendered.html,
-        textContent: rendered.text,
-      });
+      let result;
+      try {
+        result = await send_generic_email({
+          fromAccount: "test",
+          to: [getUserEmail(user)],
+          subject: `[TEST] ${rendered.subject}`,
+          htmlContent: rendered.html,
+          textContent: rendered.text,
+        });
+      } catch (e: any) {
+        console.error("Failed to send test email:", e);
+        const status = e?.status ? ` (HTTP ${e.status})` : "";
+        throw new GraphQLError(
+          `Mailgun rejected the test email${status}: ${e?.details ?? e?.message ?? "unknown error"}. ` +
+          "Check MAILGUN_API_KEY and MAIL_DOMAIN on the server."
+        );
+      }
       if (result.status !== 200) {
         throw new GraphQLError("The test email could not be sent (email sending is disabled in development environments)");
       }
