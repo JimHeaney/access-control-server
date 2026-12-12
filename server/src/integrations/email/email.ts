@@ -8,7 +8,12 @@ import {
 } from "./emailContent.js";
 import { getEmailTemplate } from "../../database/repositories/SiteSettings/EmailTemplatesRepository.js";
 const mailgun = new Mailgun.default(FormData);
-const mg = mailgun.client({ username: 'api', key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere' });
+const mg = mailgun.client({
+    username: 'api',
+    key: process.env.MAILGUN_API_KEY || 'key-yourkeyhere',
+    // Defaults to the US API; EU accounts need https://api.eu.mailgun.net
+    url: process.env.MAILGUN_API_URL || "https://api.mailgun.net",
+});
 const MAIL_DOMAIN = process.env.MAIL_DOMAIN ?? "";
 
 
