@@ -8,6 +8,7 @@ import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessCh
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
 import { send_reservation_status_email } from "../../integrations/email/email.js";
+import { displayFirstName } from "../../users/preferredName.js";
 import * as HoursRepo from "../../database/repositories/Makerspaces/MakerspaceHoursRepository.js";
 import { fitsOpenHours, meetsReservationLeadTime, parseReservationBlocks, processReservationAnswers } from "../../reservations/reservationForm.js";
 
@@ -218,7 +219,7 @@ async function emailReservationHolder(reservation: ReservationRow, status: "appr
     const equipment = await EquipmentRepo.getEquipmentByID(reservation.equipmentID);
     await send_reservation_status_email(holder.ritUsername + "@rit.edu", {
       status,
-      firstName: holder.firstName,
+      firstName: displayFirstName(holder),
       equipmentName: equipment.name,
       start: Number(reservation.start),
       end: Number(reservation.end),

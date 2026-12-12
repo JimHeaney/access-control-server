@@ -85,7 +85,7 @@ If you already have the staff sign-off, you will not need to re-take it.`,
         name: "Reservation Status",
         description: "Sent to a user when their equipment reservation is approved, denied or cancelled.",
         variables: [
-            { name: "firstName", description: "The user's first name", example: "Alex" },
+            { name: "firstName", description: "The user's preferred name from sign-up (their first name if none was given)", example: "Alex" },
             { name: "equipmentName", description: "Name of the reserved equipment", example: "Laser Cutter" },
             { name: "status", description: "\"approved\", \"denied\" or \"cancelled\"", example: "approved" },
             { name: "Status", description: "Same as status, capitalized (for subjects)", example: "Approved" },
