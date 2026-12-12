@@ -307,7 +307,7 @@ export const GET_VALID_STAFF = gql`
   query GetValidStaff($id: Int!) {
     getValidStaff(id: $id) {
       id
-      ritUsername
+      username
       firstName
       lastName
     }
@@ -356,7 +356,7 @@ export const GET_MAKERSPACE_WITH_DEVICES = gql`
         }
         activeUser {
           id
-          ritUsername
+          username
         }
         state
         flags {

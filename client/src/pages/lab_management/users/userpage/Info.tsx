@@ -45,7 +45,7 @@ export default function Info(props: InfoProps) {
           }
           <Stack>
             <Typography variant={isMobile ? "h6" : "h5"} component="div" fontWeight={500}>
-              {`${props.user.firstName} ${props.user.lastName} (${props.user.ritUsername})`}
+              {`${props.user.firstName} ${props.user.lastName} (${props.user.username})`}
             </Typography>
             <Typography>{props.user.pronouns}</Typography>
             <Stack direction="row" spacing={1} mt={0.5}>

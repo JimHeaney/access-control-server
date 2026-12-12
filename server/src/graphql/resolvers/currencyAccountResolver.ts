@@ -48,9 +48,9 @@ export const CurrencyAccountResolvers = {
     ) => {
       const owner = await CurrencyAccountRepo.getAccountOwner(args.accountID);
       return isManager(async (user) => {
-        const result = await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.ritUsername}: ${args.description}`);
+        const result = await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.username}: ${args.description}`);
         // Sent after the adjustment so the email can report the resulting balance
-        send_cc_balance_change_email(owner?.username + "@rit.edu", {
+        send_cc_balance_change_email(owner?.email, {
           amount: Math.abs(args.amount),
           type: args.amount > 0 ? "credit" : "charge",
           desc: args.description,

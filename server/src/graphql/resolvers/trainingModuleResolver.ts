@@ -4,6 +4,7 @@
  */
 
 import * as ModuleRepo from "../../database/repositories/Training/ModuleRepository.js";
+import { getUserEmail } from "../../users/userEmail.js";
 import { AccessProgress, AnswerInput } from "../schemas/trainingModuleSchema.js";
 import { ApolloContext } from "../../context.js";
 import { createUnassocaitedAuditLog } from "../../database/repositories/AuditLogs/AuditLogRepository.js";
@@ -31,11 +32,11 @@ const ID_3DPRINTEROS_QUIZ_WG_MAPPINGS_WORKGROUPS: number[] | undefined = process
 
 /**
  * Add an RIT 3DPrinterOS user to a workgroup
- * @param username the RIT Username of a user to add to a workgroup
+ * @param email the email address of a user to add to a workgroup
  * @param workgroupId the ID of the 3DPrinterOS Workgroup to add to
  * @returns request result body
  */
-async function add3DPrinterOSUser(username: string, workgroupId: string) {
+async function add3DPrinterOSUser(email: string, workgroupId: string) {
   //Login API User
   const options = {
     body: "username=" + process.env.CLOUDPRINT_API_USERNAME + "&password=" + process.env.CLOUDPRINT_API_PASSWORD,
@@ -49,7 +50,7 @@ async function add3DPrinterOSUser(username: string, workgroupId: string) {
   }).then(async function (json) {
     //Add user to workgroups
     const options = {
-      body: "session=" + json.message.session + "&workgroup_id=" + workgroupId + "&email=" + username + "@rit.edu",
+      body: "session=" + json.message.session + "&workgroup_id=" + workgroupId + "&email=" + email,
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       method: "POST"
     }
@@ -552,7 +553,7 @@ const TrainingModuleResolvers = {
             if (grade >= MODULE_PASSING_THRESHOLD) {
               const associatedWorgroup = printerWorkgroupForModule(Number(args.moduleID));
               if (associatedWorgroup) {
-                add3DPrinterOSUser(user.ritUsername, String(associatedWorgroup)).then(async function (result) {
+                add3DPrinterOSUser(getUserEmail(user), String(associatedWorgroup)).then(async function (result) {
                   if (result) {
                     await createUnassocaitedAuditLog(
                       `{user} has been automatically added to 3DPrinterOS Workgroup ${associatedWorgroup}.`,
