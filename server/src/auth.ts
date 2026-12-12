@@ -14,7 +14,6 @@ import assert from "assert";
 import express from "express";
 import {
   archiveUser,
-  createUser,
   getUserByRitUsername,
   getUserManagerPerms,
   getUsersFullName,
@@ -31,6 +30,7 @@ import { generateAtriumToken } from './integrations/atrium-integration/atrium.js
 import * as SessionRepo from "./database/repositories/Users/SessionRepository.js";
 import { setupGoogleAuth } from "./googleAuth.js";
 import { promoteIfInitialAdmin } from "./bootstrapAdmin.js";
+import { registerLogin } from "./users/loginRegistration.js";
 
 const __dirname = import.meta.dirname;
 
@@ -172,13 +172,11 @@ export function setupDevAuth(app: express.Application) {
 
     // Create user in our database if they don't exist
     let existingUser = await getUserByRitUsername(ritUser.ritUsername);
-    if (!existingUser) {
-      existingUser = await createUser({
-        firstName: ritUser.firstName,
-        lastName: ritUser.lastName,
-        ritUsername: ritUser.ritUsername,
-      });
-    }
+    existingUser = await registerLogin(existingUser, {
+      firstName: ritUser.firstName,
+      lastName: ritUser.lastName,
+      ritUsername: ritUser.ritUsername,
+    });
 
     // Archive user if they do not have a whitelisted role
     if (process.env.USER_WHITELIST) { // If the env variable is not set, skip the check. We don't want to archive everyone
@@ -431,13 +429,13 @@ export function setupSamlAuth(app: express.Application) {
 
       // Create user in our database if they don't exist
       let existingUser = await getUserByRitUsername(username);
-      if (!existingUser) {
-        existingUser = await createUser({
-          firstName: firstName,
-          lastName: lastName,
-          ritUsername: username,
-        });
-      } else if (existingUser.firstName !== firstName || existingUser.lastName != lastName) {
+      const wasRegistered = existingUser?.claimed ?? false;
+      existingUser = await registerLogin(existingUser, {
+        firstName: firstName,
+        lastName: lastName,
+        ritUsername: username,
+      });
+      if (wasRegistered && (existingUser.firstName !== firstName || existingUser.lastName != lastName)) {
         //If Shibboleth name does not match, overwrite user's name to Shibboleth provided info
         await updateUserName(existingUser.id, firstName, lastName);
       }

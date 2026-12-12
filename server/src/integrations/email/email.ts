@@ -3,6 +3,7 @@ import * as Mailgun from "mailgun.js"
 import { generateReceiptEmail } from "./receipt-template.js"
 import {
     BalanceChangeInfo, ExpiryDescription, ReservationStatusInfo,
+    buildAccountInviteEmail, buildCreditsPendingEmail, buildWelcomeEmail,
     buildBalanceChangeEmail, buildHoldPlacedEmail, buildReservationStatusEmail, buildTrainingExpiryEmail
 } from "./emailContent.js";
 import { getEmailTemplate } from "../../database/repositories/SiteSettings/EmailTemplatesRepository.js";
@@ -99,6 +100,39 @@ export async function send_reservation_status_email(email: string, info: Reserva
         textContent: content.text,
         htmlContent: content.html,
     }).catch((err: any) => { console.error("Error sending reservation status email", err) });
+}
+
+export async function send_welcome_email(email: string, firstName: string) {
+    const content = buildWelcomeEmail(await getEmailTemplate("welcome"), firstName);
+    return send_generic_email({
+        fromAccount: "welcome",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending welcome email", err) });
+}
+
+export async function send_account_invite_email(email: string) {
+    const content = buildAccountInviteEmail(await getEmailTemplate("account_invite"));
+    return send_generic_email({
+        fromAccount: "welcome",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending account invite email", err) });
+}
+
+export async function send_credits_pending_email(email: string, amountCents: number, reason: string) {
+    const content = buildCreditsPendingEmail(await getEmailTemplate("credits_pending"), amountCents, reason);
+    return send_generic_email({
+        fromAccount: "cc",
+        to: [email],
+        subject: content.subject,
+        textContent: content.text,
+        htmlContent: content.html,
+    }).catch((err: any) => { console.error("Error sending credits pending email", err) });
 }
 
 export async function send_hold_placed_email(email: string, desc: string) {

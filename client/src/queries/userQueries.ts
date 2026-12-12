@@ -7,6 +7,7 @@ export interface PartialUser {
   lastName: string;
   profilePicture?: string | null;
   setupComplete?: boolean;
+  claimed?: boolean;
   activeHold: boolean;
   restrictions: any[];
 }
@@ -78,6 +79,7 @@ export const GET_USERS_LIMIT = gql`
     usersLimit(searchText: $searchText) {
       id
       ritUsername
+      claimed
       firstName
       lastName
       profilePicture

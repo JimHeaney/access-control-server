@@ -1,6 +1,8 @@
 import { TemplateValues } from "./emailTemplateEngine.js";
 
-export type EmailTemplateKey = "hold_placed" | "cc_balance_change" | "training_expiry" | "reservation_status";
+export type EmailTemplateKey =
+    | "hold_placed" | "cc_balance_change" | "training_expiry" | "reservation_status"
+    | "welcome" | "account_invite" | "credits_pending";
 
 export interface EmailTemplateVariable {
     name: string;
@@ -113,6 +115,61 @@ This email is a notice that your reservation request for **{{when}}** for the **
 {{note}}
 
 Questions? Email [contact@example.com](mailto:contact@example.com).`,
+    },
+    {
+        key: "welcome",
+        name: "Welcome",
+        description: "Sent to every new user when their account is first created or claimed by logging in.",
+        variables: [
+            { name: "firstName", description: "The user's first name", example: "Alex" },
+            { name: "appUrl", description: "Link to the MakeACS website", example: "https://demo.makeacs.com" },
+        ],
+        defaultSubject: "Welcome to MakeACS!",
+        defaultBody: `![MakeACS Logo](https://demo.makeacs.com/api/uploads/63576cad-6ffb-4da0-9f31-5d1ebf251c64)
+
+# Welcome to MakeACS, {{firstName}}!
+
+Your account is ready. Here is how things work:
+
+* Complete any trainings required for the equipment you want to use
+* Link your ID card so you can access the makerspace
+* Check your Construct Credit balance and reservations from [the website]({{appUrl}})
+
+Questions? Email [contact@example.com](mailto:contact@example.com).`,
+    },
+    {
+        key: "account_invite",
+        name: "Account Invite",
+        description: "Sent when staff create an account for someone who has not logged in yet.",
+        variables: [
+            { name: "appUrl", description: "Link to log in to the MakeACS website", example: "https://demo.makeacs.com" },
+        ],
+        defaultSubject: "MakeACS: Finish Setting Up Your Account",
+        defaultBody: `![MakeACS Logo](https://demo.makeacs.com/api/uploads/63576cad-6ffb-4da0-9f31-5d1ebf251c64)
+
+# Finish Setting Up Your Account
+
+An account has been created for you on MakeACS. To finish setting it up, [log in]({{appUrl}}) with this email address.`,
+    },
+    {
+        key: "credits_pending",
+        name: "Credits Pending",
+        description: "Sent when Construct Credits are issued to an email that has no account yet.",
+        variables: [
+            { name: "amount", description: "Total credits waiting for the user", example: "$5.00" },
+            { name: "reason", description: "Reason(s) the credits were issued", example: "Class lab fee" },
+            { name: "appUrl", description: "Link to log in to the MakeACS website", example: "https://demo.makeacs.com" },
+        ],
+        defaultSubject: "MakeACS: You Have Credits Waiting",
+        defaultBody: `![image](https://demo.makeacs.com/api/uploads/5024da65-9745-43ff-aa45-27154d67bd19)
+
+# You Have Credits Waiting
+
+You were issued **{{amount}}** in MakeACS Construct Credits for the following reason;
+
+> {{reason}}
+
+Create your account by [logging in]({{appUrl}}) with this email address to claim them.`,
     },
 ];
 

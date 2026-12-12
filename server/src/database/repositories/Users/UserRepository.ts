@@ -8,6 +8,7 @@ import { EntityNotFound } from "../../../EntityNotFound.js";
 import { UserRow } from "../../knex/tables.js";
 import * as CurrencyAccountRepo from "../../repositories/Currency/CurrencyAccountsRepository.js";
 import * as TempCardRepo from "./TempCardRepository.js";
+import { emailToUsername } from "../../../users/userEmail.js";
 
 
 /**
@@ -130,6 +131,31 @@ export async function createUser(user: {
   const accountID = await CurrencyAccountRepo.createAccount();
   const [newID] = await knex("Users").insert({ ...user, accountID: accountID }, "id");
   return await getUserByID(newID.id);
+}
+
+/**
+ * Create an unclaimed user: an account made ahead of time for someone who hasn't logged in yet.
+ * It can hold credits, staff permissions and a card tag until they claim it by logging in.
+ * @param email the email the person will log in with
+ */
+export async function createUnclaimedUser(email: string): Promise<UserRow> {
+  const normalized = email.trim().toLowerCase();
+  const accountID = await CurrencyAccountRepo.createAccount();
+  const [newID] = await knex("Users").insert({
+    firstName: normalized,
+    lastName: "",
+    ritUsername: emailToUsername(normalized),
+    email: normalized,
+    claimed: false,
+    accountID,
+  }, "id");
+  return await getUserByID(newID.id);
+}
+
+/** Mark an unclaimed user as claimed after their first login, taking the name from the login provider */
+export async function claimUser(userID: number, firstName: string, lastName: string): Promise<UserRow> {
+  await knex("Users").where({ id: userID }).update({ claimed: true, firstName, lastName });
+  return await getUserByID(userID);
 }
 
 /**

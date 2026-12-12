@@ -304,6 +304,10 @@ export interface UserRow {
   preferredName: string | null;
   /** Answers to the sign-up form, keyed by block id */
   signupAnswers: Record<string, string>;
+  /** False for accounts created ahead of time that nobody has logged in to yet */
+  claimed: boolean;
+  /** Email an unclaimed account was created with. Null for accounts made by logging in */
+  email: string | null;
 }
 
 export interface ReaderRow {

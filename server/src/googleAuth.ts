@@ -11,7 +11,6 @@ import crypto from "crypto";
 import express from "express";
 import {
   archiveUser,
-  createUser,
   getUserByRitUsername,
   getUserManagerPerms,
   getUserStaffPerms,
@@ -22,6 +21,7 @@ import { getHoldsByUser } from "./database/repositories/Holds/HoldsRepository.js
 import { CurrentUser } from "./context.js";
 import { createUnassocaitedAuditLog } from "./database/repositories/AuditLogs/AuditLogRepository.js";
 import { promoteIfInitialAdmin } from "./bootstrapAdmin.js";
+import { registerLogin } from "./users/loginRegistration.js";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -85,15 +85,16 @@ export function setupGoogleAuth(app: express.Application) {
     try {
       const googleUser = user as GoogleUser;
       let existingUser = await getUserByRitUsername(googleUser.username);
-      if (!existingUser) {
-        existingUser = await createUser({
-          firstName: googleUser.firstName,
-          lastName: googleUser.lastName,
-          ritUsername: googleUser.username,
-        });
-      } else if (
-        existingUser.firstName !== googleUser.firstName ||
-        existingUser.lastName !== googleUser.lastName
+      const wasRegistered = existingUser?.claimed ?? false;
+      existingUser = await registerLogin(existingUser, {
+        firstName: googleUser.firstName,
+        lastName: googleUser.lastName,
+        ritUsername: googleUser.username,
+      });
+      if (
+        wasRegistered &&
+        (existingUser.firstName !== googleUser.firstName ||
+          existingUser.lastName !== googleUser.lastName)
       ) {
         await updateUserName(existingUser.id, googleUser.firstName, googleUser.lastName);
       }

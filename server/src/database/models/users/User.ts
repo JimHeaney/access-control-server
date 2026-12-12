@@ -28,6 +28,8 @@ export class User implements UserRow {
   profilePictureID: string | null;
   preferredName: string | null;
   signupAnswers: Record<string, string>;
+  claimed: boolean;
+  email: string | null;
 
   constructor(row: UserRow) {
     this.id = row.id;
@@ -50,6 +52,8 @@ export class User implements UserRow {
     this.profilePictureID = row.profilePictureID;
     this.preferredName = row.preferredName;
     this.signupAnswers = row.signupAnswers ?? {};
+    this.claimed = row.claimed;
+    this.email = row.email;
   }
 
   async hasHolds(): Promise<boolean> {

@@ -19,6 +19,8 @@ import { getFile, isProfilePictureType } from "../../database/repositories/Files
 import { normalizePreferredName } from "../../users/preferredName.js";
 import { getSignupForm } from "../../database/repositories/SiteSettings/SignupFormRepository.js";
 import { processSignupAnswers } from "../../signup/signupForm.js";
+import { emailToUsername } from "../../users/userEmail.js";
+import { send_account_invite_email } from "../../integrations/email/email.js";
 
 const UsersResolvers = {
   User: {
@@ -199,6 +201,22 @@ const UsersResolvers = {
   },
 
   Mutation: {
+    createUnclaimedUser: async (
+      _parent: any,
+      args: { email: string },
+      { isStaff }: ApolloContext) =>
+      isStaff(async () => {
+        const email = args.email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          throw new GraphQLError("Enter a valid email address");
+        }
+        if (await UserRepo.getUserByRitUsername(emailToUsername(email))) {
+          throw new GraphQLError("An account for that email already exists");
+        }
+        const user = await UserRepo.createUnclaimedUser(email);
+        send_account_invite_email(email);
+        return user;
+      }),
     /**
      * Create a User
      * @argument firstName User's Preffered First Name

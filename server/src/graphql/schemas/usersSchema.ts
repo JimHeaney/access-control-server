@@ -73,6 +73,8 @@ export const UsersTypeDefs = gql`
     """
     archived: Boolean!
     forceArchive: Boolean
+    "False for accounts created ahead of time that the person hasn't logged in to yet"
+    claimed: Boolean!
   }
 
   input StudentUserInput {
@@ -147,5 +149,11 @@ export const UsersTypeDefs = gql`
     revokeUserTrainer(userID: ID!, equipmentID: ID!): [Int]
 
     forceArchiveUser(userID: ID!, force: Boolean): User
+
+    """
+    Create an unclaimed account for an email and send them an invite to finish setting it up.
+    Fails if an account for that email already exists.
+    """
+    createUnclaimedUser(email: String!): User
   }
 `;
