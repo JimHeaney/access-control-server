@@ -206,7 +206,13 @@ async function startServer() {
     gtag('config', '${analyticsId}');
   </script>`;
       const settingsScript = `<script>window.__SITE_SETTINGS__ = ${JSON.stringify(siteSettings)}</script>${analyticsScript}`;
-      const processedTemplate = template.replace('<!--SCRIPT_REPLACE-->', settingsScript);
+      // Only http(s) or site-relative URLs without characters that could break out of the attribute
+      const faviconUrl = siteSettings.branding.faviconUrl;
+      const validFavicon = /^(https?:\/\/|\/(?!\/))[^\s"'<>]+$/i.test(faviconUrl);
+      let processedTemplate = template.replace('<!--SCRIPT_REPLACE-->', settingsScript);
+      if (validFavicon) {
+        processedTemplate = processedTemplate.replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${faviconUrl}" />`);
+      }
 
       const [htmlStart, htmlEnd] = processedTemplate.split('<!--ROOT_REPLACE-->');
       const head = htmlStart + '<div id="root">';

@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, Divider, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import SaveIcon from "@mui/icons-material/Save";
@@ -9,6 +9,9 @@ import { useBranding, useSetBranding } from "../../common/BrandingProvider";
 import { RESET_SITE_BRANDING, UPDATE_SITE_BRANDING } from "../../queries/brandingQueries";
 import { SiteBranding, SiteBrandingKey } from "../../types/site_settings/SiteBranding";
 import StaffActionPicker from "../../common/StaffActionPicker";
+import { ALERT_COLORS } from "../../top_nav/SiteAlertBar";
+import FileUploadButton from "../../common/FileUploadButton";
+import { uploadedFileLink } from "../../common/ImageFinder";
 
 interface FieldDefinition {
   key: SiteBrandingKey;
@@ -62,6 +65,7 @@ const FIELD_GROUPS: { title: string, fields: FieldDefinition[] }[] = [
 
 export default function BrandingPage() {
   const makeTheme = useMakeTheme();
+  const theme = useTheme();
   const branding = useBranding();
   const setBranding = useSetBranding();
 
@@ -149,6 +153,81 @@ export default function BrandingPage() {
           </Stack>
         ))
       }
+      <Divider />
+      <Typography variant="h6">Favicon</Typography>
+      <Stack direction={"row"} spacing={2} alignItems={"flex-start"}>
+        <TextField
+          label="Favicon URL"
+          helperText="Icon shown in the browser tab (http(s) URL or a path starting with /). Leave blank for the built-in favicon. Use a square PNG, at least 48×48 px (192×192 recommended). Takes effect on the next page load."
+          value={values.faviconUrl}
+          onChange={(e) => setValues({ ...values, faviconUrl: e.target.value })}
+          fullWidth
+        />
+        <FileUploadButton
+          variant="contained"
+          text="Upload"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          unsupportedMessage="unsupported file type (use a square PNG, JPEG, GIF or WebP)"
+          sx={{ height: "56px", flexShrink: 0 }}
+          endpoint="/api/uploads/web-content"
+          onUpload={(id) => setValues({ ...values, faviconUrl: uploadedFileLink(id) })}
+        />
+      </Stack>
+      <Divider />
+      <Typography variant="h6">Alert Bar</Typography>
+      <Typography variant="body2" color="text.secondary">
+        A site-wide banner for critical information. It is shown in addition to account alerts such as holds, never instead of them.
+      </Typography>
+      <FormControlLabel
+        control={<Switch checked={values.alertEnabled === "true"} onChange={(e) => setValues({ ...values, alertEnabled: String(e.target.checked) })} />}
+        label="Show alert bar"
+      />
+      <TextField
+        label="Alert Text"
+        helperText="Supports Markdown."
+        multiline
+        value={values.alertText}
+        onChange={(e) => setValues({ ...values, alertText: e.target.value })}
+        fullWidth
+      />
+      <TextField
+        select
+        label="Color"
+        helperText="Taken from the active theme."
+        value={values.alertColor}
+        onChange={(e) => setValues({ ...values, alertColor: e.target.value })}
+        fullWidth
+      >
+        {ALERT_COLORS.map((color) => (
+          <MenuItem key={color} value={color} sx={{ textTransform: "capitalize" }}>
+            <Stack direction={"row"} spacing={1.5} alignItems={"center"}>
+              <Box sx={{ width: 20, height: 20, borderRadius: "4px", border: 1, borderColor: "divider", bgcolor: theme.palette[color].main }} />
+              <span>{color}</span>
+            </Stack>
+          </MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        label="Icon"
+        helperText="Optional. Any name from fonts.google.com/icons, e.g. warning or campaign."
+        value={values.alertIcon}
+        onChange={(e) => setValues({ ...values, alertIcon: e.target.value })}
+        fullWidth
+      />
+      <TextField
+        select
+        label="Shown To"
+        value={values.alertAudience}
+        onChange={(e) => setValues({ ...values, alertAudience: e.target.value })}
+        fullWidth
+      >
+        <MenuItem value="everyone">Everyone</MenuItem>
+        <MenuItem value="users">Logged-in users only</MenuItem>
+      </TextField>
+      <FormControlLabel
+        control={<Switch checked={values.alertDismissable === "true"} onChange={(e) => setValues({ ...values, alertDismissable: String(e.target.checked) })} />}
+        label="Users can dismiss the alert"
+      />
       <Divider />
       <Typography variant="h6">Hidden Staff Actions</Typography>
       <Typography variant="body2" color="text.secondary">

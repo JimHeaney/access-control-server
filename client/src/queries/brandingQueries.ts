@@ -17,6 +17,13 @@ const BRANDING_FIELDS = `
   startingModuleId
   trainingButtonText
   hiddenStaffActions
+  faviconUrl
+  alertEnabled
+  alertColor
+  alertIcon
+  alertText
+  alertDismissable
+  alertAudience
 `;
 
 export const UPDATE_SITE_BRANDING = gql`
