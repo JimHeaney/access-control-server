@@ -17,9 +17,9 @@ import { User } from "../../database/models/users/User.js";
 import { GraphQLError } from "graphql";
 import { getFile, isProfilePictureType } from "../../database/repositories/Files/FileRepository.js";
 import { normalizePreferredName } from "../../users/preferredName.js";
+import { getUserEmail } from "../../users/userEmail.js";
 import { getSignupForm } from "../../database/repositories/SiteSettings/SignupFormRepository.js";
 import { processSignupAnswers } from "../../signup/signupForm.js";
-import { emailToUsername } from "../../users/userEmail.js";
 import { send_account_invite_email } from "../../integrations/email/email.js";
 
 const UsersResolvers = {
@@ -100,6 +100,15 @@ const UsersResolvers = {
       { ifStaffOrSelf }: ApolloContext
     ) => {
       return ifStaffOrSelf(Number(parent.id), () => (CurrencyAccountRepo.getAccountByID(Number(parent.accountID))));
+    },
+
+    // Emails are only visible to the user themself and staff; everyone else just gets null
+    email: (parent: UserRow, _args: any, { ifStaffOrSelf }: ApolloContext) => {
+      try {
+        return ifStaffOrSelf(Number(parent.id), () => getUserEmail(parent));
+      } catch {
+        return null;
+      }
     }
 
   },
@@ -187,7 +196,7 @@ const UsersResolvers = {
       }),
 
     /**
-     * Fetch a user by search string for cardTagID or ritUsername
+     * Fetch a user by search string for cardTagID or username
      * @argument value string for inclusive search
      * @returns User or undefined
      */
@@ -210,7 +219,7 @@ const UsersResolvers = {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           throw new GraphQLError("Enter a valid email address");
         }
-        if (await UserRepo.getUserByRitUsername(emailToUsername(email))) {
+        if (await UserRepo.getUserByEmail(email)) {
           throw new GraphQLError("An account for that email already exists");
         }
         const user = await UserRepo.createUnclaimedUser(email);
@@ -221,7 +230,7 @@ const UsersResolvers = {
      * Create a User
      * @argument firstName User's Preffered First Name
      * @argument lastName User's Last Name / Family Name
-     * @argument ritUsername RIT ITS Username
+     * @argument username RIT ITS Username
      * @returns User
      * @throws GraphQLError if not MENTOR or STAFF or is on hold
      */
@@ -230,7 +239,7 @@ const UsersResolvers = {
       args: {
         firstName: string;
         lastName: string;
-        ritUsername: string;
+        username: string;
       },
       { isStaff }: ApolloContext) =>
       isStaff(async () => {
@@ -277,7 +286,7 @@ const UsersResolvers = {
       ifStaffOrSelf(Number(args.userID), async () => {
         const user = await UserRepo.getUserByID(Number(args.userID));
         const blocks = await getSignupForm();
-        const result = processSignupAnswers(blocks, args.answers ?? {}, user.ritUsername);
+        const result = processSignupAnswers(blocks, args.answers ?? {}, user.username);
         if (!result.ok) {
           throw new GraphQLError(result.message);
         }

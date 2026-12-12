@@ -1,9 +1,9 @@
 import { ApolloContext } from "../../context.js";
 import { CurrencyAccountsRow } from "../../database/knex/tables.js";
 import { send_cc_balance_change_email, send_credits_pending_email } from "../../integrations/email/email.js";
-import { getUserByRitUsername, getUserByID, createUnclaimedUser } from "../../database/repositories/Users/UserRepository.js";
+import { getUserByEmail, getUserByID, createUnclaimedUser } from "../../database/repositories/Users/UserRepository.js";
 import { parseBulkCreditCsv, groupBulkCreditRows } from "../../users/bulkCredit.js";
-import { emailToUsername, emailForUser } from "../../users/userEmail.js";
+import { getUserEmail } from "../../users/userEmail.js";
 import { UserRow } from "../../database/knex/tables.js";
 import * as CurrencyAccountRepo from "../../database/repositories/Currency/CurrencyAccountsRepository.js"
 
@@ -52,15 +52,15 @@ export const CurrencyAccountResolvers = {
     ) => {
       const owner = await CurrencyAccountRepo.getAccountOwner(args.accountID);
       return isManager(async (user) => {
-        const result = await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.ritUsername}: ${args.description}`);
+        const result = await CurrencyAccountRepo.adjustAccountBalanceCents(args.accountID, args.amount, "make-website", `adjustment by ${user.username}: ${args.description}`);
         const ownerUser = owner?.userID ? await getUserByID(Number(owner.userID)) : undefined;
         if (ownerUser && !ownerUser.claimed) {
           // Nobody has logged in to this account yet, so tell them there are credits waiting instead
-          if (args.amount > 0) send_credits_pending_email(emailForUser(ownerUser), args.amount, args.description);
+          if (args.amount > 0) send_credits_pending_email(getUserEmail(ownerUser), args.amount, args.description);
           return result;
         }
         // Sent after the adjustment so the email can report the resulting balance
-        send_cc_balance_change_email(ownerUser ? emailForUser(ownerUser) : owner?.username + "@rit.edu", {
+        send_cc_balance_change_email(owner?.email, {
           amount: Math.abs(args.amount),
           type: args.amount > 0 ? "credit" : "charge",
           desc: args.description,
@@ -81,7 +81,7 @@ export const CurrencyAccountResolvers = {
 
         const existing = new Map<string, UserRow | undefined>();
         for (const r of recipients) {
-          existing.set(r.email, await getUserByRitUsername(emailToUsername(r.email)));
+          existing.set(r.email, await getUserByEmail(r.email));
         }
 
         const preview = recipients.map((r) => ({
@@ -102,7 +102,7 @@ export const CurrencyAccountResolvers = {
             existing.set(row.email, target);
           }
           await CurrencyAccountRepo.adjustAccountBalanceCents(
-            target.accountID, row.cents, "make-website", `bulk credit by ${user.ritUsername}: ${row.reason}`
+            target.accountID, row.cents, "make-website", `bulk credit by ${user.username}: ${row.reason}`
           );
         }
 

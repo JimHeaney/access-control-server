@@ -1,23 +1,16 @@
-/**
- * userEmail.ts
- * Maps between emails and the usernames stored in Users.ritUsername. Usernames are the full email
- * under Google sign-in unless GOOGLE_TRIM_EMAIL_DOMAIN is set; SAML usernames never include the domain.
- */
+/** Domain assumed for users that have no stored email and a bare (non email) username */
+export const LEGACY_EMAIL_DOMAIN = "rit.edu";
 
-const DEFAULT_EMAIL_DOMAIN = "rit.edu";
-
-export function emailToUsername(email: string): string {
-  const normalized = email.trim().toLowerCase();
-  const isGoogle = process.env.AUTH_PROVIDER === "google";
-  const keepDomain = isGoogle && process.env.GOOGLE_TRIM_EMAIL_DOMAIN !== "true";
-  return keepDomain ? normalized : normalized.split("@")[0];
+/** Trims an organization email, returning null when it is not a usable address (must contain an @) */
+export function normalizeOrganizationEmail(email: string): string | null {
+  const trimmed = email.trim();
+  const at = trimmed.indexOf("@");
+  return at > 0 && at < trimmed.length - 1 ? trimmed : null;
 }
 
-export function usernameToEmail(username: string): string {
-  return username.includes("@") ? username : `${username}@${DEFAULT_EMAIL_DOMAIN}`;
-}
-
-/** Where to send mail for a user: the email an unclaimed account was created with, else derived from the username */
-export function emailForUser(user: { ritUsername: string; email?: string | null }): string {
-  return user.email ?? usernameToEmail(user.ritUsername);
+/** The address to contact a user at, lowercased because external services match emails case-sensitively. Prefers the stored email, falling back to the legacy guess from the username */
+export function getUserEmail(user: { email?: string | null; username: string }): string {
+  const stored = user.email?.trim();
+  if (stored) return stored.toLowerCase();
+  return (user.username.includes("@") ? user.username : `${user.username}@${LEGACY_EMAIL_DOMAIN}`).toLowerCase();
 }

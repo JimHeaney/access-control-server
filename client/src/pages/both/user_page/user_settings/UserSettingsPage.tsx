@@ -85,7 +85,7 @@ export default function UserSettingsPage() {
                                     )
                                     }
                                 />
-                                <Typography variant={isMobile ? "h5" : "h3"}>{user.firstName} {user.lastName} ({user.ritUsername})</Typography>
+                                <Typography variant={isMobile ? "h5" : "h3"}>{user.firstName} {user.lastName} ({user.username})</Typography>
                             </Stack>
                             <IconButton aria-label="edit information" onClick={handleOpen}>
                                 <EditIcon sx={{ width: "30px", height: "30px", color: "gray" }} />

@@ -11,7 +11,7 @@ import crypto from "crypto";
 import express from "express";
 import {
   archiveUser,
-  getUserByRitUsername,
+  getUserByUsername,
   getUserManagerPerms,
   getUserStaffPerms,
   getUserTrainerPerms,
@@ -29,6 +29,7 @@ const GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 
 interface GoogleUser {
   username: string;
+  email: string;
   firstName: string;
   lastName: string;
 }
@@ -84,17 +85,14 @@ export function setupGoogleAuth(app: express.Application) {
   passport.serializeUser(async (user: any, done) => {
     try {
       const googleUser = user as GoogleUser;
-      let existingUser = await getUserByRitUsername(googleUser.username);
-      const wasRegistered = existingUser?.claimed ?? false;
-      existingUser = await registerLogin(existingUser, {
+      const { user: existingUser, isNew } = await registerLogin({
         firstName: googleUser.firstName,
         lastName: googleUser.lastName,
-        ritUsername: googleUser.username,
+        username: googleUser.username,
+        email: googleUser.email,
       });
-      if (
-        wasRegistered &&
-        (existingUser.firstName !== googleUser.firstName ||
-          existingUser.lastName !== googleUser.lastName)
+      if (!isNew && (existingUser.firstName !== googleUser.firstName ||
+        existingUser.lastName !== googleUser.lastName)
       ) {
         await updateUserName(existingUser.id, googleUser.firstName, googleUser.lastName);
       }
@@ -114,7 +112,7 @@ export function setupGoogleAuth(app: express.Application) {
 
   passport.deserializeUser(async (username: any, done) => {
     try {
-      const currUser = (await getUserByRitUsername(username)) as unknown as CurrentUser;
+      const currUser = (await getUserByUsername(username)) as unknown as CurrentUser;
       if (!currUser) return done(null, false);
 
       const holds = await getHoldsByUser(currUser.id);
@@ -226,6 +224,7 @@ export function setupGoogleAuth(app: express.Application) {
       const username = shouldTrimDomainFromUsername ? email.split("@")[0] : email;
       const user: GoogleUser = {
         username,
+        email,
         firstName: claims.given_name ?? username,
         lastName: claims.family_name ?? username,
       };

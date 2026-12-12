@@ -8,7 +8,6 @@ import { EntityNotFound } from "../../../EntityNotFound.js";
 import { UserRow } from "../../knex/tables.js";
 import * as CurrencyAccountRepo from "../../repositories/Currency/CurrencyAccountsRepository.js";
 import * as TempCardRepo from "./TempCardRepository.js";
-import { emailToUsername } from "../../../users/userEmail.js";
 
 
 /**
@@ -27,13 +26,13 @@ export function getUsersFullName(user: UserRow) {
  */
 export async function getUsers(searchText?: string): Promise<UserRow[]> {
   if (!searchText || searchText.trim().length === 0) {
-    return knex("Users").select().orderBy("ritUsername", "ASC");
+    return knex("Users").select().orderBy("username", "ASC");
   }
   const expandedSearchText = `%${searchText}%`;
   return knex("Users").select()
     .whereRaw(`"firstName" || ' ' || "lastName" ilike ?`, expandedSearchText)
-    .orWhereILike("ritUsername", expandedSearchText)
-    .orderBy("ritUsername", "ASC");
+    .orWhereILike("username", expandedSearchText)
+    .orderBy("username", "ASC");
 }
 
 /**
@@ -43,13 +42,13 @@ export async function getUsers(searchText?: string): Promise<UserRow[]> {
  */
 export async function getUsersLimit(searchText?: string): Promise<UserRow[]> {
   if (!searchText || searchText.trim().length === 0) {
-    return knex("Users").select().orderBy("ritUsername", "ASC").limit(100);
+    return knex("Users").select().orderBy("username", "ASC").limit(100);
   }
   const expandedSearchText = `%${searchText}%`;
   return knex("Users").select()
     .whereRaw(`"firstName" || ' ' || "lastName" ilike ?`, expandedSearchText)
-    .orWhereILike("ritUsername", expandedSearchText)
-    .orderBy("ritUsername", "ASC").limit(100);
+    .orWhereILike("username", expandedSearchText)
+    .orderBy("username", "ASC").limit(100);
 }
 
 /**
@@ -80,16 +79,26 @@ export async function getUserByIDOrUndefined(userID: number): Promise<UserRow | 
 
 /**
  * Fetch a user by their username
- * @param ritUsername the unique username of a user
+ * @param username the unique username of a user
  * @returns the user object
  */
-export async function getUserByRitUsername(
-  ritUsername: string
+export async function getUserByUsername(
+  username: string
 ): Promise<UserRow | undefined> {
-  if (!ritUsername) {
+  if (!username) {
     return undefined;
   }
-  return knex("Users").first().where("ritUsername", ritUsername);
+  return knex("Users").first().where("username", username);
+}
+
+/**
+ * Fetch a user by their (case insensitive) email
+ */
+export async function getUserByEmail(email: string): Promise<UserRow | undefined> {
+  if (!email) {
+    return undefined;
+  }
+  return knex("Users").first().whereRaw('LOWER("email") = ?', [email.toLowerCase()]);
 }
 
 /**
@@ -110,12 +119,12 @@ export async function getUserByCardTagID(
 }
 
 /**
- * Fetch User by either ritUsername or cardTagID
- * @param value represents either ritUsername or cardTagID
+ * Fetch User by either username or cardTagID
+ * @param value represents either username or cardTagID
  * @returns matching User or undefined if none
  */
 export async function getUserByUsernameOrUID(value: string): Promise<UserRow | undefined> {
-  return await knex("Users").select().where({ ritUsername: value }).orWhere({ cardTagID: value }).first();
+  return await knex("Users").select().where({ username: value }).orWhere({ cardTagID: value }).first();
 }
 
 /**
@@ -126,7 +135,8 @@ export async function getUserByUsernameOrUID(value: string): Promise<UserRow | u
 export async function createUser(user: {
   firstName: string;
   lastName: string;
-  ritUsername: string;
+  username: string;
+  email?: string | null;
 }): Promise<UserRow> {
   const accountID = await CurrencyAccountRepo.createAccount();
   const [newID] = await knex("Users").insert({ ...user, accountID: accountID }, "id");
@@ -144,7 +154,8 @@ export async function createUnclaimedUser(email: string): Promise<UserRow> {
   const [newID] = await knex("Users").insert({
     firstName: normalized,
     lastName: "",
-    ritUsername: emailToUsername(normalized),
+    // The username is only known once they log in, so the email stands in until then
+    username: normalized,
     email: normalized,
     claimed: false,
     accountID,
@@ -152,9 +163,13 @@ export async function createUnclaimedUser(email: string): Promise<UserRow> {
   return await getUserByID(newID.id);
 }
 
-/** Mark an unclaimed user as claimed after their first login, taking the name from the login provider */
-export async function claimUser(userID: number, firstName: string, lastName: string): Promise<UserRow> {
-  await knex("Users").where({ id: userID }).update({ claimed: true, firstName, lastName });
+/** Claim an unclaimed user on their first login, taking the identity reported by the login provider */
+export async function claimUser(
+  userID: number,
+  profile: { firstName: string; lastName: string;   username: string; email?: string | null }
+): Promise<UserRow> {
+    const { email, ...rest } = profile;
+    await knex("Users").where({ id: userID }).update({ ...rest, ...(email ? { email } : {}), claimed: true });
   return await getUserByID(userID);
 }
 
@@ -229,6 +244,11 @@ export async function completeSignup(args: {
 export async function updateUserName(id: number, firstName: string, lastName: string) {
   await knex("Users").update({ firstName, lastName }).where({ id });
   await createUnassocaitedAuditLog("{user}'s profile info has been automatically updated", "server", { id: id, label: (firstName + " " + lastName) });
+}
+
+/** Store the contact email reported by the sign-in provider */
+export async function updateUserEmail(id: number, email: string) {
+  await knex("Users").update({ email }).where({ id });
 }
 
 /**

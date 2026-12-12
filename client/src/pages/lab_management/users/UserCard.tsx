@@ -41,7 +41,7 @@ export default function UserCard({ user, onClick }: UserCardProps) {
               lineHeight={1}
               flex={1}
             >
-              {`${user.ritUsername}`}
+              {`${user.username}`}
             </Typography>
           </Typography>
 

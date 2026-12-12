@@ -7,6 +7,7 @@ import * as RoomRepo from "../../database/repositories/Rooms/RoomRepository.js";
 import * as AccessCheckRepo from "../../database/repositories/Equipment/AccessChecksRepository.js"
 import { GraphQLError } from "graphql";
 import { notifyReservationRequest } from "../../integrations/slack/slack.js";
+import { getUserEmail } from "../../users/userEmail.js";
 import { send_reservation_status_email } from "../../integrations/email/email.js";
 import { displayFirstName } from "../../users/preferredName.js";
 import * as HoursRepo from "../../database/repositories/Makerspaces/MakerspaceHoursRepository.js";
@@ -217,7 +218,7 @@ async function emailReservationHolder(reservation: ReservationRow, status: "appr
   try {
     const holder = await UserRepo.getUserByID(reservation.userID);
     const equipment = await EquipmentRepo.getEquipmentByID(reservation.equipmentID);
-    await send_reservation_status_email(holder.ritUsername + "@rit.edu", {
+    await send_reservation_status_email(getUserEmail(holder), {
       status,
       firstName: displayFirstName(holder),
       equipmentName: equipment.name,

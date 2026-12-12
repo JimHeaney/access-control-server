@@ -240,7 +240,7 @@ export default function ReservationRequestPage() {
               return {
                 title: isStaffOrSelf(user, Number(reservation.user?.id ?? -1))
                   ? <Stack>
-                    <Typography variant="body1">{`${reservation.user.firstName}${isStaff(user) ? " (" + reservation.user.ritUsername + ")" : ""}`}</Typography>
+                    <Typography variant="body1">{`${reservation.user.firstName}${isStaff(user) ? " (" + reservation.user.username + ")" : ""}`}</Typography>
                     <Typography variant="subtitle1">{reservation.approved ? "[Approved]" : "(Pending)"}</Typography>
                     <Typography variant="body2">{reservation.description}</Typography>
                   </Stack>
