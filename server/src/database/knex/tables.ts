@@ -384,6 +384,8 @@ export interface MakerspaceRow {
   description: string
   /** Link to the documentation page for this makerspace */
   docsLink: string;
+  /** Comma separated staff action keys hidden from this makerspace's staff bar */
+  hiddenStaffActions: string;
   /** CDN Image Identifier */
   imageUrl: string;
   /** If true, this makerspace is out of use and can't be visited. It is effecively deleted  */

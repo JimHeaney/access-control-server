@@ -32,6 +32,7 @@ export interface FullMakerspace {
   location: string | null;
   description: string;
   docsLink: string;
+  hiddenStaffActions: string;
   hours: MakerspaceHours[];
   rooms: Room[]
   imageUrl: string;
@@ -188,6 +189,7 @@ export const GET_MAKERSPACE_BY_ID = gql`
       location
       description
       docsLink
+      hiddenStaffActions
       hours {
         day
         makerspaceID
@@ -245,12 +247,22 @@ export const UPDATE_MAKERSPACE = gql`
     $description: String
     $docsLink: String
     $imageUrl: String
+    $hiddenStaffActions: String
   ) {
     updateMakerspace(
       id: $id
-      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl }
+      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl, hiddenStaffActions: $hiddenStaffActions }
     ) {
       id
+    }
+  }
+`;
+
+export const GET_MAKERSPACE_HIDDEN_ACTIONS = gql`
+  query GetMakerspaceHiddenActions($id: ID!) {
+    makerspaceByID(id: $id) {
+      id
+      hiddenStaffActions
     }
   }
 `;

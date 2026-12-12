@@ -54,7 +54,8 @@ export async function createMakerspace(name: string): Promise<MakerspaceRow> {
 export async function updateMakerspace(
   id: number, newMakerspace: MakerspaceInput): Promise<MakerspaceRow | undefined> {
   await knex('Makerspaces').where('id', id).update(
-    { name: newMakerspace.name, subtitle: newMakerspace.subtitle, location: newMakerspace.location, imageUrl: newMakerspace.imageUrl, description: newMakerspace.description, docsLink: newMakerspace.docsLink });
+    { name: newMakerspace.name, subtitle: newMakerspace.subtitle, location: newMakerspace.location, imageUrl: newMakerspace.imageUrl, description: newMakerspace.description, docsLink: newMakerspace.docsLink,
+      ...(typeof newMakerspace.hiddenStaffActions === "string" ? { hiddenStaffActions: newMakerspace.hiddenStaffActions } : {}) });
 
   return getMakerspaceByID(id);
 }

@@ -17,6 +17,7 @@ export const SiteBrandingTypeDefs = gql`
     signupButtonText: String!
     startingModuleId: String!
     trainingButtonText: String!
+    hiddenStaffActions: String!
   }
 
   input SiteBrandingInput {
@@ -35,6 +36,7 @@ export const SiteBrandingTypeDefs = gql`
     signupButtonText: String
     startingModuleId: String
     trainingButtonText: String
+    hiddenStaffActions: String
   }
 
   extend type Query {

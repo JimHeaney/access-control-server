@@ -16,6 +16,7 @@ export interface SiteBranding {
     signupButtonText: string; // Home page button shown to logged-out visitors, empty hides it
     startingModuleId: string; // Training module the logged-in home page button links to, empty hides it
     trainingButtonText: string; // Text of the training button for users who haven't passed the starting module
+    hiddenStaffActions: string; // Comma separated staff action keys hidden in every makerspace
 }
 
 export type SiteBrandingKey = keyof SiteBranding;
@@ -35,7 +36,8 @@ export const SITE_BRANDING_KEYS: SiteBrandingKey[] = [
   "analyticsId",
   "signupButtonText",
   "startingModuleId",
-  "trainingButtonText"
+  "trainingButtonText",
+  "hiddenStaffActions"
 ];
 
 // Environment variable and fallback for each setting
@@ -57,7 +59,8 @@ const ENV_DEFAULTS: Record<SiteBrandingKey, { env: string, fallback: string }> =
   analyticsId: { env: "SITE_ANALYTICS_ID", fallback: "" },
   signupButtonText: { env: "SITE_SIGNUP_BUTTON_TEXT", fallback: "New Maker? Click to create an account." },
   startingModuleId: { env: "SITE_STARTING_MODULE_ID", fallback: process.env.VITE_STARTING_MODULE_ID ?? "" },
-  trainingButtonText: { env: "SITE_TRAINING_BUTTON_TEXT", fallback: "Click here to learn how to access equipment" }
+  trainingButtonText: { env: "SITE_TRAINING_BUTTON_TEXT", fallback: "Click here to   learn how to access equipment" },
+    hiddenStaffActions: { env: "SITE_HIDDEN_STAFF_ACTIONS", fallback: "" }
 };
 
 export function getEnvBranding(): SiteBranding {

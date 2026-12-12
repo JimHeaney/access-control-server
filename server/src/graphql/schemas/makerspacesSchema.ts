@@ -12,6 +12,7 @@ export interface MakerspaceInput {
   description: string;
   docsLink: string;
   imageUrl: string;
+  hiddenStaffActions?: string | null;
 }
 
 export const MakerspacesTypeDefs = gql`
@@ -22,6 +23,7 @@ export const MakerspacesTypeDefs = gql`
     location: String
     description: String
     docsLink: String
+    hiddenStaffActions: String!
     rooms: [Room]
     hours: [MakerspaceHours]
     items: [InventoryItem]
@@ -40,6 +42,7 @@ export const MakerspacesTypeDefs = gql`
     description: String
     docsLink: String
     imageUrl: String
+    hiddenStaffActions: String
   }
 
   extend type Query {
