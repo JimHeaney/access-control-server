@@ -165,6 +165,7 @@ export default function EmailTemplatesPage() {
               inputRef={bodyRef}
               slotProps={{ htmlInput: { style: { fontFamily: "monospace" } } }}
             />
+            {/!\[\s*\]\(/.test(body) && <Alert severity="warning">An image has no alt text. Add a short description between the brackets, e.g. ![Shop logo](...), so screen readers and blocked images still make sense.</Alert>}
             <FileUploadButton
               text="Upload and insert image"
               variant="outlined"

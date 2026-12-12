@@ -77,6 +77,9 @@ export function renderMarkdown(source: string): string {
         // A paragraph that is only a variable may become a block, so it is left unwrapped
         if (/^\{\{\s*[A-Za-z_][A-Za-z0-9_]*\s*\}\}$/.test(joined.trim())) {
             out.push(`<div>${joined.trim()}</div>`);
+        } else if (/^!\[[^\]]*\]\([^)\s]+\)$/.test(joined.trim())) {
+            // A lone image (e.g. a logo) is centered, all other text stays left aligned
+            out.push(`<p style="text-align:center;">${renderInline(joined.trim())}</p>`);
         } else {
             out.push(`<p>${renderInline(joined).replace(/\n/g, "<br>\n")}</p>`);
         }
@@ -132,33 +135,35 @@ function substitute(source: string, values: TemplateValues, mode: "text" | "html
     });
 }
 
-const WRAPPER_STYLE = `
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
+// Core layout is also inlined on the container because many mail clients ignore <style> blocks
+const BODY_INLINE_STYLE = "max-width:600px;margin:0 auto;padding:16px;text-align:left;font-size:16px;line-height:1.5;" +
+    "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+
+const WRAPPER_HEAD = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <style>
-    body {
-        font-family: 'Courier New', Courier, monospace;
-        padding: 1%;
-        text-align: center;
-    }
+    a { color: #0b57d0; }
+    blockquote { margin: 1em 0; padding-left: 1em; border-left: 4px solid #888; }
+    img { max-width: 100%; height: auto; }
     @media (prefers-color-scheme: dark) {
-        body {
-            background-color: black;
-            color: white;
-        }
+        body { background-color: #121212 !important; color: #f1f1f1 !important; }
+        a { color: #8ab4f8; }
     }
-    .email-body{
-        margin: 0px auto;
-        width: 90%;
-    }
-    .email-body img { max-width: 100%; }
-</style>`;
+</style>
+</head>`;
 
 export type RenderedEmail = { subject: string, text: string, html: string };
 
 /** Fills a subject/body template (body is markdown) with values, producing the final email */
 export function renderEmailTemplate(template: { subject: string, body: string }, values: TemplateValues): RenderedEmail {
     // Values are inserted after the markdown is rendered so they can never inject markup
-    const html = `${WRAPPER_STYLE}\n<div class="email-body">\n${substitute(renderMarkdown(template.body), values, "html")}\n</div>\n`;
+    const content = substitute(renderMarkdown(template.body), values, "html");
+    const html = `${WRAPPER_HEAD}\n<body>\n<div style="${BODY_INLINE_STYLE}">\n${content}\n</div>\n</body>\n</html>\n`;
     return {
         subject: substitute(template.subject, values, "text").replace(/\s*\n\s*/g, " ").trim(),
         text: substitute(template.body, values, "text"),
