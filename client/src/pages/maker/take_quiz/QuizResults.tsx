@@ -19,17 +19,6 @@ export default function QuizResults() {
   const { submissionID } = useParams<{ submissionID: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { from, label } = readOrigin(location.state);
-  const returnButton = (
-    <Button
-      variant="contained"
-      size="large"
-      sx={{ alignSelf: "center", width: isMobile ? "100%" : "50%", textTransform: "none" }}
-      onClick={() => navigate(from)}
-    >
-      Return to {label}
-    </Button>
-  );
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
 
