@@ -2,6 +2,7 @@ import { Box, Button, Divider, Grid, IconButton, Stack } from "@mui/material";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
 import Typography from "@mui/material/Typography";
 import { useLocation, useNavigate } from "react-router-dom";
+import { originState } from "../../../common/trainingOrigin";
 import { useQuery } from "@apollo/client/react";
 import { GET_MAKERSPACES_WITH_HOURS, MakerspaceWithHours } from "../../../queries/makerspaceQueries";
 import MakerspaceCard from "./MakerspaceCard";
@@ -43,7 +44,7 @@ export function Dashboard() {
         window.location.replace(import.meta.env.VITE_LOGIN_URL + "?redir=" + import.meta.env.VITE_ORIGIN + window.location.pathname)
       } else {
         // navigate to quiz
-        navigate(`/maker/training/${startingModuleId}`, { state: { from: location.pathname + location.search } })
+        navigate(`/maker/training/${startingModuleId}`, { state: originState(location) })
       }
     }
     const buttonColor = loggedIn ? "primary" :  "secondary"

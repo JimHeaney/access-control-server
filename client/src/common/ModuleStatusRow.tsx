@@ -1,5 +1,6 @@
 import { CardActionArea, Link, Stack, Typography } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
+import { originState } from "./trainingOrigin";
 import { ModuleStatus } from "./TrainingModuleUtils";
 import WarningIcon from "@mui/icons-material/Warning";
 import HourglassBottomIcon from "@mui/icons-material/HourglassBottom";
@@ -26,7 +27,7 @@ export default function ModuleStatusRow(props: ModuleStatusRowProps) {
     : `/maker/training/${props.ms.moduleID}/results/${passedSubmission?.data?.passingSubmission?.id}`;
 
   return (
-    <CardActionArea onClick={() => navigate(navigateUrl, { state: { from: location.pathname + location.search } })} sx={{ width: "unset" }}>
+    <CardActionArea onClick={() => navigate(navigateUrl, { state: originState(location) })} sx={{ width: "unset" }}>
       <Stack direction="row" spacing={1} alignItems="center" padding="7px" width="100%">
         {user.visitor ? (
           <RadioButtonUncheckedIcon color="secondary" />

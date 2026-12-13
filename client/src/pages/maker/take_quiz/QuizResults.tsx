@@ -12,13 +12,24 @@ import RetakeQuiz from "./RetakeQuiz";
 import { useIsMobile } from "../../../common/IsMobileProvider";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
+import { readOrigin } from "../../../common/trainingOrigin";
 
 export default function QuizResults() {
   const { id } = useParams<{ id: string }>();
   const { submissionID } = useParams<{ submissionID: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/maker/training";
+  const { from, label } = readOrigin(location.state);
+  const returnButton = (
+    <Button
+      variant="contained"
+      size="large"
+      sx={{ alignSelf: "center", width: isMobile ? "100%" : "50%", textTransform: "none" }}
+      onClick={() => navigate(from)}
+    >
+      Return to {label}
+    </Button>
+  );
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
 
@@ -44,6 +55,17 @@ export default function QuizResults() {
     }
   );
   const isMobile = useIsMobile();
+  const { from, label } = readOrigin(location.state);
+  const returnButton = (
+    <Button
+      variant="contained"
+      size="large"
+      sx={{ alignSelf: "center", width: isMobile ? "100%" : "50%", textTransform: "none" }}
+      onClick={() => navigate(from)}
+    >
+      Return to {label}
+    </Button>
+  );
 
 
   return (
@@ -57,9 +79,7 @@ export default function QuizResults() {
       >
         <Stack spacing={2} justifyContent={"center"} margin={"30px 45px"}>
           <title>{`${moduleResult.data?.module?.name} Results | ${makeTheme.title}`}</title>
-          <Button variant="contained" sx={{ alignSelf: "flex-start" }} onClick={() => navigate(from)}>
-            Back
-          </Button>
+          {returnButton}
           {submissionID && passedSubmissionResult?.data?.submission.makerID === currentUser.id ?
             <Stack direction={"row"} alignItems={"flex-start"} width={"100%"} >
               <Stack direction="column" width={isMobile ? "100%" : "50%"} spacing={2}>
@@ -86,6 +106,7 @@ export default function QuizResults() {
                 {!isMobile && moduleResult.data && <EquipmentProgressCard moduleID={moduleResult.data?.module.id} />}
               </Stack>
             </Stack>}
+          {returnButton}
         </Stack>
       </RequestWrapper>
     </RequestWrapper>
