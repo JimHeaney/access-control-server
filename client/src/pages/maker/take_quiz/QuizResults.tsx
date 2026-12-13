@@ -1,5 +1,6 @@
 import { useQuery } from "@apollo/client/react";
 import { Button, Stack } from "@mui/material";
+import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import RequestWrapper from "../../../common/RequestWrapper";
 import { GET_LATEST_SUBMISSION, GET_SUBMISSION } from "../../../queries/getSubmissions";
@@ -49,7 +50,8 @@ export default function QuizResults() {
     <Button
       variant="contained"
       size="large"
-      sx={{ alignSelf: "center", width: isMobile ? "100%" : "50%", textTransform: "none" }}
+      startIcon={<KeyboardReturnIcon />}
+      sx={{ alignSelf: "center", width: isMobile ? "100%" : "35%", minWidth: "fit-content", textTransform: "none" }}
       onClick={() => navigate(from)}
     >
       Return to {label}
