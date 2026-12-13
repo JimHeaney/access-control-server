@@ -1,5 +1,5 @@
 import { CardActionArea, Link, Stack, Typography } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ModuleStatus } from "./TrainingModuleUtils";
 import WarningIcon from "@mui/icons-material/Warning";
 import HourglassBottomIcon from "@mui/icons-material/HourglassBottom";
@@ -18,6 +18,7 @@ interface ModuleStatusRowProps {
 
 export default function ModuleStatusRow(props: ModuleStatusRowProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useCurrentUser();
   const passedSubmission = useQuery(GET_PASSED_SUBMISSION, { variables: { moduleID: props.ms.moduleID } });
   const navigateUrl = !passedSubmission?.data?.passingSubmission?.id
@@ -25,7 +26,7 @@ export default function ModuleStatusRow(props: ModuleStatusRowProps) {
     : `/maker/training/${props.ms.moduleID}/results/${passedSubmission?.data?.passingSubmission?.id}`;
 
   return (
-    <CardActionArea onClick={() => navigate(navigateUrl)} sx={{ width: "unset" }}>
+    <CardActionArea onClick={() => navigate(navigateUrl, { state: { from: location.pathname + location.search } })} sx={{ width: "unset" }}>
       <Stack direction="row" spacing={1} alignItems="center" padding="7px" width="100%">
         {user.visitor ? (
           <RadioButtonUncheckedIcon color="secondary" />

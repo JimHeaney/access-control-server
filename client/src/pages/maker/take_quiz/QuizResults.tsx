@@ -1,6 +1,6 @@
 import { useQuery } from "@apollo/client/react";
-import { Stack } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { Button, Stack } from "@mui/material";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import RequestWrapper from "../../../common/RequestWrapper";
 import { GET_LATEST_SUBMISSION, GET_SUBMISSION } from "../../../queries/getSubmissions";
 import { GET_MODULE } from "../../../queries/trainingQueries";
@@ -16,6 +16,9 @@ import { useMakeTheme } from "../../../common/MakeThemeProvider";
 export default function QuizResults() {
   const { id } = useParams<{ id: string }>();
   const { submissionID } = useParams<{ submissionID: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/maker/training";
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
 
@@ -54,6 +57,9 @@ export default function QuizResults() {
       >
         <Stack spacing={2} justifyContent={"center"} margin={"30px 45px"}>
           <title>{`${moduleResult.data?.module?.name} Results | ${makeTheme.title}`}</title>
+          <Button variant="contained" sx={{ alignSelf: "flex-start" }} onClick={() => navigate(from)}>
+            Back
+          </Button>
           {submissionID && passedSubmissionResult?.data?.submission.makerID === currentUser.id ?
             <Stack direction={"row"} alignItems={"flex-start"} width={"100%"} >
               <Stack direction="column" width={isMobile ? "100%" : "50%"} spacing={2}>
