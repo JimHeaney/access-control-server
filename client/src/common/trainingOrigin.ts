@@ -1,4 +1,4 @@
-export const DEFAULT_ORIGIN = { from: "/maker/training", label: "Training" };
+export const DEFAULT_ORIGIN = { from: "/", label: "Homepage" };
 
 // Page titles end with " | Site Name"; keep only the page part.
 export function stripSiteName(title: string): string {
