@@ -939,6 +939,15 @@ export interface ShiftAssignmentRow {
   startTime: Date;
   endTime: Date;
   status: ShiftAssignmentStatus;
+  /** When the assignment was paid out in Construct Credits (or deliberately skipped) */
+  creditedAt: Date | null;
+}
+
+export interface ShiftCreditRateRow {
+  /** Primary Key */
+  makerspaceID: number;
+  /** Construct Credits (in cents) every staff member earns per hour of completed shift time */
+  rateCents: number;
 }
 
 export interface ShiftCalendarTokenRow {
@@ -956,6 +965,7 @@ declare module "knex/types/tables.js" {
     ShiftSeries: ShiftSeriesRow;
     Shifts: ShiftRow;
     ShiftAssignments: ShiftAssignmentRow;
+    ShiftCreditRates: ShiftCreditRateRow;
     ShiftCalendarTokens: ShiftCalendarTokenRow;
     AuditLogs: AuditLogRow;
     Equipment: EquipmentRow;

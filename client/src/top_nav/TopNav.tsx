@@ -1,6 +1,6 @@
 import { Alert, AppBar, Avatar, Box, Button, ButtonBase, Drawer, Icon, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material";
 import styled from "styled-components";
-import LogoSvgWhite from "../assets/shed logo white.png";
+import LogoSvgWhite from "../assets/makeacs-logo-horizontal.png";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import NavLink from "./NavLink";
@@ -97,7 +97,7 @@ export default function TopNav() {
       LOGIN
     </Button>
     : <ButtonBase onClick={handleUserMenuOpen} aria-haspopup="menu" aria-expanded={userMenuOpen}>
-      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={isMobile ? 1 : 2} padding={2}>
+      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={isMobile ? 1 : 2} padding={2} paddingRight={isMobile ? 2 : 0.5}>
         {
           isMobile
             ? <Avatar

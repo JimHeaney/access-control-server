@@ -49,6 +49,9 @@ export default function ModuleStatusRow(props: ModuleStatusRowProps) {
           {(props.ms.status === "Passed" || props.ms.status === "Expiring Soon") && props.ms.expirationDate != undefined ? (
             <Typography variant="body2">Expires: {format(new Date(props.ms.expirationDate), "MMM d, yyyy")}</Typography>
           ) : null}
+          {props.ms.status === "Expired" && props.ms.expirationDate ? (
+            <Typography variant="body2">Expired: {format(new Date(props.ms.expirationDate), "MMM d, yyyy")}</Typography>
+          ) : null}
         </Stack>
       </Stack>
     </CardActionArea>

@@ -13,7 +13,7 @@ import { GET_MAKERSPACE_DEFAULT_HOURS, GET_MAKERSPACE_SPECIAL_HOURS } from "../M
 import { MakerspaceDefaultHours } from "../../../types/MakerspaceHours";
 import ShiftDialog from "./ShiftDialog";
 import { ShiftBlock, SummaryDialog, SummaryEvent, SummaryEventContent, summarizeBlocks } from "./ShiftSummary";
-import ShiftFormDialog, { ShiftTagManager } from "./ShiftFormDialog";
+import ShiftFormDialog, { ShiftCreditRateManager, ShiftTagManager } from "./ShiftFormDialog";
 import ShiftCalendarDialog from "./ShiftCalendarDialog";
 import { Shift, ShiftSettings, ShiftTag, ShiftWarning, SpecialHours, openWindowForDay, personName } from "./shiftUtils";
 
@@ -52,6 +52,7 @@ export default function ShiftsPage() {
   const [editing, setEditing] = useState<Shift | null>(null);
   const [creating, setCreating] = useState<{ start: Date, end: Date } | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const range = useMemo(() => rangeFor(date, view), [date, view]);
@@ -161,6 +162,7 @@ export default function ShiftsPage() {
         <Button onClick={() => setCalendarOpen(true)}>Add to calendar</Button>
         {manager ? <Button variant="contained" onClick={() => setCreating({ start: new Date(), end: new Date(Date.now() + 4 * 3600000) })}>New shift</Button> : null}
         {manager ? <Button onClick={() => setTagsOpen(true)}>Tags</Button> : null}
+        {manager ? <Button onClick={() => setPayOpen(true)}>Pay</Button> : null}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Chip size="small" label={detailed ? "Claimed" : "Fully staffed"} sx={{ background: "#2e7d32", color: "white" }} />
           {detailed ? null : <Chip size="small" label="Some open" sx={{ background: "#ed6c02", color: "white" }} />}
@@ -215,6 +217,7 @@ export default function ShiftsPage() {
       {editing ? <ShiftFormDialog makerspaceID={makerspaceID} shift={editing} onClose={() => setEditing(null)} /> : null}
       {creating ? <ShiftFormDialog makerspaceID={makerspaceID} initialStart={creating.start} initialEnd={creating.end} onClose={() => setCreating(null)} /> : null}
       {tagsOpen ? <ShiftTagManager makerspaceID={makerspaceID} onClose={() => setTagsOpen(false)} /> : null}
+      {payOpen ? <ShiftCreditRateManager makerspaceID={makerspaceID} onClose={() => setPayOpen(false)} /> : null}
       {calendarOpen ? <ShiftCalendarDialog onClose={() => setCalendarOpen(false)} /> : null}
     </Box>
   );

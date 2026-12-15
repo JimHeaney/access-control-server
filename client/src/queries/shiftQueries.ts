@@ -148,3 +148,15 @@ export const SET_USER_SHIFT_TAGS = gql`
     setUserShiftTags(userID: $userID, makerspaceID: $makerspaceID, tagIDs: $tagIDs) { id name }
   }
 `;
+
+export const GET_SHIFT_CREDIT_RATE = gql`
+  query ShiftCreditRate($makerspaceID: Int!) {
+    shiftCreditRate(makerspaceID: $makerspaceID)
+  }
+`;
+
+export const SET_SHIFT_CREDIT_RATE = gql`
+  mutation SetShiftCreditRate($makerspaceID: Int!, $rateCents: Int!) {
+    setShiftCreditRate(makerspaceID: $makerspaceID, rateCents: $rateCents)
+  }
+`;

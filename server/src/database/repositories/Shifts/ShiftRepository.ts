@@ -334,3 +334,63 @@ export async function assignRange(
     return { assignment, displaced: existing };
   });
 }
+
+// ---------- Credit pay ----------
+
+export async function getShiftCreditRateCents(makerspaceID: number): Promise<number> {
+  const row = await knex("ShiftCreditRates").select("rateCents").where({ makerspaceID }).first();
+  return row?.rateCents ?? 0;
+}
+
+/**
+ * Sets the makerspace's hourly rate. When pay is newly switched on, time that has already ended is marked
+ * as handled so it is not paid retroactively.
+ */
+export async function setShiftCreditRateCents(makerspaceID: number, rateCents: number): Promise<void> {
+  await knex.transaction(async (trx) => {
+    const previous = (await trx("ShiftCreditRates").select("rateCents").where({ makerspaceID }).first())?.rateCents ?? 0;
+    if (previous <= 0 && rateCents > 0) {
+      await trx("ShiftAssignments")
+        .whereIn("shiftID", trx("Shifts").select("id").where({ makerspaceID }))
+        .whereNull("creditedAt")
+        .andWhere("endTime", "<=", knex.fn.now())
+        .update({ creditedAt: knex.fn.now() });
+    }
+    await trx("ShiftCreditRates")
+      .insert({ makerspaceID, rateCents })
+      .onConflict("makerspaceID")
+      .merge();
+  });
+}
+
+export interface PayableAssignment {
+  id: number;
+  userID: number;
+  startTime: Date;
+  endTime: Date;
+  rateCents: number;
+}
+
+/** Accepted assignments that have ended, are unpaid, and belong to someone with a positive rate */
+export async function getPayableAssignments(): Promise<PayableAssignment[]> {
+  return await knex("ShiftAssignments as sa")
+    .join("Shifts as s", "s.id", "sa.shiftID")
+    .join("ShiftCreditRates as r", "r.makerspaceID", "s.makerspaceID")
+    .select("sa.id", "sa.userID", "sa.startTime", "sa.endTime", "r.rateCents")
+    .where("sa.status", "accepted")
+    .whereNull("sa.creditedAt")
+    .andWhere("sa.endTime", "<=", knex.fn.now())
+    .andWhere("r.rateCents", ">", 0)
+    .orderBy("sa.endTime");
+}
+
+/** Claims an assignment for payment; returns false if it was already claimed */
+export async function markAssignmentCredited(id: number): Promise<boolean> {
+  const updated = await knex("ShiftAssignments").where({ id }).whereNull("creditedAt").update({ creditedAt: knex.fn.now() });
+  return updated > 0;
+}
+
+/** Releases a claim after a failed payment so it is retried */
+export async function unmarkAssignmentCredited(id: number): Promise<void> {
+  await knex("ShiftAssignments").where({ id }).update({ creditedAt: null });
+}

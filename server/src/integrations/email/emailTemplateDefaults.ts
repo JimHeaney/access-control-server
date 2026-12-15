@@ -177,7 +177,7 @@ Create your account by [logging in]({{appUrl}}) with this email address to claim
         description: "Sent to a user when staff remind them they left their ID card behind.",
         variables: [
             { name: "firstName", description: "The user's first name", example: "Alex" },
-            { name: "makerspace", description: "Name of the makerspace the reminder was sent from", example: "The Shed" },
+            { name: "makerspace", description: "Name of the makerspace the reminder was sent from", example: "MakeACS" },
             { name: "date", description: "Today's date", example: "12/11/2026" },
         ],
         defaultSubject: "MakeACS: You Forgot Your ID",

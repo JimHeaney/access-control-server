@@ -171,6 +171,10 @@ const ShiftsResolver = {
       isStaffFor(args.makerspaceID, () => ShiftRepo.getUserTags(args.userID, args.makerspaceID))
     ),
 
+    shiftCreditRate: async (_parent: any, args: { makerspaceID: number }, { isStaffFor }: ApolloContext) => (
+      isStaffFor(args.makerspaceID, () => ShiftRepo.getShiftCreditRateCents(args.makerspaceID))
+    ),
+
     myShiftCalendarToken: (_parent: any, _args: any, { ifAuthenticated }: ApolloContext) => ifAuthenticated(
       async (user: CurrentUser) => (await ShiftRepo.getCalendarToken(user.id)) ?? null
     ),
@@ -440,6 +444,18 @@ const ShiftsResolver = {
       await requireStaffMember(args.userID, args.makerspaceID);
       await ShiftRepo.setUserTags(args.userID, args.makerspaceID, args.tagIDs);
       return await ShiftRepo.getUserTags(args.userID, args.makerspaceID);
+    }),
+
+    setShiftCreditRate: async (
+      _parent: any,
+      args: { makerspaceID: number, rateCents: number },
+      { isManagerFor }: ApolloContext
+    ) => isManagerFor(args.makerspaceID, async () => {
+      if (!Number.isInteger(args.rateCents) || args.rateCents < 0) {
+        throw new GraphQLError("The rate must be a non-negative whole number of cents");
+      }
+      await ShiftRepo.setShiftCreditRateCents(args.makerspaceID, args.rateCents);
+      return args.rateCents;
     })
   }
 };

@@ -58,7 +58,7 @@ export async function send_generic_email(args: { fromAccount: string, to: string
 
 /**
  * Send an email describing a transaction of tigerbucks and or construct credits
- * @param subjectInfo info for the subject line. will appear as "RIT SHED Receipt - ${subjectInfo} - Date"
+ * @param subjectInfo info for the subject line. will appear as "MakeACS Receipt - ${subjectInfo} - Date"
  * @param transaction the transaction information to generate a receipt for
  */
 export async function send_transaction_email(transactionId: number) {

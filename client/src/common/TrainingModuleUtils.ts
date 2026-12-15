@@ -1,5 +1,5 @@
 import { PassedModule, TrainingHold } from "./CurrentUserProvider";
-import { differenceInMonths, differenceInYears, parseISO } from "date-fns";
+import { differenceInMonths, parseISO } from "date-fns";
 
 export interface ModuleStatus {
   moduleID: number;
@@ -55,8 +55,8 @@ export const moduleStatusMapper =
       const submissionDate = parseISO(passedModule.passedDate);
       const expirationDate = new Date(submissionDate);
       expirationDate.setFullYear(submissionDate.getFullYear() + 1);
-      const expiringSoon = module.expires && differenceInMonths(expirationDate, new Date()) <= 1; // differenceInMonths(new Date(), submissionDate) > 11 && differenceInMonths(new Date(), submissionDate) < 12;
-      const expired = module.expires && differenceInYears(submissionDate, new Date()) > 0;
+      const expired = module.expires && expirationDate < new Date();
+      const expiringSoon = !expired && module.expires && differenceInMonths(expirationDate, new Date()) <= 1;
 
       if (expiringSoon)
         return {
