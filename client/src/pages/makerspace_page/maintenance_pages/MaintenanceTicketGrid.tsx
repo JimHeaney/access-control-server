@@ -20,7 +20,8 @@ export default function MaintenanceTicketGrid(props: MaintenanceTicketGridProps)
   });
 
   return (
-    <RequestWrapper2 result={maintenanceTickets} render={(data) => {
+    // Keep cards mounted during refetches so open ticket modals aren't unmounted
+    <RequestWrapper2 result={{ ...maintenanceTickets, loading: maintenanceTickets.loading && !maintenanceTickets.data }} render={(data) => {
 
       const tickets: MaintenanceTicket[] = data.maintenanceTickets;
 
