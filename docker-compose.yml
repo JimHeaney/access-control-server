@@ -1,6 +1,6 @@
 # Local demo/development stack: the app plus Postgres, loaded with placeholder data.
 #   docker compose up --build
-# Then open http://localhost:3000/app. Settings can be overridden with a root .env file or shell variables.
+# Then open http://localhost:3000/app/. Settings can be overridden with a root .env file or shell variables.
 # Production should use a managed Postgres via DATABASE_URL instead of this database.
 
 services:

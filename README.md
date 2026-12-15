@@ -6,7 +6,7 @@ The fastest way to try the app is Docker Compose, which starts the server and a 
 docker compose up --build
 ```
 
-Then open `http://localhost:3000/app`. The stack runs in `development` mode, which signs in through the mock SAML provider at mocksaml.com. Its public certificate is already set as the default `IDP_PUBKEY` in `docker-compose.yml`. Log in with a demo email; the username is the part before the `@`:
+Then open `http://localhost:3000/app/`. The stack runs in `development` mode, which signs in through the mock SAML provider at mocksaml.com. Its public certificate is already set as the default `IDP_PUBKEY` in `docker-compose.yml`. Log in with a demo email; the username is the part before the `@`:
 
 | Email | Role |
 |---|---|
