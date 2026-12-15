@@ -250,7 +250,6 @@ export default function EquipmentTrainingModal(props: EquipmentTrainingModalProp
                 {
                   (totalRequirements === totalReqsComplete && !user.visitor)
                     ? <CertificateCard
-                      cardTitle="Certificate"
                       statement="has completed all training requirements for"
                       subject={props.equipmentTrainings.name}
                       date={completionDate}
