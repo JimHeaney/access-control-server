@@ -1,50 +1,58 @@
-version: '3.4'
+# Local demo/development stack: the app plus Postgres, loaded with placeholder data.
+#   docker compose up --build
+# Then open http://localhost:3000/app/. Settings can be overridden with a root .env file or shell variables.
+# Production should use a managed Postgres via DATABASE_URL instead of this database.
 
 services:
-  server:
-    container_name: makerspace_server
-    image: server
-    depends_on:
-      - db
-    build:
-      context: ./
-      dockerfile: ./Dockerfile
-      target: production
-    volumes:
-      - ./:/home/node/app/src
-    expose:
-      - '3000'
-    ports:
-      - 3000:3000
-    command: npm run start && npm run knex:migrate:latest
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
   db:
-    image: postgres
-    command: postgres -c config_file=/etc/postgresql.conf
-    container_name: makerspace_db
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: makerspace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d makerspace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
     build:
-      context: ./
-      dockerfile: ./Dockerfile
-    volumes:
-      - ${POSTGRES_CONFIG_HOST_PATH}:/etc/postgresql.conf  # Custom postgresql config
+      context: .
+      target: runtime
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "5433:5432"
+      - "${PORT:-3000}:3000"
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-  testdb:
-    image: postgres
-    command: postgres -c config_file=/etc/postgresql.conf
-    container_name: test_db
-    volumes:
-      - ${POSTGRES_CONFIG_HOST_PATH}:/etc/postgresql.conf  # Custom postgresql config
-    ports:
-      - "5434:5432"
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
+      # "development" serves the client with Vite and logs in through the dev SAML provider (insecure, local only)
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/makerspace
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SESSION_SECRET: ${SESSION_SECRET:-demo_session_secret}
+      SERVER_API_PASSWORD: ${SERVER_API_PASSWORD:-demo_api_password}
+      VITE_ORIGIN: http://localhost:${PORT:-3000}
+      VITE_URL: http://localhost:${PORT:-3000}/app
+      VITE_GRAPHQL_URL: http://localhost:${PORT:-3000}/graphql
+      VITE_LOGIN_URL: http://localhost:${PORT:-3000}/login
+      VITE_LOGOUT_URL: http://localhost:${PORT:-3000}/logout
+      ENTRY_POINT: ${ENTRY_POINT:-https://mocksaml.com/api/saml/sso}
+      CALLBACK_URL: http://localhost:${PORT:-3000}/login/callback
+      ISSUER: ${ISSUER:-makerspace-demo}
+      ID_FORMAT: ${ID_FORMAT:-urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress}
+      # Default is mocksaml.com's public signing certificate (https://mocksaml.com/api/saml/metadata)
+      IDP_PUBKEY: ${IDP_PUBKEY:-MIIC4jCCAcoCCQC33wnybT5QZDANBgkqhkiG9w0BAQsFADAyMQswCQYDVQQGEwJVSzEPMA0GA1UECgwGQm94eUhRMRIwEAYDVQQDDAlNb2NrIFNBTUwwIBcNMjIwMjI4MjE0NjM4WhgPMzAyMTA3MDEyMTQ2MzhaMDIxCzAJBgNVBAYTAlVLMQ8wDQYDVQQKDAZCb3h5SFExEjAQBgNVBAMMCU1vY2sgU0FNTDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALGfYettMsct1T6tVUwTudNJH5Pnb9GGnkXi9Zw/e6x45DD0RuRONbFlJ2T4RjAE/uG+AjXxXQ8o2SZfb9+GgmCHuTJFNgHoZ1nFVXCmb/Hg8Hpd4vOAGXndixaReOiq3EH5XvpMjMkJ3+8+9VYMzMZOjkgQtAqO36eAFFfNKX7dTj3VpwLkvz6/KFCq8OAwY+AUi4eZm5J57D31GzjHwfjH9WTeX0MyndmnNB1qV75qQR3b2/W5sGHRv+9AarggJkF+ptUkXoLtVA51wcfYm6hILptpde5FQC8RWY1YrswBWAEZNfyrR4JeSweElNHg4NVOs4TwGjOPwWGqzTfgTlECAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAAYRlYflSXAWoZpFfwNiCQVE5d9zZ0DPzNdWhAybXcTyMf0z5mDf6FWBW5Gyoi9u3EMEDnzLcJNkwJAAc39Apa4I2/tml+Jy29dk8bTyX6m93ngmCgdLh5Za4khuU3AM3L63g7VexCuO7kwkjh/+LqdcIXsVGO6XDfu2QOs1Xpe9zIzLpwm/RNYeXUjbSj5ce/jekpAw7qyVVL4xOyh8AtUW1ek3wIw1MJvEgEPt0d16oshWJpoS1OT8Lr/22SvYEo3EmSGdTVGgk3x3s+A0qWAqTcyjr7Q4s/GKYRFfomGwz0TZ4Iw1ZN99Mm0eo2USlSRTVl7QHRTuiuSThHpLKQQ==}
+      SSL_PUBKEY: ${SSL_PUBKEY:-}
+      SSL_PVKEY: ${SSL_PVKEY:-}
+      SAML_USERNAME_FIELD: email
+      SAML_USERNAME_FIELD_HAS_DOMAIN: "true"
+
+volumes:
+  pgdata:

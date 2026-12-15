@@ -1,3 +1,29 @@
+# Quick Start with Docker (demo data)
+
+The fastest way to try the app is Docker Compose, which starts the server and a Postgres database, runs the migrations and loads placeholder users, makerspaces, rooms, equipment, trainings and store items:
+
+```sh
+docker compose up --build
+```
+
+Then open `http://localhost:3000/app/`. The stack runs in `development` mode, which signs in through the mock SAML provider at mocksaml.com. Its public certificate is already set as the default `IDP_PUBKEY` in `docker-compose.yml`. Log in with a demo email; the username is the part before the `@`:
+
+| Email | Role |
+|---|---|
+| admin@example.com | Admin |
+| manager@example.com | Manager of the Machine Shop and Electronics Lab |
+| staff@example.com | Staff in every makerspace |
+| trainer@example.com | Trainer for the lathe and CNC mill |
+| maker1@example.com, maker2@example.com | Makers with some completed trainings and credit |
+| newmaker@example.com | Maker with no trainings |
+
+Useful commands:
+
+- `npm run db:seed:demo` loads the demo data into the database in `DATABASE_URL` (does nothing if it is already there); add `-- --reset` to reload it. Compose does this automatically; set `SEED_DEMO_DATA=false` to skip.
+- `docker compose down -v` deletes the database volume to start fresh.
+
+For deployment, build the `runtime` image (`docker build -t makerspace .`). It runs with `NODE_ENV=production`, listens on `PORT`, and applies migrations on start unless `RUN_MIGRATIONS=false`. Point `DATABASE_URL` at a managed Postgres; do not enable `SEED_DEMO_DATA` in production.
+
 # Developing Locally
 
 
