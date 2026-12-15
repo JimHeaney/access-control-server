@@ -4,6 +4,7 @@
  */
 import * as papercut from "./integrations/papercut/papercut.js"
 import express from "express";
+import { payCompletedShifts } from "./shifts/shiftCreditJob.js";
 import expressWs from 'express-ws';
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
@@ -712,6 +713,9 @@ async function startServer() {
   // Checklists appear an hour before opening / closing, so check every 5 minutes
   schedule.scheduleJob("0 */5 * * * *", generateChecklistRuns);
   generateChecklistRuns();
+
+  // Pay staff Construct Credits for shift time that has ended
+  schedule.scheduleJob("0 */5 * * * *", () => payCompletedShifts().catch((e) => console.error("Shift credit run failed", e)));
 
   const server = new ApolloServer({
     schema,

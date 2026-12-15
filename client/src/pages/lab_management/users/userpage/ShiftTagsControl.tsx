@@ -1,16 +1,59 @@
-import { Chip, Stack, Typography } from "@mui/material";
+import { Button, Chip, Stack, TextField, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { toast } from "react-toastify";
 import { useCurrentUser } from "../../../../common/CurrentUserProvider";
 import { isManagerFor } from "../../../../common/PrivilegeUtils";
 import { FullMakerspace, GET_FULL_MAKERSPACES } from "../../../../queries/makerspaceQueries";
-import { GET_SHIFT_TAGS, GET_USER_SHIFT_TAGS, SET_USER_SHIFT_TAGS } from "../../../../queries/shiftQueries";
+import {
+  GET_SHIFT_TAGS,
+  GET_USER_SHIFT_CREDIT_RATE,
+  GET_USER_SHIFT_TAGS,
+  SET_USER_SHIFT_CREDIT_RATE,
+  SET_USER_SHIFT_TAGS,
+} from "../../../../queries/shiftQueries";
 import { ShiftTag } from "../../../makerspace_page/shifts/shiftUtils";
 
 interface MakerspaceShiftTagsProps {
   userID: number;
   makerspaceID: number;
   makerspaceName: string;
+}
+
+function ShiftCreditRateField({ userID, makerspaceID }: { userID: number; makerspaceID: number }) {
+  const rateResult = useQuery(GET_USER_SHIFT_CREDIT_RATE, { variables: { userID, makerspaceID } });
+  const [setRate] = useMutation(SET_USER_SHIFT_CREDIT_RATE, {
+    refetchQueries: ["UserShiftCreditRate"],
+    onCompleted: () => toast.success("Shift credit rate saved"),
+    onError: (e) => toast.error(e.message),
+  });
+  const savedCents: number = (rateResult.data as any)?.userShiftCreditRate ?? 0;
+  const [value, setValue] = useState("0");
+
+  useEffect(() => setValue((savedCents / 100).toString()), [savedCents]);
+
+  const cents = Math.round(Number(value) * 100);
+  const valid = value.trim() !== "" && Number.isFinite(cents) && cents >= 0;
+
+  return (
+    <Stack direction="row" spacing={1} alignItems="center">
+      <TextField
+        size="small"
+        type="number"
+        label="Credits per shift hour"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+      />
+      <Button
+        variant="outlined"
+        disabled={!valid || cents === savedCents}
+        onClick={() => setRate({ variables: { userID, makerspaceID, rateCents: cents } })}
+      >
+        Save
+      </Button>
+    </Stack>
+  );
 }
 
 function MakerspaceShiftTags({ userID, makerspaceID, makerspaceName }: MakerspaceShiftTagsProps) {
@@ -47,6 +90,7 @@ function MakerspaceShiftTags({ userID, makerspaceID, makerspaceName }: Makerspac
             ))}
           </Stack>
         )}
+      <ShiftCreditRateField userID={userID} makerspaceID={makerspaceID} />
     </Stack>
   );
 }
@@ -64,7 +108,7 @@ export default function ShiftTagsControl({ user }: { user: any }) {
 
   return (
     <Stack spacing={1} mt={2}>
-      <Typography variant="h6">Shift tags</Typography>
+      <Typography variant="h6">Shift tags and pay</Typography>
       {editable.map((m) => (
         <MakerspaceShiftTags key={m.id} userID={Number(user.id)} makerspaceID={Number(m.id)} makerspaceName={m.name} />
       ))}

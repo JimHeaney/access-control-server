@@ -41,18 +41,8 @@ const SECTIONS: Section[] = [
     statuses: ["Expiring Soon"],
   },
   {
-    title: "Available to Take",
-    description: "Trainings you have not completed yet.",
-    statuses: ["Not taken"],
-  },
-  {
-    title: "Locked",
-    description: "These trainings are currently unavailable to you.",
-    statuses: ["Locked"],
-  },
-  {
-    title: "Passed",
-    description: "Trainings you have completed.",
+    title: "Current",
+    description: "Trainings you have completed, and when they expire if they do.",
     statuses: ["Passed"],
   },
 ];
@@ -62,7 +52,6 @@ export default function UserTraingingsPage() {
   const isMobile = useIsMobile();
   const makeTheme = useMakeTheme();
   const [search, setSearch] = useState("");
-  const [onlyIncomplete, setOnlyIncomplete] = useState(false);
 
   const getAllModules = useQuery(GET_ALL_TRAINING_MODULES);
 
@@ -71,9 +60,16 @@ export default function UserTraingingsPage() {
       <RequestWrapper2
         result={getAllModules}
         render={({ modules }) => {
+          // Only trainings the user has held at some point; never-taken ones are omitted.
           const all: ModuleStatus[] = modules
             .map(moduleStatusMapper(user.passedModules, user.trainingHolds))
-            .filter((ms: ModuleStatus) => !ms.archived);
+            .filter(
+              (ms: ModuleStatus) =>
+                !ms.archived &&
+                (ms.status === "Passed" ||
+                  ms.status === "Expiring Soon" ||
+                  ms.status === "Expired")
+            );
 
           const count = (s: ModuleStatus["status"]) =>
             all.filter((ms) => ms.status === s).length;
@@ -83,9 +79,7 @@ export default function UserTraingingsPage() {
           const expiring = count("Expiring Soon");
 
           const matches = (ms: ModuleStatus) =>
-            ms.moduleName.toLowerCase().includes(search.trim().toLowerCase()) &&
-            (!onlyIncomplete ||
-              !(ms.status === "Passed" || ms.status === "Expiring Soon"));
+            ms.moduleName.toLowerCase().includes(search.trim().toLowerCase());
 
           return (
             <>
@@ -107,10 +101,6 @@ export default function UserTraingingsPage() {
                   )}
                   {expired > 0 && (
                     <Chip color="error" label={`${expired} expired`} />
-                  )}
-                  <Chip label={`${count("Not taken")} not taken`} />
-                  {count("Locked") > 0 && (
-                    <Chip label={`${count("Locked")} locked`} />
                   )}
                 </Stack>
               </Stack>
@@ -142,12 +132,6 @@ export default function UserTraingingsPage() {
                       ),
                     },
                   }}
-                />
-                <Chip
-                  label="To do only"
-                  color={onlyIncomplete ? "primary" : "default"}
-                  variant={onlyIncomplete ? "filled" : "outlined"}
-                  onClick={() => setOnlyIncomplete(!onlyIncomplete)}
                 />
               </Stack>
 

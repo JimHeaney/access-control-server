@@ -104,6 +104,8 @@ export const ShiftsTypeDefs = gql`
     "Staff and managers who can be scheduled in this makerspace"
     shiftStaff(makerspaceID: Int!): [User!]!
     userShiftTags(userID: Int!, makerspaceID: Int!): [ShiftTag!]!
+    "Manager: hourly Construct Credit pay (in cents) a staff member earns for completed shifts in this makerspace"
+    userShiftCreditRate(userID: Int!, makerspaceID: Int!): Int!
     "Workload warnings for the given person (default: you) within the weeks touching the range. Others require manager."
     shiftWarnings(makerspaceID: Int!, start: DateTime!, end: DateTime!, userID: Int): [ShiftWarning!]!
     "Your secret calendar subscription token, or null if you have no subscription link"
@@ -130,6 +132,8 @@ export const ShiftsTypeDefs = gql`
     createShiftTag(makerspaceID: Int!, name: String!): ShiftTag!
     deleteShiftTag(id: Int!): Int!
     setUserShiftTags(userID: Int!, makerspaceID: Int!, tagIDs: [Int!]!): [ShiftTag!]!
+    "Manager: set the hourly Construct Credit pay (in cents, 0 for none) credited automatically after accepted shifts end"
+    setUserShiftCreditRate(userID: Int!, makerspaceID: Int!, rateCents: Int!): Int!
 
     "Creates your calendar subscription token, replacing any existing one (the old link stops working)"
     regenerateShiftCalendarToken: String!
