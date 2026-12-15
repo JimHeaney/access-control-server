@@ -1,30 +1,24 @@
-FROM node:14-alpine as base
-WORKDIR /usr/src/app
-COPY package*.json ./
-COPY tsconfig*.json ./
-RUN npm i
+# syntax=docker/dockerfile:1
+
+# Build stage: install dependencies and build the client and SSR bundle
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY client/package.json client/
+RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:14-alpine as dep
-WORKDIR /usr/src/app
-COPY --from=base /usr/src/app/package*.json ./
-COPY --from=base /usr/src/app/dist ./
-RUN npm install --only=production
-
-FROM node:14-alpine as production
-WORKDIR /usr/src/app
-COPY --from=dep /usr/src/app ./
-COPY --from=base /usr/src/app/dist ./dist
-ENV NODE_ENV=production
-ENV NODE_PATH=./dist
+# Runtime stage. The server runs through tsx, so dependencies stay installed.
+FROM node:24-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3000
+COPY --from=build --chown=node:node /app ./
+RUN chmod +x docker/entrypoint.sh
+USER node
 EXPOSE 3000
-CMD npm start
-
-FROM postgres:16-alpine
-# On Windows root will own the files, and they will have permissions 755
-COPY server/cert/key.pem /var/lib/postgresql/key.pem
-COPY server/cert/cert.pem /var/lib/postgresql/cert.pem
-# update the privileges on the .key
-RUN chmod 600 /var/lib/postgresql/key.pem
-RUN chown postgres:postgres /var/lib/postgresql/key.pem
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["docker/entrypoint.sh"]
+CMD ["npm", "start"]

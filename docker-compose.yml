@@ -1,50 +1,55 @@
-version: '3.4'
+# Local demo/development stack: the app plus Postgres, loaded with placeholder data.
+#   docker compose up --build
+# Then open http://localhost:3000/app. Settings can be overridden with a root .env file or shell variables.
+# Production should use a managed Postgres via DATABASE_URL instead of this database.
 
 services:
-  server:
-    container_name: makerspace_server
-    image: server
-    depends_on:
-      - db
-    build:
-      context: ./
-      dockerfile: ./Dockerfile
-      target: production
-    volumes:
-      - ./:/home/node/app/src
-    expose:
-      - '3000'
-    ports:
-      - 3000:3000
-    command: npm run start && npm run knex:migrate:latest
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
   db:
-    image: postgres
-    command: postgres -c config_file=/etc/postgresql.conf
-    container_name: makerspace_db
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: makerspace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d makerspace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
     build:
-      context: ./
-      dockerfile: ./Dockerfile
-    volumes:
-      - ${POSTGRES_CONFIG_HOST_PATH}:/etc/postgresql.conf  # Custom postgresql config
+      context: .
+      target: runtime
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "5433:5432"
+      - "${PORT:-3000}:3000"
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-  testdb:
-    image: postgres
-    command: postgres -c config_file=/etc/postgresql.conf
-    container_name: test_db
-    volumes:
-      - ${POSTGRES_CONFIG_HOST_PATH}:/etc/postgresql.conf  # Custom postgresql config
-    ports:
-      - "5434:5432"
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
+      # "development" serves the client with Vite and logs in through the dev SAML provider (insecure, local only)
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/makerspace
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SESSION_SECRET: ${SESSION_SECRET:-demo_session_secret}
+      SERVER_API_PASSWORD: ${SERVER_API_PASSWORD:-demo_api_password}
+      VITE_ORIGIN: http://localhost:${PORT:-3000}
+      VITE_URL: http://localhost:${PORT:-3000}/app
+      ENTRY_POINT: ${ENTRY_POINT:-https://mocksaml.com/api/saml/sso}
+      CALLBACK_URL: http://localhost:${PORT:-3000}/login/callback
+      ISSUER: ${ISSUER:-makerspace-demo}
+      ID_FORMAT: ${ID_FORMAT:-urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress}
+      # mocksaml's public signing certificate, from https://mocksaml.com/api/saml/metadata (required to log in)
+      IDP_PUBKEY: ${IDP_PUBKEY:-}
+      SSL_PUBKEY: ${SSL_PUBKEY:-}
+      SSL_PVKEY: ${SSL_PVKEY:-}
+      SAML_USERNAME_FIELD: email
+      SAML_USERNAME_FIELD_HAS_DOMAIN: "true"
+
+volumes:
+  pgdata:
