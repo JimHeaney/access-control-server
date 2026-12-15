@@ -106,8 +106,8 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     longestSession,
     distinctEquipment,
     quizOutcomes,
-    makerspaceCoverage,
     quizPassDays,
+    makerspaceCoverage,
   ] = await Promise.all([
     knex("RoomSwipes").where({ userID }).distinct(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
