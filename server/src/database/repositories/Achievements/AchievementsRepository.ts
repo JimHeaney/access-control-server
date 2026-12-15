@@ -27,6 +27,14 @@ export async function getEarnedDates(userID: number): Promise<Map<string, string
   return new Map(rows.map((r) => [r.achievementID, new Date(r.earnedAt).toISOString()]));
 }
 
+/** Percentage (0-100) of all users who have earned each achievement */
+export async function getAchievementRarity(): Promise<Map<string, number>> {
+  const [{ count: total }] = await knex("Users").count({ count: "*" });
+  const rows = await knex("UserAchievements").groupBy("achievementID").select("achievementID", knex.raw("count(*) as count"));
+  const totalUsers = Math.max(num(total), 1);
+  return new Map(rows.map((r) => [r.achievementID, (num(r.count) / totalUsers) * 100]));
+}
+
 /** Record an achievement against the account; does nothing if already earned */
 export async function awardAchievement(userID: number, achievementID: string): Promise<void> {
   await knex("UserAchievements").insert({ userID, achievementID }).onConflict(["userID", "achievementID"]).ignore();

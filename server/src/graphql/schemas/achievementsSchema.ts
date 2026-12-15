@@ -10,6 +10,7 @@ export const AchievementsTypeDefs = gql`
         target: Int!
         unlocked: Boolean!
         unlockedAt: String
+        percentEarned: Float!
     }
 
     type FavoriteEquipment {

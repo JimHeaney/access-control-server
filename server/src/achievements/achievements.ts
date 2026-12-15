@@ -153,8 +153,25 @@ const definitions: Definition[] = [
   { id: "regular-regular", name: "Regular Regular", description: "Sign in on the same weekday 10 weeks in a row", icon: "Repeat", target: () => 10, value: (s) => longestWeekdayStreak(s.signInDays) },
   { id: "comeback-kid", name: "Comeback Kid", description: "Sign in again after 90 or more days away", icon: "History", target: () => 1, value: (s) => (s.longestSignInGapDays >= 90 ? 1 : 0) },
 ];
+// Display order: grouped by theme, easiest to hardest within each group
+const DISPLAY_ORDER = [
+  // Sign-ins
+  "first-steps", "regular", "veteran", "weekend-warrior", "early-bird", "closer", "well-traveled",
+  "streak", "super-streak", "live-here", "regular-regular", "comeback-kid",
+  // Equipment
+  "forgetting-something", "busy-day", "hands-on", "full-house", "marathon", "super-user",
+  // Training
+  "learn-by-failing", "perfectionist", "persistence", "machine-apprentice", "quiz-whiz", "quizzard", "machine-master", "timeout",
+  // Tools
+  "return-it",
+];
+const orderOf = (id: string) => {
+  const i = DISPLAY_ORDER.indexOf(id);
+  return i === -1 ? DISPLAY_ORDER.length : i;
+};
+
 export function computeAchievements(stats: AchievementStats, earned: ReadonlySet<string> = new Set()): Achievement[] {
-  return definitions.map((d) => {
+  return [...definitions].sort((a, b) => orderOf(a.id) - orderOf(b.id)).map((d) => {
     const target = d.target(stats);
     // Once earned, an achievement stays earned regardless of current stats
     const progress = earned.has(d.id) ? target : Math.min(d.value(stats), target);

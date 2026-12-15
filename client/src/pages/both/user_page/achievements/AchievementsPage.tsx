@@ -63,6 +63,7 @@ const GET_MY_ACHIEVEMENTS = gql`
         target
         unlocked
         unlockedAt
+        percentEarned
       }
     }
   }
@@ -77,6 +78,7 @@ interface Achievement {
   target: number;
   unlocked: boolean;
   unlockedAt?: string | null;
+  percentEarned: number;
 }
 
 const ICONS: Record<string, SvgIconComponent> = {
@@ -162,6 +164,9 @@ function AchievementRow({ achievement }: { achievement: Achievement }) {
             {`${achievement.progress} / ${achievement.target}`}
           </Typography>
         </Stack>
+        <Typography variant="caption" color="text.secondary">
+          {`${achievement.percentEarned < 1 && achievement.percentEarned > 0 ? "<1" : Math.round(achievement.percentEarned)}% of users have this achievement`}
+        </Typography>
       </Stack>
     </Stack>
   );
