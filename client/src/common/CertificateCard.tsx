@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Box, Button, Card, CardContent, Typography } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
+import SealLogo from "../assets/makeacs-seal.png";
 import FallbackLogo from "../assets/makeacs-logo-horizontal.png";
 import { makeCDNLink } from "./ImageFinder";
 import { useMakeTheme } from "./MakeThemeProvider";
@@ -131,11 +132,7 @@ export default function CertificateCard({ cardTitle, statement, subject, date }:
                     <Typography sx={{ ...text, fontSize: 20, pb: 0.5, borderBottom: "1px solid #2b2b2b" }}>{dateText}</Typography>
                     <Typography sx={{ ...text, fontSize: 13, letterSpacing: 3, mt: 0.5 }}>DATE</Typography>
                   </Box>
-                  <Box component="svg" viewBox="0 0 100 100" sx={{ width: 90, height: 90, flexShrink: 0 }}>
-                    <circle cx="50" cy="50" r="46" fill={GOLD} />
-                    <circle cx="50" cy="50" r="40" fill="none" stroke="#fff" strokeWidth="2" />
-                    <polygon fill="#fff" points="50,22 57,42 78,42 61,54 67,75 50,62 33,75 39,54 22,42 43,42" />
-                  </Box>
+                  <Box component="img" src={SealLogo} alt="" sx={{ height: 100, width: "auto", flexShrink: 0 }} />
                   <Box sx={{ width: "30%" }}>
                     <Typography sx={{ ...text, fontSize: 20, pb: 0.5, borderBottom: "1px solid #2b2b2b" }}>{makeTheme.title}</Typography>
                     <Typography sx={{ ...text, fontSize: 13, letterSpacing: 3, mt: 0.5 }}>ISSUED BY</Typography>
