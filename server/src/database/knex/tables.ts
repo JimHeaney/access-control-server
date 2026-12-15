@@ -944,9 +944,9 @@ export interface ShiftAssignmentRow {
 }
 
 export interface ShiftCreditRateRow {
-  userID: number;
+  /** Primary Key */
   makerspaceID: number;
-  /** Construct Credits (in cents) paid per hour of completed shift time */
+  /** Construct Credits (in cents) every staff member earns per hour of completed shift time */
   rateCents: number;
 }
 

@@ -337,29 +337,28 @@ export async function assignRange(
 
 // ---------- Credit pay ----------
 
-export async function getShiftCreditRateCents(userID: number, makerspaceID: number): Promise<number> {
-  const row = await knex("ShiftCreditRates").select("rateCents").where({ userID, makerspaceID }).first();
+export async function getShiftCreditRateCents(makerspaceID: number): Promise<number> {
+  const row = await knex("ShiftCreditRates").select("rateCents").where({ makerspaceID }).first();
   return row?.rateCents ?? 0;
 }
 
 /**
- * Sets a staff member's hourly rate. When pay is newly switched on, time that has already ended is marked
+ * Sets the makerspace's hourly rate. When pay is newly switched on, time that has already ended is marked
  * as handled so it is not paid retroactively.
  */
-export async function setShiftCreditRateCents(userID: number, makerspaceID: number, rateCents: number): Promise<void> {
+export async function setShiftCreditRateCents(makerspaceID: number, rateCents: number): Promise<void> {
   await knex.transaction(async (trx) => {
-    const previous = (await trx("ShiftCreditRates").select("rateCents").where({ userID, makerspaceID }).first())?.rateCents ?? 0;
+    const previous = (await trx("ShiftCreditRates").select("rateCents").where({ makerspaceID }).first())?.rateCents ?? 0;
     if (previous <= 0 && rateCents > 0) {
-      await trx("ShiftAssignments as sa")
-        .whereIn("sa.shiftID", trx("Shifts").select("id").where({ makerspaceID }))
-        .andWhere({ "sa.userID": userID })
-        .whereNull("sa.creditedAt")
-        .andWhere("sa.endTime", "<=", knex.fn.now())
+      await trx("ShiftAssignments")
+        .whereIn("shiftID", trx("Shifts").select("id").where({ makerspaceID }))
+        .whereNull("creditedAt")
+        .andWhere("endTime", "<=", knex.fn.now())
         .update({ creditedAt: knex.fn.now() });
     }
     await trx("ShiftCreditRates")
-      .insert({ userID, makerspaceID, rateCents })
-      .onConflict(["userID", "makerspaceID"])
+      .insert({ makerspaceID, rateCents })
+      .onConflict("makerspaceID")
       .merge();
   });
 }
@@ -376,9 +375,7 @@ export interface PayableAssignment {
 export async function getPayableAssignments(): Promise<PayableAssignment[]> {
   return await knex("ShiftAssignments as sa")
     .join("Shifts as s", "s.id", "sa.shiftID")
-    .join("ShiftCreditRates as r", function () {
-      this.on("r.userID", "=", "sa.userID").andOn("r.makerspaceID", "=", "s.makerspaceID");
-    })
+    .join("ShiftCreditRates as r", "r.makerspaceID", "s.makerspaceID")
     .select("sa.id", "sa.userID", "sa.startTime", "sa.endTime", "r.rateCents")
     .where("sa.status", "accepted")
     .whereNull("sa.creditedAt")

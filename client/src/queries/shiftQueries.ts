@@ -149,14 +149,14 @@ export const SET_USER_SHIFT_TAGS = gql`
   }
 `;
 
-export const GET_USER_SHIFT_CREDIT_RATE = gql`
-  query UserShiftCreditRate($userID: Int!, $makerspaceID: Int!) {
-    userShiftCreditRate(userID: $userID, makerspaceID: $makerspaceID)
+export const GET_SHIFT_CREDIT_RATE = gql`
+  query ShiftCreditRate($makerspaceID: Int!) {
+    shiftCreditRate(makerspaceID: $makerspaceID)
   }
 `;
 
-export const SET_USER_SHIFT_CREDIT_RATE = gql`
-  mutation SetUserShiftCreditRate($userID: Int!, $makerspaceID: Int!, $rateCents: Int!) {
-    setUserShiftCreditRate(userID: $userID, makerspaceID: $makerspaceID, rateCents: $rateCents)
+export const SET_SHIFT_CREDIT_RATE = gql`
+  mutation SetShiftCreditRate($makerspaceID: Int!, $rateCents: Int!) {
+    setShiftCreditRate(makerspaceID: $makerspaceID, rateCents: $rateCents)
   }
 `;

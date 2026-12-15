@@ -7,7 +7,8 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { toast } from "react-toastify";
 import { format } from "date-fns";
 import {
-  CREATE_SHIFT, CREATE_SHIFT_TAG, DELETE_SHIFT_TAG, GET_SHIFT_STAFF, GET_SHIFT_TAGS, UPDATE_SHIFT
+  CREATE_SHIFT, CREATE_SHIFT_TAG, DELETE_SHIFT_TAG, GET_SHIFT_CREDIT_RATE, GET_SHIFT_STAFF, GET_SHIFT_TAGS,
+  SET_SHIFT_CREDIT_RATE, UPDATE_SHIFT
 } from "../../../queries/shiftQueries";
 import { Shift, ShiftPerson, ShiftTag, personName } from "./shiftUtils";
 
@@ -149,6 +150,47 @@ export default function ShiftFormDialog({ makerspaceID, shift, initialStart, ini
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="contained" onClick={submit} disabled={createResult.loading || updateResult.loading}>
           {editing ? "Save" : "Create"}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+export function ShiftCreditRateManager({ makerspaceID, onClose }: { makerspaceID: number, onClose: () => void }) {
+  const rateResult = useQuery(GET_SHIFT_CREDIT_RATE, { variables: { makerspaceID } });
+  const [setRate] = useMutation(SET_SHIFT_CREDIT_RATE, {
+    refetchQueries: ["ShiftCreditRate"],
+    onCompleted: () => { toast.success("Shift credit rate saved"); onClose(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const savedCents: number = (rateResult.data as any)?.shiftCreditRate ?? 0;
+  const [value, setValue] = useState<string | null>(null);
+  const shown = value ?? (savedCents / 100).toString();
+  const cents = Math.round(Number(shown) * 100);
+  const valid = shown.trim() !== "" && Number.isFinite(cents) && cents >= 0;
+
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
+      <DialogTitle>Shift credit pay</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} mt={1}>
+          <Typography variant="body2" color="text.secondary">
+            Every staff member is credited this many Construct Credits per hour after an accepted shift ends. Use 0 to turn pay off.
+          </Typography>
+          <TextField
+            size="small"
+            type="number"
+            label="Credits per shift hour"
+            value={shown}
+            onChange={(e) => setValue(e.target.value)}
+            slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="contained" disabled={!valid} onClick={() => setRate({ variables: { makerspaceID, rateCents: cents } })}>
+          Save
         </Button>
       </DialogActions>
     </Dialog>
