@@ -97,7 +97,7 @@ export default function TopNav() {
       LOGIN
     </Button>
     : <ButtonBase onClick={handleUserMenuOpen} aria-haspopup="menu" aria-expanded={userMenuOpen}>
-      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={isMobile ? 1 : 2} padding={2}>
+      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={isMobile ? 1 : 2} padding={2} paddingRight={isMobile ? 2 : 0.5}>
         {
           isMobile
             ? <Avatar
