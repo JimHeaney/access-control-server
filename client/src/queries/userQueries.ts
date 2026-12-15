@@ -244,6 +244,7 @@ export const GET_CURRENT_USER = gql`
       username
       firstName
       lastName
+      preferredName
       setupComplete
       archived
       admin

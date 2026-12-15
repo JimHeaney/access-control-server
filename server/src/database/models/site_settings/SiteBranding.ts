@@ -18,6 +18,7 @@ export interface SiteBranding {
     trainingButtonText: string; // Text of the training button for users who haven't passed the starting module
     hiddenStaffActions: string; // Comma separated staff action keys hidden in every makerspace
   faviconUrl: string; // Browser tab icon URL, empty uses the built-in favicon
+  certificateWatermarkUrl: string; // Background image on printed training certificates, empty uses the site logo
   alertEnabled: string; // "true" shows the site-wide alert bar
   alertColor: string; // Theme palette color: primary, secondary, error, warning, info or success
   alertIcon: string; // Optional Google Material Symbols name
@@ -48,6 +49,7 @@ export const SITE_BRANDING_KEYS: SiteBrandingKey[] = [
   "trainingButtonText",
   "hiddenStaffActions",
   "faviconUrl",
+  "certificateWatermarkUrl",
   "alertEnabled",
   "alertColor",
   "alertIcon",
@@ -80,6 +82,7 @@ const ENV_DEFAULTS: Record<SiteBrandingKey, { env: string, fallback: string }> =
   trainingButtonText: { env: "SITE_TRAINING_BUTTON_TEXT", fallback: "Click here to   learn how to access equipment" },
     hiddenStaffActions: { env: "SITE_HIDDEN_STAFF_ACTIONS", fallback: "" },
   faviconUrl: { env: "SITE_FAVICON_URL", fallback: "" },
+  certificateWatermarkUrl: { env: "SITE_CERTIFICATE_WATERMARK_URL", fallback: "" },
   alertEnabled: { env: "SITE_ALERT_ENABLED", fallback: "false" },
   alertColor: { env: "SITE_ALERT_COLOR", fallback: "info" },
   alertIcon: { env: "SITE_ALERT_ICON", fallback: "" },

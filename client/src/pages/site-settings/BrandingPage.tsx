@@ -174,6 +174,26 @@ export default function BrandingPage() {
         />
       </Stack>
       <Divider />
+      <Typography variant="h6">Certificate Watermark</Typography>
+      <Stack direction={"row"} spacing={2} alignItems={"flex-start"}>
+        <TextField
+          label="Certificate Watermark URL"
+          helperText="Image shown faintly behind the text on printed training certificates. Include any color or wording in the image itself. Leave blank to use the site logo."
+          value={values.certificateWatermarkUrl}
+          onChange={(e) => setValues({ ...values, certificateWatermarkUrl: e.target.value })}
+          fullWidth
+        />
+        <FileUploadButton
+          variant="contained"
+          text="Upload"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          unsupportedMessage="unsupported file type (use PNG, JPEG, GIF or WebP)"
+          sx={{ height: "56px", flexShrink: 0 }}
+          endpoint="/api/uploads/web-content"
+          onUpload={(id) => setValues({ ...values, certificateWatermarkUrl: uploadedFileLink(id) })}
+        />
+      </Stack>
+      <Divider />
       <Typography variant="h6">Alert Bar</Typography>
       <Typography variant="body2" color="text.secondary">
         A site-wide banner for critical information. It is shown in addition to account alerts such as holds, never instead of them.
