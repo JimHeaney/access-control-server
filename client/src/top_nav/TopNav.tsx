@@ -6,6 +6,7 @@ import { useState } from "react";
 import NavLink from "./NavLink";
 import { useCurrentUser } from "../common/CurrentUserProvider";
 import SchoolIcon from "@mui/icons-material/School";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import SettingsIcon from '@mui/icons-material/Settings';
 import { stringAvatar } from "../common/avatarGenerator";
 import MenuIcon from '@mui/icons-material/Menu';
@@ -128,6 +129,12 @@ export default function TopNav() {
         <Stack direction="row" spacing={2} alignItems="center" width="100%">
           <SchoolIcon />
           <Typography variant="body1">User Trainings</Typography>
+        </Stack>
+      </MenuItem>
+      <MenuItem onClick={() => { navigate("/user/achievements"); handleUserMenuClose(); }}>
+        <Stack direction="row" spacing={2} alignItems="center" width="100%">
+          <EmojiEventsIcon />
+          <Typography variant="body1">Achievements</Typography>
         </Stack>
       </MenuItem>
       <MenuItem onClick={() => { navigate("/user/settings"); handleUserMenuClose(); }}>

@@ -79,6 +79,8 @@ import { ShiftsTypeDefs } from "./schemas/shiftsSchema.js";
 import ShiftsResolver from "./resolvers/shiftsResolver.js";
 import { ShiftDisplayTypeDefs } from "./schemas/shiftDisplaySchema.js";
 import ShiftDisplayResolver from "./resolvers/shiftDisplayResolver.js";
+import { AchievementsTypeDefs } from "./schemas/achievementsSchema.js";
+import AchievementsResolver from "./resolvers/achievementsResolver.js";
 
 // for custom scalars such as Date
 const resolveFunctions = {
@@ -126,7 +128,8 @@ export const schema = makeExecutableSchema({
     EmailTemplateTypeDefs,
     SignupFormTypeDefs,
     ShiftsTypeDefs,
-    ShiftDisplayTypeDefs
+    ShiftDisplayTypeDefs,
+    AchievementsTypeDefs
   ],
   resolvers: [
     resolveFunctions,
@@ -166,6 +169,7 @@ export const schema = makeExecutableSchema({
     EmailTemplateResolver,
     SignupFormResolver,
     ShiftsResolver,
-    ShiftDisplayResolver
+    ShiftDisplayResolver,
+    AchievementsResolver
   ]
 });

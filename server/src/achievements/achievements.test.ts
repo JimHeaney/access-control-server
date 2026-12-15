@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { computeAchievements, longestStreak, AchievementStats } from "./achievements.js";
+
+const base: AchievementStats = {
+  signInDays: [],
+  certifications: 0,
+  failedQuizzes: 0,
+  failedActivations: 0,
+  maxActivationsOfOneEquipment: 0,
+  maxEquipmentInOneDay: 0,
+  maxMakerspacesInOneDay: 0,
+  totalMakerspaces: 3,
+  toolsBorrowed: 0,
+};
+
+describe("achievements", () => {
+  it("finds the longest run of consecutive days across month boundaries", () => {
+    assert.equal(longestStreak(["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-03", "2026-02-03"]), 3);
+    assert.equal(longestStreak([]), 0);
+  });
+
+  it("caps progress at the target and marks unlocked", () => {
+    const days = Array.from({ length: 12 }, (_, i) => `2026-03-${String(i + 1).padStart(2, "0")}`);
+    const result = computeAchievements({ ...base, signInDays: days, certifications: 4 });
+    const get = (id: string) => result.find((a) => a.id === id)!;
+    assert.equal(get("streak").unlocked, true);
+    assert.equal(get("streak").progress, 10);
+    assert.equal(get("super-streak").progress, 12);
+    assert.equal(get("super-streak").unlocked, false);
+    assert.equal(get("machine-master").progress, 4);
+  });
+
+  it("requires every makerspace for Well-Traveled", () => {
+    const get = (s: AchievementStats) => computeAchievements(s).find((a) => a.id === "well-traveled")!;
+    assert.equal(get({ ...base, maxMakerspacesInOneDay: 2 }).unlocked, false);
+    assert.equal(get({ ...base, maxMakerspacesInOneDay: 3 }).unlocked, true);
+  });
+});

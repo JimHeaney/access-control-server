@@ -90,6 +90,7 @@ export async function deleteToolItemInstance(id: number): Promise<boolean> {
  */
 export async function borrowItem(borrowerUserID: number, id: number): Promise<boolean> {
     await knex("ToolItemInstances").update({ borrowerUserID, borrowedAt: knex.fn.now(), status: "OUT" }).where({ id });
+    await knex("ToolLoans").insert({ userID: borrowerUserID, toolItemInstanceID: id });
     return true;
 }
 
