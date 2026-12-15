@@ -16,6 +16,7 @@ export interface SiteBranding {
   trainingButtonText: string;
   hiddenStaffActions: string;
   faviconUrl: string;
+  certificateWatermarkUrl: string;
   alertEnabled: string;
   alertColor: string;
   alertIcon: string;

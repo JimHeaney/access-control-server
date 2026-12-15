@@ -3,6 +3,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import FallbackLogo from "../../../assets/shed logo orange white.png";
 import { makeCDNLink } from "../../../common/ImageFinder";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
+import { useBranding } from "../../../common/BrandingProvider";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
 import { Module, Submission } from "../../../types/Quiz";
 
@@ -25,13 +26,15 @@ const PRINT_CSS = `
 export default function CompletionCertificate({ module, submission }: { module: Module; submission: Submission }) {
   const currentUser = useCurrentUser();
   const makeTheme = useMakeTheme();
+  const branding = useBranding();
 
   if (!submission?.passed) { return null; }
 
   const preferred = currentUser.preferredName?.trim();
   const name = preferred ? preferred : `${currentUser.firstName} ${currentUser.lastName}`;
   const date = new Date(+submission.submissionDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-  const logo = makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo) : FallbackLogo;
+  const logo = branding.certificateWatermarkUrl !== "" ? branding.certificateWatermarkUrl
+    : makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo) : FallbackLogo;
 
   return (
     <>

@@ -19,6 +19,7 @@ export const SiteBrandingTypeDefs = gql`
     trainingButtonText: String!
     hiddenStaffActions: String!
     faviconUrl: String!
+    certificateWatermarkUrl: String!
     alertEnabled: String!
     alertColor: String!
     alertIcon: String!
@@ -47,6 +48,7 @@ export const SiteBrandingTypeDefs = gql`
     trainingButtonText: String
     hiddenStaffActions: String
     faviconUrl: String
+    certificateWatermarkUrl: String
     alertEnabled: String
     alertColor: String
     alertIcon: String

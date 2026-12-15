@@ -18,6 +18,7 @@ const BRANDING_FIELDS = `
   trainingButtonText
   hiddenStaffActions
   faviconUrl
+  certificateWatermarkUrl
   alertEnabled
   alertColor
   alertIcon
