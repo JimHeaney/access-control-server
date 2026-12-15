@@ -463,11 +463,10 @@ export interface MakerspaceRow {
   archived: boolean;
 }
 
-export interface ToolLoanRow {
-  id: number;
+export interface UserAchievementRow {
   userID: number;
-  toolItemInstanceID: number | null;
-  borrowedAt: Date;
+  achievementID: string;
+  earnedAt: Date;
 }
 
 export interface EquipmentSessionRow {
@@ -982,7 +981,7 @@ declare module "knex/types/tables.js" {
     InventoryLedger: InventoryLedgerRow;
     ToolItemTypes: ToolItemTypesRow;
     ToolItemInstances: ToolItemInstancesRow;
-    ToolLoans: ToolLoanRow;
+    UserAchievements: UserAchievementRow;
     Managers: ManagerRow;
     Staff: StaffRow;
     Trainers: TrainerRow;

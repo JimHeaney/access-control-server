@@ -65,10 +65,11 @@ const definitions: Definition[] = [
   { id: "return-it", name: "I promise I'll return it!", description: "Borrow a loaner tool", icon: "Handyman", target: () => 1, value: (s) => s.toolsBorrowed },
 ];
 
-export function computeAchievements(stats: AchievementStats): Achievement[] {
+export function computeAchievements(stats: AchievementStats, earned: ReadonlySet<string> = new Set()): Achievement[] {
   return definitions.map((d) => {
     const target = d.target(stats);
-    const progress = Math.min(d.value(stats), target);
+    // Once earned, an achievement stays earned regardless of current stats
+    const progress = earned.has(d.id) ? target : Math.min(d.value(stats), target);
     return { id: d.id, name: d.name, description: d.description, icon: d.icon, progress, target, unlocked: progress >= target };
   });
 }

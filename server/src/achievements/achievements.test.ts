@@ -31,6 +31,14 @@ describe("achievements", () => {
     assert.equal(get("machine-master").progress, 4);
   });
 
+  it("keeps earned achievements unlocked when current stats no longer show them", () => {
+    const result = computeAchievements(base, new Set(["return-it"]));
+    const loan = result.find((a) => a.id === "return-it")!;
+    assert.equal(loan.unlocked, true);
+    assert.equal(loan.progress, loan.target);
+    assert.equal(result.find((a) => a.id === "streak")!.unlocked, false);
+  });
+
   it("requires every makerspace for Well-Traveled", () => {
     const get = (s: AchievementStats) => computeAchievements(s).find((a) => a.id === "well-traveled")!;
     assert.equal(get({ ...base, maxMakerspacesInOneDay: 2 }).unlocked, false);

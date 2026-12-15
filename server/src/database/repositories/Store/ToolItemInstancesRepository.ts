@@ -5,6 +5,7 @@
 
 import { knex } from "../../knex/index.js";
 import { ToolItemInstancesRow } from "../../knex/tables.js";
+import { awardAchievement } from "../Achievements/AchievementsRepository.js";
 
 /**
  * Fetch all Tool Item Instances
@@ -90,7 +91,7 @@ export async function deleteToolItemInstance(id: number): Promise<boolean> {
  */
 export async function borrowItem(borrowerUserID: number, id: number): Promise<boolean> {
     await knex("ToolItemInstances").update({ borrowerUserID, borrowedAt: knex.fn.now(), status: "OUT" }).where({ id });
-    await knex("ToolLoans").insert({ userID: borrowerUserID, toolItemInstanceID: id });
+    await awardAchievement(borrowerUserID, "return-it");
     return true;
 }
 

@@ -16,6 +16,16 @@ export interface FavoriteEquipment {
 
 const num = (v: unknown) => Number(v ?? 0);
 
+export async function getEarnedAchievementIDs(userID: number): Promise<Set<string>> {
+  const rows = await knex("UserAchievements").where({ userID }).select("achievementID");
+  return new Set(rows.map((r) => r.achievementID));
+}
+
+/** Record an achievement against the account; does nothing if already earned */
+export async function awardAchievement(userID: number, achievementID: string): Promise<void> {
+  await knex("UserAchievements").insert({ userID, achievementID }).onConflict(["userID", "achievementID"]).ignore();
+}
+
 export async function getAchievementStats(userID: number): Promise<AchievementStats> {
   const [
     swipeDays,
@@ -41,7 +51,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     knex("PassedModules").where({ userID }).count({ count: "*" }).first(),
     knex("ModuleSubmissions").where({ makerID: userID, passed: false }).count({ count: "*" }).first(),
     knex("UnlockAttemptLogs").where({ userID, success: false }).count({ count: "*" }).first(),
-    knex("ToolLoans").where({ userID }).count({ count: "*" }).first(),
+    knex("ToolItemInstances").where({ borrowerUserID: userID }).count({ count: "*" }).first(),
   ]);
 
   const maxOf = (rows: { count?: unknown }[]) => rows.reduce((m, r) => Math.max(m, num(r.count)), 0);
