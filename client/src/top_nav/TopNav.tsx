@@ -16,6 +16,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import { useIsMobile } from "../common/IsMobileProvider";
 import TuneIcon from '@mui/icons-material/Tune';
 import LogoutIcon from '@mui/icons-material/Logout';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import { useMakeTheme } from "../common/MakeThemeProvider";
 import { parseNavLinks, useBranding } from "../common/BrandingProvider";
 import { makeCDNLink } from "../common/ImageFinder";
@@ -94,8 +95,8 @@ export default function TopNav() {
     >
       LOGIN
     </Button>
-    : <ButtonBase onClick={handleUserMenuOpen}>
-      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={2} padding={2}>
+    : <ButtonBase onClick={handleUserMenuOpen} aria-haspopup="menu" aria-expanded={userMenuOpen}>
+      <Stack direction={isMobile ? "row" : "row-reverse"} alignItems="center" spacing={isMobile ? 1 : 2} padding={2}>
         {
           isMobile
             ? <Avatar
@@ -110,6 +111,14 @@ export default function TopNav() {
         <Typography variant="body1" fontWeight={isMobile ? undefined : "bold"}>
           {`${currentUser.firstName} ${currentUser.lastName}`}
         </Typography>
+        <ArrowDropDownIcon
+          sx={{
+            marginLeft: "0 !important",
+            order: isMobile ? 0 : -1,
+            transform: userMenuOpen ? "rotate(180deg)" : "none",
+            transition: "transform 0.2s",
+          }}
+        />
       </Stack>
     </ButtonBase>
 
