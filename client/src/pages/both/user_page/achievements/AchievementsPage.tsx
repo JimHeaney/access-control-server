@@ -165,7 +165,7 @@ function AchievementRow({ achievement }: { achievement: Achievement }) {
           </Typography>
         </Stack>
         <Typography variant="caption" color="text.secondary">
-          {`${achievement.percentEarned < 1 && achievement.percentEarned > 0 ? "<1" : Math.round(achievement.percentEarned)}% of users have this achievement`}
+          {`${achievement.percentEarned > 0 && achievement.percentEarned < 0.1 ? "<0.1" : achievement.percentEarned.toFixed(1)}% of users have this achievement`}
         </Typography>
       </Stack>
     </Stack>
