@@ -32,6 +32,10 @@ import TimerIcon from "@mui/icons-material/Timer";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import BedtimeIcon from "@mui/icons-material/Bedtime";
 import HistoryIcon from "@mui/icons-material/History";
+import HourglassBottomIcon from "@mui/icons-material/HourglassBottom";
+import QuizIcon from "@mui/icons-material/Quiz";
+import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
+import RepeatIcon from "@mui/icons-material/Repeat";
 import { useQuery } from "@apollo/client/react";
 import { gql } from "@apollo/client";
 import { useCurrentUser } from "../../../../common/CurrentUserProvider";
@@ -42,6 +46,8 @@ import { useMakeTheme } from "../../../../common/MakeThemeProvider";
 const GET_MY_ACHIEVEMENTS = gql`
   query GetMyAchievements {
     myAchievements {
+      currentStreak
+      longestStreak
       favoriteEquipment {
         equipmentID
         name
@@ -95,7 +101,10 @@ const ICONS: Record<string, SvgIconComponent> = {
   Checklist: ChecklistIcon,
   Bedtime: BedtimeIcon,
   History: HistoryIcon,
-};
+  HourglassBottom: HourglassBottomIcon,
+  Quiz: QuizIcon,
+  AutoFixHigh: AutoFixHighIcon,
+  Repeat: RepeatIcon,
 
 function AchievementRow({ achievement }: { achievement: Achievement }) {
   const Icon = ICONS[achievement.icon] ?? EmojiEventsIcon;
@@ -188,6 +197,25 @@ export default function AchievementsPage() {
                   )}
                 </Stack>
               </Card>
+
+              <Stack direction="row" spacing={2}>
+                <Card variant="outlined" sx={{ flex: 1 }}>
+                  <Stack padding="16px" spacing={0.5}>
+                    <Typography variant="overline">Current streak</Typography>
+                    <Typography variant="h5">
+                      {`${myAchievements.currentStreak} ${myAchievements.currentStreak === 1 ? "day" : "days"}`}
+                    </Typography>
+                  </Stack>
+                </Card>
+                <Card variant="outlined" sx={{ flex: 1 }}>
+                  <Stack padding="16px" spacing={0.5}>
+                    <Typography variant="overline">Longest streak</Typography>
+                    <Typography variant="h5">
+                      {`${myAchievements.longestStreak} ${myAchievements.longestStreak === 1 ? "day" : "days"}`}
+                    </Typography>
+                  </Stack>
+                </Card>
+              </Stack>
 
               <Card variant="outlined">
                 <Stack paddingX="16px" divider={<Divider flexItem />}>

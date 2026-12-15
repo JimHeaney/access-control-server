@@ -25,6 +25,8 @@ export interface AchievementStats {
   /** Activated ACS-equipped pieces in the makerspace the user is closest to fully covering */
   fullHouseUsed: number;
   fullHouseTotal: number;
+  /** Most distinct quizzes passed in a single day */
+  maxQuizPassesInOneDay: number;
 }
 
 export interface Achievement {
@@ -73,6 +75,46 @@ export function longestStreak(days: string[]): number {
   return longest;
 }
 
+/** Longest run of consecutive weeks in which the user signed in on the same weekday */
+export function longestWeekdayStreak(days: string[]): number {
+  const weeksByWeekday = new Map<number, Set<number>>();
+  for (const d of new Set(days)) {
+    const time = Date.parse(d + "T00:00:00Z");
+    if (Number.isNaN(time)) continue;
+    const dow = new Date(time).getUTCDay();
+    const week = Math.floor((time / DAY_MS - dow) / 7);
+    if (!weeksByWeekday.has(dow)) weeksByWeekday.set(dow, new Set());
+    weeksByWeekday.get(dow)!.add(week);
+  }
+
+  let longest = 0;
+  for (const weeks of weeksByWeekday.values()) {
+    const sorted = [...weeks].sort((a, b) => a - b);
+    let run = 0;
+    for (let i = 0; i < sorted.length; i++) {
+      run = i > 0 && sorted[i] - sorted[i - 1] === 1 ? run + 1 : 1;
+      longest = Math.max(longest, run);
+    }
+  }
+  return longest;
+}
+
+/** Streak that is still alive: the run of consecutive days ending today (or yesterday, if they haven't signed in yet today) */
+export function currentStreak(days: string[], today: string): number {
+  const set = new Set(days);
+  const todayTime = Date.parse(today + "T00:00:00Z");
+  if (Number.isNaN(todayTime)) return 0;
+  const key = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+  let cursor = set.has(today) ? todayTime : todayTime - DAY_MS;
+  let run = 0;
+  while (set.has(key(cursor))) {
+    run++;
+    cursor -= DAY_MS;
+  }
+  return run;
+}
+
 interface Definition {
   id: string;
   name: string;
@@ -105,6 +147,10 @@ const definitions: Definition[] = [
   { id: "marathon", name: "Marathon", description: "Use a piece of equipment for 2 hours in one session (progress in minutes)", icon: "Timer", target: () => 120, value: (s) => Math.floor(s.longestSessionSeconds / 60) },
   { id: "full-house", name: "Full House", description: "Activate every ACS-equipped piece of equipment in a makerspace", icon: "Checklist", target: (s) => Math.max(s.fullHouseTotal, 1), value: (s) => s.fullHouseUsed },
   { id: "closer", name: "Closer", description: "Sign in within 30 minutes of a makerspace closing", icon: "Bedtime", target: () => 1, value: () => 0 },
+  { id: "timeout", name: "Timeout!", description: "Fail a quiz too many times and get locked out", icon: "HourglassBottom", target: () => 1, value: () => 0 },
+  { id: "quiz-whiz", name: "Quiz Whiz", description: "Pass 5 quizzes in a single day", icon: "Quiz", target: () => 5, value: (s) => s.maxQuizPassesInOneDay },
+  { id: "quizzard", name: "Quizzard", description: "Pass 10 quizzes in a single day", icon: "AutoFixHigh", target: () => 10, value: (s) => s.maxQuizPassesInOneDay },
+  { id: "regular-regular", name: "Regular Regular", description: "Sign in on the same weekday 10 weeks in a row", icon: "Repeat", target: () => 10, value: (s) => longestWeekdayStreak(s.signInDays) },
   { id: "comeback-kid", name: "Comeback Kid", description: "Sign in again after 90 or more days away", icon: "History", target: () => 1, value: (s) => (s.longestSignInGapDays >= 90 ? 1 : 0) },
 ];
 export function computeAchievements(stats: AchievementStats, earned: ReadonlySet<string> = new Set()): Achievement[] {

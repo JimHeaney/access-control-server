@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { computeAchievements, longestGapDays, longestStreak, AchievementStats } from "./achievements.js";
+import { computeAchievements, currentStreak, longestGapDays, longestStreak, longestWeekdayStreak, AchievementStats } from "./achievements.js";
 
 const base: AchievementStats = {
   signInDays: [],
@@ -20,6 +20,7 @@ const base: AchievementStats = {
   longestSignInGapDays: 0,
   fullHouseUsed: 0,
   fullHouseTotal: 0,
+  maxQuizPassesInOneDay: 0,
 };
 
 describe("achievements", () => {
@@ -63,6 +64,16 @@ describe("achievements", () => {
     assert.equal(longestGapDays(["2026-01-01", "2026-04-01", "2026-04-02"]), 90);
     assert.equal(get({ ...base, longestSignInGapDays: 90 }, "comeback-kid").unlocked, true);
     assert.equal(get({ ...base, longestSignInGapDays: 89 }, "comeback-kid").unlocked, false);
+  });
+
+  it("computes weekday streaks and the live current streak", () => {
+    // Mondays 2026-03-02, 03-09, 03-16 are consecutive weeks; 03-30 skips a week
+    assert.equal(longestWeekdayStreak(["2026-03-02", "2026-03-09", "2026-03-16", "2026-03-30"]), 3);
+    assert.equal(longestWeekdayStreak(["2026-03-02", "2026-03-10"]), 1);
+    const days = ["2026-03-08", "2026-03-09", "2026-03-10"];
+    assert.equal(currentStreak(days, "2026-03-10"), 3);
+    assert.equal(currentStreak(days, "2026-03-11"), 3);
+    assert.equal(currentStreak(days, "2026-03-12"), 0);
   });
 
   it("counts weekend days and the 2 hour Marathon", () => {

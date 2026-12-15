@@ -102,6 +102,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     distinctEquipment,
     quizOutcomes,
     makerspaceCoverage,
+    quizPassDays,
   ] = await Promise.all([
     knex("RoomSwipes").where({ userID }).distinct(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
@@ -133,6 +134,9 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
        ) q`,
       [userID]
     ),
+    knex("ModuleSubmissions").where({ makerID: userID, passed: true })
+      .groupByRaw(`date("submissionDate")`)
+      .select(knex.raw(`count(distinct "moduleID") as count`)),
     // ACS-equipped means at least one instance is paired to a reader
     knex.raw(
       `SELECT r."makerspaceID" AS id,
@@ -174,6 +178,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     longestSignInGapDays: longestGapDays(swipeDays.map((r: { day: string }) => r.day)),
     fullHouseUsed: best?.used ?? 0,
     fullHouseTotal: best?.total ?? 0,
+    maxQuizPassesInOneDay: maxOf(quizPassDays),
   };
 }
 

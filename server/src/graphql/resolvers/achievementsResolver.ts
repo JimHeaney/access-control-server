@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
 import { ApolloContext } from "../../context.js";
-import { computeAchievements } from "../../achievements/achievements.js";
+import { computeAchievements, currentStreak, longestStreak } from "../../achievements/achievements.js";
 import {
   awardEarnedAchievements,
   getAchievementStats,
@@ -18,7 +18,13 @@ const AchievementsResolver = {
         getAchievementStats(userID),
         getFavoriteEquipment(userID),
       ]);
-      return { favoriteEquipment, achievements: computeAchievements(stats, earned) };
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+      return {
+        currentStreak: currentStreak(stats.signInDays, today),
+        longestStreak: longestStreak(stats.signInDays),
+        favoriteEquipment,
+        achievements: computeAchievements(stats, earned),
+      };
     },
   },
 };

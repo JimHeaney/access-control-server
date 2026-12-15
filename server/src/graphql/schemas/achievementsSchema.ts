@@ -19,6 +19,8 @@ export const AchievementsTypeDefs = gql`
     }
 
     type MyAchievements {
+        currentStreak: Int!
+        longestStreak: Int!
         favoriteEquipment: FavoriteEquipment
         achievements: [Achievement!]!
     }
