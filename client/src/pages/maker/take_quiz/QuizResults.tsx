@@ -10,6 +10,7 @@ import SubmissionCard from "./SubmissionCard";
 import ResultsCard from "./ResultsCard";
 import EquipmentProgressCard from "./EquipmentProgessCard";
 import RetakeQuiz from "./RetakeQuiz";
+import CompletionCertificate from "./CompletionCertificate";
 import { useIsMobile } from "../../../common/IsMobileProvider";
 import { useCurrentUser } from "../../../common/CurrentUserProvider";
 import { useMakeTheme } from "../../../common/MakeThemeProvider";
@@ -77,6 +78,7 @@ export default function QuizResults() {
                 <SubmissionCard module={moduleResult.data?.module} submission={passedSubmissionResult.data?.submission} />
                 {isMobile && moduleResult.data ? <RetakeQuiz moduleID={moduleResult.data?.module.id} ></RetakeQuiz> : <></>}
                 {isMobile && moduleResult.data && <EquipmentProgressCard moduleID={moduleResult.data?.module.id} />}
+                <CompletionCertificate module={moduleResult.data?.module} submission={passedSubmissionResult.data?.submission} />
                 <ResultsCard summary={passedSubmissionResult.data?.submission.summary}></ResultsCard>
               </Stack>
               <Stack direction="column" width={isMobile ? "100%" : "50%"} spacing={2}>
@@ -90,6 +92,7 @@ export default function QuizResults() {
                 <SubmissionCard module={moduleResult.data?.module} submission={currentSubmissionResult.data?.latestSubmission} />
                 {isMobile && moduleResult.data ? <RetakeQuiz moduleID={moduleResult.data?.module.id} ></RetakeQuiz> : <></>}
                 {isMobile && moduleResult.data && <EquipmentProgressCard moduleID={moduleResult.data?.module.id} />}
+                <CompletionCertificate module={moduleResult.data?.module} submission={currentSubmissionResult.data?.latestSubmission} />
                 <ResultsCard summary={currentSubmissionResult.data?.latestSubmission.summary}></ResultsCard>
               </Stack>
               <Stack direction="column" width={isMobile ? "100%" : "50%"} spacing={2}>

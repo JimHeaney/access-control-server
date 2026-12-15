@@ -21,6 +21,7 @@ export interface CurrentUser {
   username: string;
   firstName: string;
   lastName: string;
+  preferredName?: string | null;
   setupComplete: boolean;
   balance: string;
   hasHolds: boolean;
