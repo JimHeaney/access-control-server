@@ -12,6 +12,12 @@ const base: AchievementStats = {
   maxMakerspacesInOneDay: 0,
   totalMakerspaces: 3,
   toolsBorrowed: 0,
+  earlyBirdSignIns: 0,
+  lateActivations: 0,
+  longestSessionSeconds: 0,
+  firstTryPasses: 0,
+  retryPasses: 0,
+  distinctEquipmentUsed: 0,
 };
 
 describe("achievements", () => {
@@ -43,5 +49,15 @@ describe("achievements", () => {
     const get = (s: AchievementStats) => computeAchievements(s).find((a) => a.id === "well-traveled")!;
     assert.equal(get({ ...base, maxMakerspacesInOneDay: 2 }).unlocked, false);
     assert.equal(get({ ...base, maxMakerspacesInOneDay: 3 }).unlocked, true);
+  });
+
+  it("counts weekend days and the 2 hour Marathon", () => {
+    // 2026-03-07 and 03-08 are Sat/Sun, 03-09 is Monday
+    const result = computeAchievements({ ...base, signInDays: ["2026-03-07", "2026-03-08", "2026-03-09"], longestSessionSeconds: 7200 });
+    const get = (id: string) => result.find((a) => a.id === id)!;
+    assert.equal(get("weekend-warrior").progress, 2);
+    assert.equal(get("regular").progress, 3);
+    assert.equal(get("first-steps").unlocked, true);
+    assert.equal(get("marathon").unlocked, true);
   });
 });

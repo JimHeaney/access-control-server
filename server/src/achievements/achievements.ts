@@ -12,6 +12,16 @@ export interface AchievementStats {
   maxMakerspacesInOneDay: number;
   totalMakerspaces: number;
   toolsBorrowed: number;
+  /** Sign-ins within 10 minutes of the makerspace opening */
+  earlyBirdSignIns: number;
+  /** Equipment activations at or after 5pm */
+  lateActivations: number;
+  longestSessionSeconds: number;
+  /** Quizzes passed on the first attempt */
+  firstTryPasses: number;
+  /** Quizzes passed after at least one failed attempt */
+  retryPasses: number;
+  distinctEquipmentUsed: number;
 }
 
 export interface Achievement {
@@ -25,6 +35,16 @@ export interface Achievement {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Number of distinct sign-in days (YYYY-MM-DD) that fall on a Saturday or Sunday */
+export function weekendDays(days: string[]): number {
+  return [...new Set(days)].filter((d) => {
+    const dow = new Date(d + "T00:00:00Z").getUTCDay();
+    return dow === 0 || dow === 6;
+  }).length;
+}
+
+const distinctDays = (s: AchievementStats) => new Set(s.signInDays).size;
 
 /** Longest run of consecutive calendar days in a list of YYYY-MM-DD strings */
 export function longestStreak(days: string[]): number {
@@ -63,6 +83,16 @@ const definitions: Definition[] = [
   { id: "busy-day", name: "Busy Day", description: "Activate 10 pieces of equipment in the same day", icon: "EventAvailable", target: () => 10, value: (s) => s.maxEquipmentInOneDay },
   { id: "well-traveled", name: "Well-Traveled", description: "Sign in to all makerspaces in a single day", icon: "Explore", target: (s) => Math.max(s.totalMakerspaces, 1), value: (s) => s.maxMakerspacesInOneDay },
   { id: "return-it", name: "I promise I'll return it!", description: "Borrow a loaner tool", icon: "Handyman", target: () => 1, value: (s) => s.toolsBorrowed },
+    { id: "first-steps", name: "First Steps", description: "Sign in to a makerspace for the first time", icon: "DirectionsWalk", target: () => 1, value: distinctDays },
+    { id: "regular", name: "Regular", description: "Sign in on 25 different days", icon: "CalendarMonth", target: () => 25, value: distinctDays },
+    { id: "veteran", name: "Veteran", description: "Sign in on 100 different days", icon: "MilitaryTech", target: () => 100, value: distinctDays },
+    { id: "early-bird", name: "Early Bird", description: "Sign in within 10 minutes of a makerspace opening", icon: "WbSunny", target: () => 1, value: (s) => s.earlyBirdSignIns },
+    { id: "night-owl", name: "Night Owl", description: "Activate equipment after 5pm", icon: "NightsStay", target: () => 1, value: (s) => s.lateActivations },
+    { id: "weekend-warrior", name: "Weekend Warrior", description: "Sign in on 10 different weekend days", icon: "Weekend", target: () => 10, value: (s) => weekendDays(s.signInDays) },
+    { id: "perfectionist", name: "Perfectionist", description: "Pass a quiz on the first attempt", icon: "TaskAlt", target: () => 1, value: (s) => s.firstTryPasses },
+    { id: "persistence", name: "Persistence Pays Off", description: "Fail a quiz, then pass the same one", icon: "Replay", target: () => 1, value: (s) => s.retryPasses },
+    { id: "hands-on", name: "Hands-On", description: "Activate 25 different pieces of equipment", icon: "PanTool", target: () => 25, value: (s) => s.distinctEquipmentUsed },
+    { id: "marathon", name: "Marathon", description: "Use a piece of equipment for 2 hours in one session (progress in minutes)", icon: "Timer", target: () => 120, value: (s) => Math.floor(s.longestSessionSeconds / 60) },
 ];
 
 export function computeAchievements(stats: AchievementStats, earned: ReadonlySet<string> = new Set()): Achievement[] {

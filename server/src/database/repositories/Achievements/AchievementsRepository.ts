@@ -5,6 +5,7 @@
 
 import { knex } from "../../knex/index.js";
 import { AchievementStats, computeAchievements } from "../../../achievements/achievements.js";
+import { getMakerspaceHoursOnDay } from "../Makerspaces/MakerspaceHoursRepository.js";
 
 export interface FavoriteEquipment {
   equipmentID: number;
@@ -48,6 +49,36 @@ export async function awardEarnedAchievements(userID: number): Promise<Set<strin
   return earned;
 }
 
+const EARLY_BIRD_WINDOW_MINUTES = 10;
+const MAKERSPACE_TIMEZONE = "America/New_York";
+
+/**
+ * Award Early Bird if the sign-in happened within 10 minutes of the room's makerspace opening.
+ * Checked at sign-in time since opening hours can change afterwards. Errors are logged, never thrown.
+ */
+export async function awardEarlyBirdIfEligible(userID: number, roomID: number): Promise<void> {
+  try {
+    const room = await knex("Rooms").where({ id: roomID }).first("makerspaceID");
+    if (!room?.makerspaceID) return;
+
+    const now = new Date();
+    const hours = await getMakerspaceHoursOnDay(now, room.makerspaceID);
+    if (hours.closed || !hours.open) return;
+
+    const [openH, openM] = String(hours.open).split(":").map(Number);
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: MAKERSPACE_TIMEZONE, hour: "numeric", minute: "numeric", hourCycle: "h23",
+    }).formatToParts(now);
+    const nowMinutes = Number(parts.find((p) => p.type === "hour")?.value) * 60 + Number(parts.find((p) => p.type === "minute")?.value);
+
+    if (Math.abs(nowMinutes - (openH * 60 + openM)) <= EARLY_BIRD_WINDOW_MINUTES) {
+      await awardAchievement(userID, "early-bird");
+    }
+  } catch (err) {
+    console.error(`Failed to check Early Bird for user ${userID}`, err);
+  }
+}
+
 export async function getAchievementStats(userID: number): Promise<AchievementStats> {
   const [
     swipeDays,
@@ -59,6 +90,10 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     failedQuizzes,
     failedActivations,
     toolsBorrowed,
+    lateActivations,
+    longestSession,
+    distinctEquipment,
+    quizOutcomes,
   ] = await Promise.all([
     knex("RoomSwipes").where({ userID }).distinct(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
@@ -74,6 +109,25 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     knex("ModuleSubmissions").where({ makerID: userID, passed: false }).count({ count: "*" }).first(),
     knex("UnlockAttemptLogs").where({ userID, success: false }).count({ count: "*" }).first(),
     knex("ToolItemInstances").where({ borrowerUserID: userID }).count({ count: "*" }).first(),
+    knex("EquipmentSessions").where({ userID })
+      .whereRaw(`extract(hour from "start" at time zone ?) >= 17`, [MAKERSPACE_TIMEZONE])
+      .count({ count: "*" }).first(),
+    knex("EquipmentSessions").where({ userID }).max({ longest: "sessionLength" }).first(),
+    knex("EquipmentSessions").where({ userID }).whereNotNull("equipmentID").countDistinct({ count: "equipmentID" }).first(),
+    knex.raw(
+      `SELECT
+         count(*) FILTER (WHERE first_passed) AS first_try,
+         count(*) FILTER (WHERE NOT first_passed AND ever_passed) AS retry
+       FROM (
+         SELECT
+           (array_agg(passed ORDER BY "submissionDate", id))[1] AS first_passed,
+           bool_or(passed) AS ever_passed
+         FROM "ModuleSubmissions"
+         WHERE "makerID" = ?
+         GROUP BY "moduleID"
+       ) q`,
+      [userID]
+    ),
   ]);
 
   const maxOf = (rows: { count?: unknown }[]) => rows.reduce((m, r) => Math.max(m, num(r.count)), 0);
@@ -88,6 +142,12 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     maxMakerspacesInOneDay: maxOf(makerspacesPerDay),
     totalMakerspaces: num(totalMakerspaces?.count),
     toolsBorrowed: num(toolsBorrowed?.count),
+    earlyBirdSignIns: 0,
+    lateActivations: num(lateActivations?.count),
+    longestSessionSeconds: num(longestSession?.longest),
+    firstTryPasses: num(quizOutcomes.rows[0]?.first_try),
+    retryPasses: num(quizOutcomes.rows[0]?.retry),
+    distinctEquipmentUsed: num(distinctEquipment?.count),
   };
 }
 

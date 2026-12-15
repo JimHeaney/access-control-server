@@ -41,9 +41,11 @@ export async function endLatestEquipmentSession(equipmentID: number, readerSlug:
         .orderBy("start", "desc")
         .first();
     if (latest == undefined) return undefined;
-    return await knex("EquipmentSessions")
+    const result = await knex("EquipmentSessions")
         .update({ sessionLength: Math.floor(((new Date()).getTime() - latest.start.getTime()) / 1000) })
         .where({ id: latest.id });
+    if (latest.userID) void awardEarnedAchievements(latest.userID);
+    return result;
 }
 
 /**

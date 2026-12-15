@@ -20,6 +20,16 @@ import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import ExploreIcon from "@mui/icons-material/Explore";
 import HandymanIcon from "@mui/icons-material/Handyman";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import DirectionsWalkIcon from "@mui/icons-material/DirectionsWalk";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
+import WbSunnyIcon from "@mui/icons-material/WbSunny";
+import NightsStayIcon from "@mui/icons-material/NightsStay";
+import WeekendIcon from "@mui/icons-material/Weekend";
+import TaskAltIcon from "@mui/icons-material/TaskAlt";
+import ReplayIcon from "@mui/icons-material/Replay";
+import PanToolIcon from "@mui/icons-material/PanTool";
+import TimerIcon from "@mui/icons-material/Timer";
 import { useQuery } from "@apollo/client/react";
 import { gql } from "@apollo/client";
 import { useCurrentUser } from "../../../../common/CurrentUserProvider";
@@ -71,6 +81,16 @@ const ICONS: Record<string, SvgIconComponent> = {
   EventAvailable: EventAvailableIcon,
   Explore: ExploreIcon,
   Handyman: HandymanIcon,
+  DirectionsWalk: DirectionsWalkIcon,
+  CalendarMonth: CalendarMonthIcon,
+  MilitaryTech: MilitaryTechIcon,
+  WbSunny: WbSunnyIcon,
+  NightsStay: NightsStayIcon,
+  Weekend: WeekendIcon,
+  TaskAlt: TaskAltIcon,
+  Replay: ReplayIcon,
+  PanTool: PanToolIcon,
+  Timer: TimerIcon,
 };
 
 function AchievementRow({ achievement }: { achievement: Achievement }) {
