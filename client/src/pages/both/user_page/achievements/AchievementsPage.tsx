@@ -107,6 +107,7 @@ const ICONS: Record<string, SvgIconComponent> = {
   Quiz: QuizIcon,
   AutoFixHigh: AutoFixHighIcon,
   Repeat: RepeatIcon,
+};
 
 function AchievementRow({ achievement }: { achievement: Achievement }) {
   const Icon = ICONS[achievement.icon] ?? EmojiEventsIcon;
