@@ -40,6 +40,9 @@ services:
       SERVER_API_PASSWORD: ${SERVER_API_PASSWORD:-demo_api_password}
       VITE_ORIGIN: http://localhost:${PORT:-3000}
       VITE_URL: http://localhost:${PORT:-3000}/app
+      VITE_GRAPHQL_URL: http://localhost:${PORT:-3000}/graphql
+      VITE_LOGIN_URL: http://localhost:${PORT:-3000}/login
+      VITE_LOGOUT_URL: http://localhost:${PORT:-3000}/logout
       ENTRY_POINT: ${ENTRY_POINT:-https://mocksaml.com/api/saml/sso}
       CALLBACK_URL: http://localhost:${PORT:-3000}/login/callback
       ISSUER: ${ISSUER:-makerspace-demo}
