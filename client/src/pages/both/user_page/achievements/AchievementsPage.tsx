@@ -24,7 +24,6 @@ import DirectionsWalkIcon from "@mui/icons-material/DirectionsWalk";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import MilitaryTechIcon from "@mui/icons-material/MilitaryTech";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
-import NightsStayIcon from "@mui/icons-material/NightsStay";
 import WeekendIcon from "@mui/icons-material/Weekend";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import ReplayIcon from "@mui/icons-material/Replay";
@@ -88,7 +87,6 @@ const ICONS: Record<string, SvgIconComponent> = {
   CalendarMonth: CalendarMonthIcon,
   MilitaryTech: MilitaryTechIcon,
   WbSunny: WbSunnyIcon,
-  NightsStay: NightsStayIcon,
   Weekend: WeekendIcon,
   TaskAlt: TaskAltIcon,
   Replay: ReplayIcon,

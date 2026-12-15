@@ -14,8 +14,6 @@ export interface AchievementStats {
   toolsBorrowed: number;
   /** Sign-ins within 10 minutes of the makerspace opening */
   earlyBirdSignIns: number;
-  /** Equipment activations at or after 5pm */
-  lateActivations: number;
   longestSessionSeconds: number;
   /** Quizzes passed on the first attempt */
   firstTryPasses: number;
@@ -100,7 +98,6 @@ const definitions: Definition[] = [
   { id: "regular", name: "Regular", description: "Sign in on 25 different days", icon: "CalendarMonth", target: () => 25, value: distinctDays },
   { id: "veteran", name: "Veteran", description: "Sign in on 100 different days", icon: "MilitaryTech", target: () => 100, value: distinctDays },
   { id: "early-bird", name: "Early Bird", description: "Sign in within 10 minutes of a makerspace opening", icon: "WbSunny", target: () => 1, value: (s) => s.earlyBirdSignIns },
-  { id: "night-owl", name: "Night Owl", description: "Activate equipment after 5pm", icon: "NightsStay", target: () => 1, value: (s) => s.lateActivations },
   { id: "weekend-warrior", name: "Weekend Warrior", description: "Sign in on 10 different weekend days", icon: "Weekend", target: () => 10, value: (s) => weekendDays(s.signInDays) },
   { id: "perfectionist", name: "Perfectionist", description: "Pass a quiz on the first attempt", icon: "TaskAlt", target: () => 1, value: (s) => s.firstTryPasses },
   { id: "persistence", name: "Persistence Pays Off", description: "Fail a quiz, then pass the same one", icon: "Replay", target: () => 1, value: (s) => s.retryPasses },

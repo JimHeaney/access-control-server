@@ -13,7 +13,6 @@ const base: AchievementStats = {
   totalMakerspaces: 3,
   toolsBorrowed: 0,
   earlyBirdSignIns: 0,
-  lateActivations: 0,
   longestSessionSeconds: 0,
   firstTryPasses: 0,
   retryPasses: 0,

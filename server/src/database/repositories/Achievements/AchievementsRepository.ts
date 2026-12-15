@@ -98,7 +98,6 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     failedQuizzes,
     failedActivations,
     toolsBorrowed,
-    lateActivations,
     longestSession,
     distinctEquipment,
     quizOutcomes,
@@ -118,9 +117,6 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     knex("ModuleSubmissions").where({ makerID: userID, passed: false }).count({ count: "*" }).first(),
     knex("UnlockAttemptLogs").where({ userID, success: false }).count({ count: "*" }).first(),
     knex("ToolItemInstances").where({ borrowerUserID: userID }).count({ count: "*" }).first(),
-    knex("EquipmentSessions").where({ userID })
-      .whereRaw(`extract(hour from "start" at time zone ?) >= 17`, [MAKERSPACE_TIMEZONE])
-      .count({ count: "*" }).first(),
     knex("EquipmentSessions").where({ userID }).max({ longest: "sessionLength" }).first(),
     knex("EquipmentSessions").where({ userID }).whereNotNull("equipmentID").countDistinct({ count: "equipmentID" }).first(),
     knex.raw(
@@ -171,7 +167,6 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     totalMakerspaces: num(totalMakerspaces?.count),
     toolsBorrowed: num(toolsBorrowed?.count),
     earlyBirdSignIns: 0,
-    lateActivations: num(lateActivations?.count),
     longestSessionSeconds: num(longestSession?.longest),
     firstTryPasses: num(quizOutcomes.rows[0]?.first_try),
     retryPasses: num(quizOutcomes.rows[0]?.retry),
