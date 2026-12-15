@@ -12,6 +12,7 @@ import CircularProgressWithContent from "./CircularProgressWithContent";
 import CheckIcon from '@mui/icons-material/Check';
 import { useIsMobile } from "./IsMobileProvider";
 import { toast } from "react-toastify";
+import CertificateCard from "./CertificateCard";
 
 interface EquipmentTrainingModalProps {
   makerspaceTrainings: {
@@ -58,6 +59,12 @@ export default function EquipmentTrainingModal(props: EquipmentTrainingModalProp
   const percentComplete: number = Math.round(totalReqsComplete / totalRequirements * 100);
 
   const [open, setOpen] = useState(false);
+
+  // Completion date is when the last passed training was taken; today if only a staff sign-off applies
+  const completionTimes = [...makerspaceStatuses, ...roomStatuses, ...equipmentStatuses]
+    .map((module) => new Date(module.submissionDate).getTime())
+    .filter((time) => !isNaN(time));
+  const completionDate = completionTimes.length > 0 ? new Date(Math.max(...completionTimes)) : new Date();
 
   if (props.equipmentTrainings.trainingModules.length === 0 && !props.requiresInPerson) {
     return;
@@ -238,6 +245,16 @@ export default function EquipmentTrainingModal(props: EquipmentTrainingModalProp
                     ? <Typography variant="subtitle2">
                       All Set Until: {byExpiry[0].expirationDate}
                     </Typography>
+                    : null
+                }
+                {
+                  (totalRequirements === totalReqsComplete && !user.visitor)
+                    ? <CertificateCard
+                      cardTitle="Certificate"
+                      statement="has completed all training requirements for"
+                      subject={props.equipmentTrainings.name}
+                      date={completionDate}
+                    />
                     : null
                 }
               </Stack>
