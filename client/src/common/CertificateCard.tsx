@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Box, Button, Card, CardContent, Typography } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
-import FallbackLogo from "../assets/shed logo orange white.png";
+import FallbackLogo from "../assets/makeacs-logo-horizontal.png";
 import { makeCDNLink } from "./ImageFinder";
 import { useMakeTheme } from "./MakeThemeProvider";
 import { useBranding } from "./BrandingProvider";
