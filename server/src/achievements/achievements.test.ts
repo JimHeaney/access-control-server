@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { computeAchievements, longestStreak, AchievementStats } from "./achievements.js";
+import { computeAchievements, longestGapDays, longestStreak, AchievementStats } from "./achievements.js";
 
 const base: AchievementStats = {
   signInDays: [],
@@ -18,6 +18,9 @@ const base: AchievementStats = {
   firstTryPasses: 0,
   retryPasses: 0,
   distinctEquipmentUsed: 0,
+  longestSignInGapDays: 0,
+  fullHouseUsed: 0,
+  fullHouseTotal: 0,
 };
 
 describe("achievements", () => {
@@ -49,6 +52,18 @@ describe("achievements", () => {
     const get = (s: AchievementStats) => computeAchievements(s).find((a) => a.id === "well-traveled")!;
     assert.equal(get({ ...base, maxMakerspacesInOneDay: 2 }).unlocked, false);
     assert.equal(get({ ...base, maxMakerspacesInOneDay: 3 }).unlocked, true);
+  });
+
+  it("tracks Full House coverage and Comeback Kid gaps", () => {
+    const get = (s: AchievementStats, id: string) => computeAchievements(s).find((a) => a.id === id)!;
+    const partial = get({ ...base, fullHouseUsed: 3, fullHouseTotal: 5 }, "full-house");
+    assert.equal(partial.progress, 3);
+    assert.equal(partial.target, 5);
+    assert.equal(partial.unlocked, false);
+    assert.equal(get({ ...base, fullHouseUsed: 5, fullHouseTotal: 5 }, "full-house").unlocked, true);
+    assert.equal(longestGapDays(["2026-01-01", "2026-04-01", "2026-04-02"]), 90);
+    assert.equal(get({ ...base, longestSignInGapDays: 90 }, "comeback-kid").unlocked, true);
+    assert.equal(get({ ...base, longestSignInGapDays: 89 }, "comeback-kid").unlocked, false);
   });
 
   it("counts weekend days and the 2 hour Marathon", () => {

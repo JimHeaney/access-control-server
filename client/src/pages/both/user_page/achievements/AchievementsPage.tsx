@@ -30,6 +30,9 @@ import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import ReplayIcon from "@mui/icons-material/Replay";
 import PanToolIcon from "@mui/icons-material/PanTool";
 import TimerIcon from "@mui/icons-material/Timer";
+import ChecklistIcon from "@mui/icons-material/Checklist";
+import BedtimeIcon from "@mui/icons-material/Bedtime";
+import HistoryIcon from "@mui/icons-material/History";
 import { useQuery } from "@apollo/client/react";
 import { gql } from "@apollo/client";
 import { useCurrentUser } from "../../../../common/CurrentUserProvider";
@@ -91,6 +94,9 @@ const ICONS: Record<string, SvgIconComponent> = {
   Replay: ReplayIcon,
   PanTool: PanToolIcon,
   Timer: TimerIcon,
+  Checklist: ChecklistIcon,
+  Bedtime: BedtimeIcon,
+  History: HistoryIcon,
 };
 
 function AchievementRow({ achievement }: { achievement: Achievement }) {

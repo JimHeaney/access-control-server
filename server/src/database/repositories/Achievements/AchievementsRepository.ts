@@ -4,7 +4,7 @@
  */
 
 import { knex } from "../../knex/index.js";
-import { AchievementStats, computeAchievements } from "../../../achievements/achievements.js";
+import { AchievementStats, computeAchievements, longestGapDays } from "../../../achievements/achievements.js";
 import { getMakerspaceHoursOnDay } from "../Makerspaces/MakerspaceHoursRepository.js";
 
 export interface FavoriteEquipment {
@@ -49,33 +49,41 @@ export async function awardEarnedAchievements(userID: number): Promise<Set<strin
   return earned;
 }
 
-const EARLY_BIRD_WINDOW_MINUTES = 10;
+const SIGN_IN_WINDOW_MINUTES = 10;
+const CLOSER_WINDOW_MINUTES = 30;
 const MAKERSPACE_TIMEZONE = "America/New_York";
 
 /**
- * Award Early Bird if the sign-in happened within 10 minutes of the room's makerspace opening.
+ * Award Early Bird (sign-in within 10 minutes of opening) and Closer (sign-in within 30 minutes of closing).
  * Checked at sign-in time since opening hours can change afterwards. Errors are logged, never thrown.
  */
-export async function awardEarlyBirdIfEligible(userID: number, roomID: number): Promise<void> {
+export async function awardHoursAchievements(userID: number, roomID: number): Promise<void> {
   try {
     const room = await knex("Rooms").where({ id: roomID }).first("makerspaceID");
     if (!room?.makerspaceID) return;
 
     const now = new Date();
     const hours = await getMakerspaceHoursOnDay(now, room.makerspaceID);
-    if (hours.closed || !hours.open) return;
+    if (hours.closed || !hours.open || !hours.close) return;
 
-    const [openH, openM] = String(hours.open).split(":").map(Number);
+    const toMinutes = (t: string) => {
+      const [h, m] = String(t).split(":").map(Number);
+      return h * 60 + m;
+    };
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: MAKERSPACE_TIMEZONE, hour: "numeric", minute: "numeric", hourCycle: "h23",
     }).formatToParts(now);
     const nowMinutes = Number(parts.find((p) => p.type === "hour")?.value) * 60 + Number(parts.find((p) => p.type === "minute")?.value);
 
-    if (Math.abs(nowMinutes - (openH * 60 + openM)) <= EARLY_BIRD_WINDOW_MINUTES) {
+    if (Math.abs(nowMinutes - toMinutes(hours.open)) <= SIGN_IN_WINDOW_MINUTES) {
       await awardAchievement(userID, "early-bird");
     }
+    const untilClose = toMinutes(hours.close) - nowMinutes;
+    if (untilClose >= 0 && untilClose <= CLOSER_WINDOW_MINUTES) {
+      await awardAchievement(userID, "closer");
+    }
   } catch (err) {
-    console.error(`Failed to check Early Bird for user ${userID}`, err);
+    console.error(`Failed to check hours achievements for user ${userID}`, err);
   }
 }
 
@@ -94,6 +102,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     longestSession,
     distinctEquipment,
     quizOutcomes,
+    makerspaceCoverage,
   ] = await Promise.all([
     knex("RoomSwipes").where({ userID }).distinct(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
@@ -128,9 +137,28 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
        ) q`,
       [userID]
     ),
+    // Equipment counts as ACS-equipped once any session has been logged through a reader
+    knex.raw(
+      `SELECT r."makerspaceID" AS id,
+              count(*) AS total,
+              count(*) FILTER (WHERE EXISTS (
+                SELECT 1 FROM "EquipmentSessions" u WHERE u."equipmentID" = e.id AND u."userID" = ?
+              )) AS used
+       FROM "Equipment" e
+       JOIN "Rooms" r ON r.id = e."roomID"
+       WHERE e.archived = false AND r."makerspaceID" IS NOT NULL
+         AND EXISTS (SELECT 1 FROM "EquipmentSessions" a WHERE a."equipmentID" = e.id AND a."readerSlug" IS NOT NULL)
+       GROUP BY r."makerspaceID"`,
+      [userID]
+    ),
   ]);
 
   const maxOf = (rows: { count?: unknown }[]) => rows.reduce((m, r) => Math.max(m, num(r.count)), 0);
+
+  // Closest makerspace to being fully covered
+  const best = (makerspaceCoverage.rows as { total: unknown; used: unknown }[])
+    .map((r) => ({ total: num(r.total), used: num(r.used) }))
+    .sort((a, b) => b.used / b.total - a.used / a.total || b.total - a.total)[0];
 
   return {
     signInDays: swipeDays.map((r: { day: string }) => r.day),
@@ -148,6 +176,9 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     firstTryPasses: num(quizOutcomes.rows[0]?.first_try),
     retryPasses: num(quizOutcomes.rows[0]?.retry),
     distinctEquipmentUsed: num(distinctEquipment?.count),
+    longestSignInGapDays: longestGapDays(swipeDays.map((r: { day: string }) => r.day)),
+    fullHouseUsed: best?.used ?? 0,
+    fullHouseTotal: best?.total ?? 0,
   };
 }
 
