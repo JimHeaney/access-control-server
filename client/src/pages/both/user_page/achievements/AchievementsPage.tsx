@@ -62,6 +62,7 @@ const GET_MY_ACHIEVEMENTS = gql`
         progress
         target
         unlocked
+        unlockedAt
       }
     }
   }
@@ -75,6 +76,7 @@ interface Achievement {
   progress: number;
   target: number;
   unlocked: boolean;
+  unlockedAt?: string | null;
 }
 
 const ICONS: Record<string, SvgIconComponent> = {
@@ -133,7 +135,17 @@ function AchievementRow({ achievement }: { achievement: Achievement }) {
           <Typography variant="subtitle1" fontWeight="bold">
             {achievement.name}
           </Typography>
-          {achievement.unlocked && <Chip size="small" color="success" label="Unlocked" />}
+          {achievement.unlocked && (
+            <Chip
+              size="small"
+              color="success"
+              label={
+                achievement.unlockedAt
+                  ? `Unlocked ${new Date(achievement.unlockedAt).toLocaleDateString()}`
+                  : "Unlocked"
+              }
+            />
+          )}
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {achievement.description}

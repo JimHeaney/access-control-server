@@ -22,6 +22,11 @@ export async function getEarnedAchievementIDs(userID: number): Promise<Set<strin
   return new Set(rows.map((r) => r.achievementID));
 }
 
+export async function getEarnedDates(userID: number): Promise<Map<string, string>> {
+  const rows = await knex("UserAchievements").where({ userID }).select("achievementID", "earnedAt");
+  return new Map(rows.map((r) => [r.achievementID, new Date(r.earnedAt).toISOString()]));
+}
+
 /** Record an achievement against the account; does nothing if already earned */
 export async function awardAchievement(userID: number, achievementID: string): Promise<void> {
   await knex("UserAchievements").insert({ userID, achievementID }).onConflict(["userID", "achievementID"]).ignore();
