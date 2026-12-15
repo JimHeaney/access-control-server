@@ -41,8 +41,7 @@ const templateSource: string = `
     }    
 </style>
 <div class="email-body">
-    <img src="https://d1msoab4sbdxmc.cloudfront.net/email-images/SHED_all_horizontal_black_orange_white_bg.png"
-        alt="RIT SHED Logo" width="600px">
+    <h2>MakeACS</h2>
     <h1>Transaction Receipt - <%= info.transaction.dateTime.toLocaleString() %></h1>
 
     <% if (typeof info.transaction.description !== 'undefined') { %>
@@ -138,7 +137,7 @@ export async function generateReceiptEmail(transactionId: number): Promise<{ sub
     }
 
     const totalCents = entriesAndSplits.reduce((acc, val) => (acc + val.atrium + val.credit), 0);
-    const subject = `SHED Makerspace Receipt: 3D Printer OS Job #${transaction.printerJobId} - ${transaction.dateTime.toLocaleString()}`;
+    const subject = `MakeACS Receipt: 3D Printer OS Job #${transaction.printerJobId} - ${transaction.dateTime.toLocaleString()}`;
     const html = generateHTMLReceipt({ title: subject, transaction: transaction, transactionEntries: entriesAndSplits, creditCentsRemaining: creditsRemaining, totalCents: totalCents });
     return { subject: subject, to: accountOwner.email, text: html, html }
 }

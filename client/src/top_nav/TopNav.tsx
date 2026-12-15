@@ -1,6 +1,6 @@
 import { Alert, AppBar, Avatar, Box, Button, ButtonBase, Drawer, Icon, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material";
 import styled from "styled-components";
-import LogoSvgWhite from "../assets/shed logo white.png";
+import LogoSvgWhite from "../assets/makeacs-logo-horizontal.png";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import NavLink from "./NavLink";

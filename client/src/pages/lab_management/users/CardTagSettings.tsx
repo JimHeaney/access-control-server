@@ -42,7 +42,7 @@ export default function CardTagSettings({
   const handleSubmit = () => {
     if (!updatedCardTagID || updatedCardTagID === "") {
       window.alert(
-        "New RIT ID cannot be empty."
+        "New card ID cannot be empty."
       );
       return;
     }

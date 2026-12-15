@@ -197,7 +197,7 @@ export async function updateStudentProfile(args: {
   const user = await getUserByID(args.userID);
 
   if (!user.setupComplete) {
-    await createUnassocaitedAuditLog("{user} has joined The SHED!",
+    await createUnassocaitedAuditLog("{user} has joined the makerspace!",
       "server",
       {
         id: args.userID,
@@ -228,7 +228,7 @@ export async function completeSignup(args: {
   const user = await getUserByID(args.userID);
 
   if (!user.setupComplete) {
-    await createUnassocaitedAuditLog("{user} has joined The SHED!",
+    await createUnassocaitedAuditLog("{user} has joined the makerspace!",
       "server",
       {
         id: args.userID,

@@ -19,7 +19,7 @@ export default function LogoutPromptPage() {
             .catch(function(err) {
                 console.info(err);
             });
-        redirect("https://shibboleth.main.ad.rit.edu/logout.html");
+        redirect(import.meta.env.VITE_LOGGED_OUT_URL || "/");
     }, []);
 
 
