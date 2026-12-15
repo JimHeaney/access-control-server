@@ -62,7 +62,7 @@ export default function CertificateCard({ cardTitle, statement, subject, date }:
     : makeTheme.logo !== "" ? makeCDNLink(makeTheme.logo) : FallbackLogo;
   const customWatermark = branding.certificateWatermarkUrl !== "";
 
-  // Wait for the watermark to load, otherwise it is missing from the print
+  // Wait for the watermark and seal to load, otherwise they are missing from the print
   useEffect(() => {
     if (!printing) { return; }
     let cancelled = false;
@@ -73,10 +73,15 @@ export default function CertificateCard({ cardTitle, statement, subject, date }:
         setPrinting(false);
       });
     };
-    const image = new Image();
-    image.onload = finish;
-    image.onerror = finish;
-    image.src = logo;
+    const sources = [logo, SealLogo];
+    let remaining = sources.length;
+    sources.forEach((src) => {
+      const image = new Image();
+      const done = () => { remaining -= 1; if (remaining === 0) { finish(); } };
+      image.onload = done;
+      image.onerror = done;
+      image.src = src;
+    });
     return () => { cancelled = true; };
   }, [printing, logo]);
 
