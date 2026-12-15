@@ -137,7 +137,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
        ) q`,
       [userID]
     ),
-    // Equipment counts as ACS-equipped once any session has been logged through a reader
+    // ACS-equipped means at least one instance is paired to a reader
     knex.raw(
       `SELECT r."makerspaceID" AS id,
               count(*) AS total,
@@ -147,7 +147,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
        FROM "Equipment" e
        JOIN "Rooms" r ON r.id = e."roomID"
        WHERE e.archived = false AND r."makerspaceID" IS NOT NULL
-         AND EXISTS (SELECT 1 FROM "EquipmentSessions" a WHERE a."equipmentID" = e.id AND a."readerSlug" IS NOT NULL)
+         AND EXISTS (SELECT 1 FROM "EquipmentInstances" i WHERE i."equipmentID" = e.id AND i."accessControllerID" IS NOT NULL)
        GROUP BY r."makerspaceID"`,
       [userID]
     ),
