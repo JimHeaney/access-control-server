@@ -4,6 +4,7 @@
 
 import { Room } from "../../models/rooms/room.js";
 import { knex } from "../../knex/index.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 import assert from "assert";
 import { RoomSwipeRow, TrainingModuleRow } from "../../knex/tables.js";
 import { EntityNotFound } from "../../../EntityNotFound.js";
@@ -134,6 +135,7 @@ export async function updateMakerspace(roomID: number, makerspaceID: number): Pr
  */
 export async function swipeIntoRoom(roomID: number, userID: number) {
   await knex("RoomSwipes").insert({ roomID, userID });
+  void awardEarnedAchievements(userID);
 }
 
 /**

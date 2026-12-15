@@ -4,6 +4,7 @@
  */
 
 import { knex } from "../../knex/index.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 import { EquipmentSessionRow } from "../../knex/tables.js";
 
 /**
@@ -14,7 +15,9 @@ import { EquipmentSessionRow } from "../../knex/tables.js";
  * @returns created Equipment Session
  */
 export async function createEquipmentSession(equipmentID: number, userID: number, readerSlug?: string): Promise<EquipmentSessionRow> {
-    return knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug });
+    const result = await knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug });
+    void awardEarnedAchievements(userID);
+    return result;
 }
 
 /**

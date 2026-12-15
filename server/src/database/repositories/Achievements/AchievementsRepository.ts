@@ -4,7 +4,7 @@
  */
 
 import { knex } from "../../knex/index.js";
-import { AchievementStats } from "../../../achievements/achievements.js";
+import { AchievementStats, computeAchievements } from "../../../achievements/achievements.js";
 
 export interface FavoriteEquipment {
   equipmentID: number;
@@ -24,6 +24,28 @@ export async function getEarnedAchievementIDs(userID: number): Promise<Set<strin
 /** Record an achievement against the account; does nothing if already earned */
 export async function awardAchievement(userID: number, achievementID: string): Promise<void> {
   await knex("UserAchievements").insert({ userID, achievementID }).onConflict(["userID", "achievementID"]).ignore();
+}
+
+/**
+ * Check a user's history and permanently record any achievements they have now earned.
+ * Call this after any action that can advance an achievement. Errors are logged, never thrown,
+ * so a failure here can't break the action that triggered it.
+ * @returns the achievement IDs the user has earned (including ones just awarded)
+ */
+export async function awardEarnedAchievements(userID: number): Promise<Set<string>> {
+  const earned = await getEarnedAchievementIDs(userID).catch(() => new Set<string>());
+  try {
+    const stats = await getAchievementStats(userID);
+    for (const a of computeAchievements(stats, earned)) {
+      if (a.unlocked && !earned.has(a.id)) {
+        await awardAchievement(userID, a.id);
+        earned.add(a.id);
+      }
+    }
+  } catch (err) {
+    console.error(`Failed to update achievements for user ${userID}`, err);
+  }
+  return earned;
 }
 
 export async function getAchievementStats(userID: number): Promise<AchievementStats> {

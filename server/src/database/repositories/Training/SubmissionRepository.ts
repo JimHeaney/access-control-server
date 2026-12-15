@@ -6,6 +6,7 @@ import { knex } from "../../knex/index.js";
 import { ModuleSubmissionRow } from "../../knex/tables.js";
 import { EntityNotFound } from "../../../EntityNotFound.js";
 import * as PassedRepo from "./PassedRepository.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 
 /**
  * Create a Module SUbmission and append it to the table
@@ -23,7 +24,9 @@ export async function addSubmission(
     if (passed) {
         PassedRepo.addPassedModule(makerID, moduleID, new Date());
     }
-    return await knex("ModuleSubmissions").insert({ makerID, moduleID, passed, summary }).returning('id');
+    const result = await knex("ModuleSubmissions").insert({ makerID, moduleID, passed, summary }).returning('id');
+    if (!passed) void awardEarnedAchievements(makerID);
+    return result;
 }
 
 /**

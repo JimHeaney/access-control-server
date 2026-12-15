@@ -2,9 +2,8 @@ import { GraphQLError } from "graphql";
 import { ApolloContext } from "../../context.js";
 import { computeAchievements } from "../../achievements/achievements.js";
 import {
-  awardAchievement,
+  awardEarnedAchievements,
   getAchievementStats,
-  getEarnedAchievementIDs,
   getFavoriteEquipment,
 } from "../../database/repositories/Achievements/AchievementsRepository.js";
 
@@ -13,18 +12,13 @@ const AchievementsResolver = {
     myAchievements: async (_parent: any, _args: any, { user }: ApolloContext) => {
       if (!user) throw new GraphQLError("You must be signed in.");
       const userID = Number(user.id);
-      const [stats, earned, favoriteEquipment] = await Promise.all([
+      // Achievements are normally awarded as events happen; this also backfills history from before they existed
+      const earned = await awardEarnedAchievements(userID);
+      const [stats, favoriteEquipment] = await Promise.all([
         getAchievementStats(userID),
-        getEarnedAchievementIDs(userID),
         getFavoriteEquipment(userID),
       ]);
-
-      const achievements = computeAchievements(stats, earned);
-      // Persist anything newly earned so it stays on the account
-      await Promise.all(
-        achievements.filter((a) => a.unlocked && !earned.has(a.id)).map((a) => awardAchievement(userID, a.id))
-      );
-      return { favoriteEquipment, achievements };
+      return { favoriteEquipment, achievements: computeAchievements(stats, earned) };
     },
   },
 };

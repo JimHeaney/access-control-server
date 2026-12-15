@@ -1,8 +1,11 @@
 import { knex } from "../../knex/index.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 
 
 export async function addPassedModule(userID: number, moduleID: number, passedDate: Date) {
-  return await knex("PassedModules").insert({ userID: userID, moduleID: moduleID, passedDate: passedDate }).onConflict(["userID", "moduleID"]).merge();
+  const result = await knex("PassedModules").insert({ userID: userID, moduleID: moduleID, passedDate: passedDate }).onConflict(["userID", "moduleID"]).merge();
+  void awardEarnedAchievements(userID);
+  return result;
 }
 
 export async function deletePassedModule(userID: number, moduleID: number) {
