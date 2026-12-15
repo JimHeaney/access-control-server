@@ -4,6 +4,7 @@
  */
 
 import { knex } from "../../knex/index.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 import { EquipmentSessionRow } from "../../knex/tables.js";
 
 /**
@@ -14,7 +15,9 @@ import { EquipmentSessionRow } from "../../knex/tables.js";
  * @returns created Equipment Session
  */
 export async function createEquipmentSession(equipmentID: number, userID: number, readerSlug?: string): Promise<EquipmentSessionRow> {
-    return knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug });
+    const result = await knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug });
+    void awardEarnedAchievements(userID);
+    return result;
 }
 
 /**
@@ -38,9 +41,11 @@ export async function endLatestEquipmentSession(equipmentID: number, readerSlug:
         .orderBy("start", "desc")
         .first();
     if (latest == undefined) return undefined;
-    return await knex("EquipmentSessions")
+    const result = await knex("EquipmentSessions")
         .update({ sessionLength: Math.floor(((new Date()).getTime() - latest.start.getTime()) / 1000) })
         .where({ id: latest.id });
+    if (latest.userID) void awardEarnedAchievements(latest.userID);
+    return result;
 }
 
 /**

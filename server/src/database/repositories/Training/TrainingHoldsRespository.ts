@@ -5,6 +5,7 @@
 
 import { knex } from "../../knex/index.js";
 import { TrainingHoldsRow } from "../../knex/tables.js";
+import { awardAchievement } from "../Achievements/AchievementsRepository.js";
 
 /**
  * Fetch Training Holds
@@ -58,6 +59,7 @@ export async function createTrainingHold(userID: number, moduleID: number, expir
         expires.setSeconds(0);
     }
     await knex("TrainingHolds").insert({ userID, moduleID, expires });
+    awardAchievement(userID, "timeout").catch((err) => console.error(`Failed to award Timeout! to user ${userID}`, err));
     return true;
 }
 

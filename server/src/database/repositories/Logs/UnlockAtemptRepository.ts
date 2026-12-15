@@ -1,4 +1,5 @@
 import { knex } from "../../knex/index.js";
+import { awardEarnedAchievements } from "../Achievements/AchievementsRepository.js";
 import { UnlockAttemptLogRow } from "../../knex/tables.js";
 
 export async function createUnlockAttemptLog(
@@ -18,5 +19,6 @@ export async function createUnlockAttemptLog(
     reason: reason
   }).returning("*");
 
+  if (userID !== undefined && !success) void awardEarnedAchievements(userID);
   return result[0];
 }

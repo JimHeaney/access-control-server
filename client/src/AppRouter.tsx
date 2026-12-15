@@ -8,6 +8,7 @@ import LogoutPromptPage from "./pages/both/logout/LogoutPromptPage";
 import TermsPage from "./pages/both/policy/TermsPage";
 import UserSettingsPage from "./pages/both/user_page/user_settings/UserSettingsPage";
 import UserTraingingsPage from "./pages/both/user_page/user_trainings/UserTrainingsPage";
+import AchievementsPage from "./pages/both/user_page/achievements/AchievementsPage";
 import HelpPage from "./pages/maker/signup/HelpPage";
 import SignupPage from "./pages/maker/signup/SignupPage";
 import MakerspacePage from "./pages/makerspace_page/MakerspacePage";
@@ -164,6 +165,7 @@ export const routes = [
             element: <AuthedRoute />,
             children: [
               { path: "/user/trainings", element: <UserTraingingsPage /> },
+              { path: "/user/achievements", element: <AchievementsPage /> },
               { path: "/user/settings", element: <UserSettingsPage /> },
               { path: "/checklists", element: <ChecklistsPage /> },
 
