@@ -15,14 +15,11 @@ import { setupSessions, setupDevAuth, setupSamlAuth, setupAuth } from "./auth.js
 import context, { determineUser } from "./context.js";
 import path from "path";
 import * as schedule from "node-schedule";
-import { getUserByCardTagID, getUsersFullName } from "./database/repositories/Users/UserRepository.js";
 import { createUnassocaitedAuditLog } from "./database/repositories/AuditLogs/AuditLogRepository.js";
 import { getReaderCertCA, setReaderCertCA } from "./database/repositories/Readers/ReaderRepository.js";
 import morgan from "morgan"; //Log provider
 import { createRequire } from "module";
 import { setDataPointValue } from "./database/repositories/DataPoints/DataPointsRepository.js";
-import { addItemAmount, getItemById, getItems, getItemsWhereStaff, getItemsWhereStorefront, setItemAmount } from "./database/repositories/Store/InventoryRepository.js";
-import { createLedger } from "./database/repositories/Store/InventoryLedgerRepository.js";
 import { getMakerspaceHoursNextWeek } from "./database/repositories/Makerspaces/MakerspaceHoursRepository.js";
 import { getPassedTrainingsDaysAgo as getExpiringPassedTrainingsDaysAgo, purgeExpiredPassedModules } from "./database/repositories/Training/PassedRepository.js";
 import * as Emailer from "./integrations/email/email.js"
@@ -32,7 +29,6 @@ import { MAX_PROFILE_PICTURE_BYTES, validateProfilePicture } from "./files/fileT
 import { isStaff } from "./privilege.js";
 import { advanceTimeTickets, generateChecklistRuns, deletePastSpecialHours, purge_images, scheduledRestartAllCores } from "./periodicActions.js";
 import { getCustomUrl } from "./database/repositories/Links/customUrlRepository.js";
-import { InventoryItemRow } from "./database/knex/tables.js";
 import * as API from "./api/api.js";
 import { getDeviceBySN } from "./database/repositories/Devices/DeviceRepository.js";
 import { authenticateDevice } from "./api/devices/deviceApi.js";
@@ -375,185 +371,6 @@ async function startServer() {
     }
   });
 
-
-  /**
-   * Inventory API
-   * 
-   * DO NOT REMOVE THIS SECTION WHEN DEPRECATING THE OLD API
-   */
-
-  /**
-   * INVENTORY--
-   * Fetch a list of inventory items according to the fetch type
-   * Request (JSON Body):
-   * - Type: The type of items to fetch
-   *    * "public" | "internal" | "staff" | "all"
-   * - Key: API key for authorization. Required for fetch types "internal", "staff", "all"
-   */
-  app.get("/api/inv", async function (req, res) {
-    try {
-      const fetchType: "public" | "internal" | "staff" | "all" = req.body.Type ?? "public";
-      let items: InventoryItemRow[] = [];
-
-      if (fetchType === "internal" || fetchType === "staff" || fetchType === "all") {
-        if (req.body.Key != process.env.INV_API_KEY) {
-          if (API_DEBUG_LOGGING) createUnassocaitedAuditLog("Inventory Get request failed with error '{error}'", "inventory", { id: 403, label: "Invalid Key" });
-          return res.status(403).json({ error: "Invalid Key" }).send();
-        }
-
-        switch (fetchType) {
-          case "all":
-            items = await getItems();
-            break;
-          case "internal":
-            items = await getItemsWhereStorefront(false);
-            break;
-          case "staff":
-            items = await getItemsWhereStaff(true);
-            break;
-        }
-
-        return res.status(200).json({
-          count: items.length,
-          type: fetchType,
-          items
-        }).send();
-      } else {
-        //fetchType === "public"
-
-        items = await getItemsWhereStorefront(true);
-
-        return res.status(200).json({
-          count: items.length,
-          type: fetchType,
-          items
-        }).send();
-      }
-
-
-    } catch (err) {
-      console.error(err);
-      return res.status(500).send();
-    }
-  });
-
-  /**
-   * COUNT--
-   * Fetch a count for a specified inventory item
-   */
-  app.get("/api/inv/:id", async function (req, res) {
-    try {
-      const id = parseInt(req.params.id);
-      return res.status(200).json({ count: (await getItemById(id))?.count ?? 0 }).send();
-    } catch (err) {
-      console.error(err);
-      return res.status(500).send();
-    }
-  });
-
-  /**
-   * ADD--
-   * Increment the count of a defined item by the declared amount
-   * Request (JSON Body):
-   * - UID: NFC ID of the user 
-   * - Inc: Number to add to the count. Can be negative.
-   * - Key: API key for authorization.
-   */
-  app.post("/api/inv/add/:id", async function (req, res) {
-    try {
-      const id = parseInt(req.params.id);
-      const item = await getItemById(id);
-      const user = req.body.UID ? await getUserByCardTagID(req.body.UID) : undefined;
-
-      if (req.body.Key != process.env.INV_API_KEY) {
-        if (API_DEBUG_LOGGING) createUnassocaitedAuditLog("Inventory Add request failed with error '{error}'", "inventory", { id: 403, label: "Invalid Key" });
-        return res.status(403).json({ error: "Invalid Key" }).send();
-      }
-
-      if (!item) return res.status(404).json({ error: "Item does not exist" }).send();
-      if (!req.body.Inc) return res.status(403).json({ error: "Missing Inc" }).send();
-
-      const count = parseInt(req.body.Inc);
-
-      if (count < 0 && count * -1 > item.count) res.status(403).json({ error: "Operation would set count to negative value" }).send();
-
-      if (count != 0) {
-        await addItemAmount(id, count);
-        if (count > 0) {
-          if (user) {
-            await createLedger(user.id, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-            await createUnassocaitedAuditLog(`{user} added ${count} ${count === 1 ? item.unit : item.pluralUnit} to the {inventory} inventory`, "inventory", { id: user.id, label: getUsersFullName(user) }, { id: item.id, label: item.name });
-          } else {
-            await createLedger(undefined, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-            await createUnassocaitedAuditLog(`User added ${count} ${count === 1 ? item.unit : item.pluralUnit} to the {inventory} inventory`, "inventory", { id: item.id, label: item.name });
-          }
-        } else {
-          if (user) {
-            await createLedger(user.id, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-            await createUnassocaitedAuditLog(`{user} removed ${count * -1} ${count === 1 ? item.unit : item.pluralUnit} from the {inventory} inventory`, "inventory", { id: user.id, label: getUsersFullName(user) }, { id: item.id, label: item.name });
-          } else {
-            await createLedger(undefined, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-            await createUnassocaitedAuditLog(`User removed ${count * -1} ${count === 1 ? item.unit : item.pluralUnit} from the {inventory} inventory`, "inventory", { id: item.id, label: item.name });
-          }
-        }
-      }
-
-      return res.status(200).json({
-        count: item.count + count,
-      });
-
-    } catch (err) {
-      console.error(err);
-      return res.status(500).send();
-    }
-  });
-
-  /**
- * SET--
- * Set the count of a declared item to a specified amount
- * Request (JSON Body):
- * - UID: NFC ID of the user 
- * - Count: Number to set as the count. Cannot be negative.
- * - Key: API key for authorization.
- */
-  app.post("/api/inv/set/:id", async function (req, res) {
-    try {
-      const id = parseInt(req.params.id);
-      const item = await getItemById(id);
-      const user = req.body.UID ? await getUserByCardTagID(req.body.UID) : undefined;
-
-      if (req.body.Key != process.env.INV_API_KEY) {
-        if (API_DEBUG_LOGGING) createUnassocaitedAuditLog("Inventory Set request failed with error '{error}'", "inventory", { id: 403, label: "Invalid Key" });
-        return res.status(403).json({ error: "Invalid Key" }).send();
-      }
-
-      if (!item) return res.status(404).json({ error: "Item does not exist" }).send();
-      if (!req.body.Count) return res.status(403).json({ error: "Missing Count" }).send();
-
-      const count = parseInt(req.body.Count);
-
-      if (count >= 0) {
-        await setItemAmount(id, count);
-        if (user) {
-          await createLedger(user.id, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-          await createUnassocaitedAuditLog(`{user} set ${count} ${count === 1 ? item.unit : item.pluralUnit} as the {inventory} inventory`, "inventory", { id: user.id, label: getUsersFullName(user) }, { id: item.id, label: item.name });
-        } else {
-          await createLedger(undefined, "Modify", item.pricePerUnit * count, undefined, "", [{ name: item.name, quantity: Number(count) }]);
-          await createUnassocaitedAuditLog(`User set ${count} ${count === 1 ? item.unit : item.pluralUnit} as the {inventory} inventory`, "inventory", { id: item.id, label: item.name });
-        }
-      } else {
-        return res.status(403).json({ error: "Cannot have negative count" }).send();
-      }
-
-      return res.status(200).json({
-        count: count,
-      });
-
-    } catch (err) {
-      console.error(err);
-      return res.status(500).send();
-    }
-  });
 
   /**
    * File Uploads
