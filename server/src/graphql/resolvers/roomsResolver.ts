@@ -1,7 +1,7 @@
 import * as RoomRepo from "../../database/repositories/Rooms/RoomRepository.js";
 import * as EquipmentRepo from "../../database/repositories/Equipment/EquipmentRepository.js";
 import * as UserRepo from "../../database/repositories/Users/UserRepository.js";
-import { createUnassocaitedAuditLog } from "../../database/repositories/AuditLogs/AuditLogRepository.js";
+import { createAuditLog, createUnassocaitedAuditLog } from "../../database/repositories/AuditLogs/AuditLogRepository.js";
 import { getUsersFullName } from "../../database/repositories/Users/UserRepository.js";
 import assert from "assert";
 import { Room } from "../../database/models/rooms/room.js";
@@ -188,9 +188,10 @@ const RoomResolvers = {
 
         await new Makerspace(rawSpace).welcome(user.id);
 
-        await createUnassocaitedAuditLog(
+        await createAuditLog(
           "{user} was manually signed into {makerspace}.",
           "welcome",
+          rawSpace.id,
           { id: user.id, label: getUsersFullName(user) },
           { id: rawSpace.id, label: rawSpace.name }
         );
