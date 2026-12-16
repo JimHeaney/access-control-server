@@ -36,11 +36,11 @@ export interface ChecklistTemplateInput {
 /* Templates */
 
 export async function getChecklistTemplates(makerspaceID: number): Promise<ChecklistTemplateRow[]> {
-  return knex("ChecklistTemplates").select(...TEMPLATE_COLUMNS).where({ makerspaceID }).orderBy("id", "asc");
+  return knex("ChecklistTemplates").select<ChecklistTemplateRow[]>(...TEMPLATE_COLUMNS).where({ makerspaceID }).orderBy("id", "asc");
 }
 
 export async function getChecklistTemplateByID(id: number): Promise<ChecklistTemplateRow | undefined> {
-  return knex("ChecklistTemplates").select(...TEMPLATE_COLUMNS).where({ id }).first();
+  return knex("ChecklistTemplates").select<ChecklistTemplateRow[]>(...TEMPLATE_COLUMNS).where({ id }).first();
 }
 
 export async function getChecklistTemplateTasks(templateID: number): Promise<ChecklistTemplateTaskRow[]> {
@@ -104,7 +104,7 @@ export async function deleteChecklistTemplate(id: number, makerspaceID: number):
 /* Runs */
 
 export async function getChecklistRunByID(id: number): Promise<ChecklistRunRow | undefined> {
-  return knex("ChecklistRuns").select(...RUN_COLUMNS).where({ id }).first();
+  return knex("ChecklistRuns").select<ChecklistRunRow[]>(...RUN_COLUMNS).where({ id }).first();
 }
 
 export async function getChecklistRunTasks(runID: number): Promise<ChecklistRunTaskRow[]> {
@@ -113,7 +113,7 @@ export async function getChecklistRunTasks(runID: number): Promise<ChecklistRunT
 
 export async function getOpenChecklistRuns(makerspaceIDs: number[] | null): Promise<ChecklistRunRow[]> {
   if (makerspaceIDs !== null && makerspaceIDs.length === 0) return [];
-  let query = knex("ChecklistRuns").select(...RUN_COLUMNS).where({ status: "OPEN" });
+  let query = knex("ChecklistRuns").select<ChecklistRunRow[]>(...RUN_COLUMNS).where({ status: "OPEN" });
   if (makerspaceIDs !== null) query = query.whereIn("makerspaceID", makerspaceIDs);
   return query.orderBy("availableAt", "asc");
 }
@@ -123,7 +123,7 @@ export async function getChecklistRunHistory(
   page: number,
   pageSize: number
 ): Promise<ChecklistRunRow[]> {
-  return knex("ChecklistRuns").select(...RUN_COLUMNS)
+  return knex("ChecklistRuns").select<ChecklistRunRow[]>(...RUN_COLUMNS)
     .where({ makerspaceID }).andWhereNot({ status: "OPEN" })
     .orderBy("availableAt", "desc").orderBy("id", "desc")
     .offset(page * pageSize).limit(pageSize);
@@ -166,7 +166,7 @@ export async function setChecklistRunTaskCompleted(
       completedByUserID: allDone ? userID : null,
     });
 
-    return trx("ChecklistRunTasks").where({ id: taskID }).first();
+    return (await trx("ChecklistRunTasks").where({ id: taskID }).first()) as ChecklistRunTaskRow;
   });
 }
 
@@ -177,7 +177,7 @@ export async function setChecklistRunTaskCompleted(
  */
 export async function generateDueChecklistRuns(now: Date = new Date()): Promise<ChecklistRunRow[]> {
   const local = getLocalTime(now);
-  const templates = await knex("ChecklistTemplates").select(...TEMPLATE_COLUMNS).where({ active: true });
+  const templates = await knex("ChecklistTemplates").select<ChecklistTemplateRow[]>(...TEMPLATE_COLUMNS).where({ active: true });
   const created: ChecklistRunRow[] = [];
 
   for (const template of templates) {

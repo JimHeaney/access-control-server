@@ -15,7 +15,7 @@ import { EquipmentSessionRow } from "../../knex/tables.js";
  * @returns created Equipment Session
  */
 export async function createEquipmentSession(equipmentID: number, userID: number, readerSlug?: string): Promise<EquipmentSessionRow> {
-    const result = await knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug });
+    const [result] = await knex("EquipmentSessions").insert({ equipmentID, userID, readerSlug }).returning("*");
     void awardEarnedAchievements(userID);
     return result;
 }

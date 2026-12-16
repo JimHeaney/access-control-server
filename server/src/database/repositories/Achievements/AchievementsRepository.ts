@@ -30,7 +30,7 @@ export async function getEarnedDates(userID: number): Promise<Map<string, string
 /** Percentage (0-100) of all users who have earned each achievement */
 export async function getAchievementRarity(): Promise<Map<string, number>> {
   const [{ count: total }] = await knex("Users").count({ count: "*" });
-  const rows = await knex("UserAchievements").groupBy("achievementID").select("achievementID", knex.raw("count(*) as count"));
+  const rows = await knex("UserAchievements").groupBy("achievementID").select<{ achievementID: string; count: unknown }[]>("achievementID", knex.raw("count(*) as count"));
   const totalUsers = Math.max(num(total), 1);
   return new Map(rows.map((r) => [r.achievementID, (num(r.count) / totalUsers) * 100]));
 }
@@ -117,16 +117,16 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     quizPassDays,
     makerspaceCoverage,
   ] = await Promise.all([
-    knex("RoomSwipes").where({ userID }).distinct(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
+    knex("RoomSwipes").where({ userID }).distinct<{ day: string }[]>(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
       .whereNotNull("r.makerspaceID")
       .groupByRaw(`date(s."dateTime")`)
-      .select(knex.raw(`count(distinct r."makerspaceID") as count`)),
+      .select<{ count: unknown }[]>(knex.raw(`count(distinct r."makerspaceID") as count`)),
     knex("Makerspaces").count({ count: "*" }).first(),
-    knex("EquipmentSessions").where({ userID }).whereNotNull("equipmentID").groupBy("equipmentID").select(knex.raw(`count(*) as count`)),
+    knex("EquipmentSessions").where({ userID }).whereNotNull("equipmentID").groupBy("equipmentID").select<{ count: unknown }[]>(knex.raw(`count(*) as count`)),
     knex("EquipmentSessions").where({ userID }).whereNotNull("equipmentID")
       .groupByRaw(`date("start")`)
-      .select(knex.raw(`count(distinct "equipmentID") as count`)),
+      .select<{ count: unknown }[]>(knex.raw(`count(distinct "equipmentID") as count`)),
     knex("PassedModules").where({ userID }).count({ count: "*" }).first(),
     knex("ModuleSubmissions").where({ makerID: userID, passed: false }).count({ count: "*" }).first(),
     knex("UnlockAttemptLogs").where({ userID, success: false }).count({ count: "*" }).first(),
@@ -149,7 +149,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     ),
     knex("ModuleSubmissions").where({ makerID: userID, passed: true })
       .groupByRaw(`date("submissionDate")`)
-      .select(knex.raw(`count(distinct "moduleID") as count`)),
+      .select<{ count: unknown }[]>(knex.raw(`count(distinct "moduleID") as count`)),
     // ACS-equipped means at least one instance is paired to a reader
     knex.raw(
       `SELECT r."makerspaceID" AS id,

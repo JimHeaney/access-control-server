@@ -60,12 +60,14 @@ export const CurrencyAccountResolvers = {
           return result;
         }
         // Sent after the adjustment so the email can report the resulting balance
-        send_cc_balance_change_email(owner?.email, {
-          amount: Math.abs(args.amount),
-          type: args.amount > 0 ? "credit" : "charge",
-          desc: args.description,
-          balance: await CurrencyAccountRepo.getAccountBalanceCents(args.accountID),
-        });
+        if (owner?.email) {
+          send_cc_balance_change_email(owner.email, {
+            amount: Math.abs(args.amount),
+            type: args.amount > 0 ? "credit" : "charge",
+            desc: args.description,
+            balance: await CurrencyAccountRepo.getAccountBalanceCents(args.accountID),
+          });
+        }
         return result;
       })
     },

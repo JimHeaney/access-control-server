@@ -67,7 +67,7 @@ export const OrganizationResolver = {
       { isManager }: ApolloContext
     ) => {
       return await isManager(async (user) => {
-        const email = await requireOrganizationEmail(args.email, args.orgID);
+        const email = await requireOrganizationEmail(args.email);
         const result = await OrgRepo.createOrganization(email, args.notes, args.displayname);
 
         createUnassocaitedAuditLog("{user} created the {organization} organization", "admin",
