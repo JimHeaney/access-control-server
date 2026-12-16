@@ -20,12 +20,17 @@ export async function getLedgers(
   searchText: string,
   limit: number = 100
 ): Promise<InventoryLedgerRow[]> {
-  return await knex("InventoryLedger")
+  const query = knex("InventoryLedger")
     .select()
-    .whereRaw(`("timestamp" at time zone 'EST5EDT') BETWEEN TIMESTAMP '${startDate}' AND TIMESTAMP '${stopDate}'`)
-    .whereRaw(searchText != "" ? `items::TEXT ilike %${searchText}%` : ``)
+    .whereRaw(`("timestamp" at time zone 'EST5EDT') BETWEEN ?::timestamp AND ?::timestamp`, [startDate, stopDate]);
+
+  if (searchText != "") {
+    query.whereRaw(`items::TEXT ilike ?`, [`%${searchText}%`]);
+  }
+
+  return await query
     .orderBy("timestamp", "DESC")
-    .limit(limit);
+    .limit(Math.max(1, Math.min(Number(limit) || 100, 1000)));
 }
 
 /**
