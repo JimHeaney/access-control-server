@@ -8,19 +8,22 @@ export interface CurrentHoursProps {
     times: MakerspaceHours[];
     fillLine: boolean;
     showDay: boolean;
+    statusOverride?: TimeUtils.StatusOverride;
 }
 
-export default function CurrentHours({ times, fillLine, showDay }: CurrentHoursProps) {
+export default function CurrentHours({ times, fillLine, showDay, statusOverride = "AUTO" }: CurrentHoursProps) {
     const theme = useTheme();
     const now = new Date();
     const hours_today = times[now.getDay()];
 
     const status = hours_today.closed
         ? "CLOSED"
-        : TimeUtils.currentStatus(
+        : TimeUtils.statusWithOverride(
             hours_today.open?.substring(0, 5) ?? "12:00",
-            hours_today.close?.substring(0, 5) ?? "12:00"
+            hours_today.close?.substring(0, 5) ?? "12:00",
+            statusOverride
         );
+    const statusColor = status === "OPEN" ? "success" : status === "OPENING SOON" || status === "CLOSING SOON" ? "warning" : "error";
 
     return (
         <Stack
@@ -31,7 +34,7 @@ export default function CurrentHours({ times, fillLine, showDay }: CurrentHoursP
             alignItems={"center"}
             sx={{whiteSpace:"nowrap"}}
         >
-            <Typography color={status === "OPEN" ? "success" : "error"} fontWeight="bold">
+            <Typography color={statusColor} fontWeight="bold">
                 {status}
             </Typography>
             <Stack justifyContent="space-between" direction="row">

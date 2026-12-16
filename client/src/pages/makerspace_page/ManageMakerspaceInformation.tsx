@@ -1,4 +1,4 @@
-import { Button, Stack, TextField, Typography } from "@mui/material";
+import { Button, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material";
 import FileUploadButton from "../../common/FileUploadButton";
 import MakerspaceCard from "../both/homepage/MakerspaceCard";
 import { useIsMobile } from "../../common/IsMobileProvider";
@@ -19,6 +19,7 @@ interface MakerspaceInforamtionProps {
   imageUrl: string;
   description: string;
   hiddenStaffActions: string;
+  statusControlEnabled: boolean;
 }
 
 export default function ManageMakerspaceInformation(props: MakerspaceInforamtionProps) {
@@ -32,10 +33,11 @@ export default function ManageMakerspaceInformation(props: MakerspaceInforamtion
   const [imgUrl, setImgUrl] = useState(props.imageUrl);
   const [description, setDescription] = useState(props.description);
   const [hiddenStaffActions, setHiddenStaffActions] = useState(props.hiddenStaffActions);
+  const [statusControlEnabled, setStatusControlEnabled] = useState(props.statusControlEnabled);
 
   const handleUpdateMakerspace = useCallback(async () => {
     await updateMakerspace({
-      variables: { id: props.id, name: makerspaceName, subtitle: makerspaceSubtitle, location: makerspaceLocation, imageUrl: imgUrl, description: description, hiddenStaffActions: hiddenStaffActions },
+      variables: { id: props.id, name: makerspaceName, subtitle: makerspaceSubtitle, location: makerspaceLocation, imageUrl: imgUrl, description: description, hiddenStaffActions: hiddenStaffActions, statusControlEnabled: statusControlEnabled },
       onCompleted() {
         toast.success("Updated makerspace");
       },
@@ -43,7 +45,7 @@ export default function ManageMakerspaceInformation(props: MakerspaceInforamtion
         toast.error(`Failed to update makerspace: ${error.message}`);
       },
     });
-  }, [updateMakerspace, props, makerspaceName, makerspaceSubtitle, makerspaceLocation, imgUrl, description, hiddenStaffActions]);
+  }, [updateMakerspace, props, makerspaceName, makerspaceSubtitle, makerspaceLocation, imgUrl, description, hiddenStaffActions, statusControlEnabled]);
 
   useEffect(() => {
     if (imgUrl !== props.imageUrl) {
@@ -78,7 +80,7 @@ export default function ManageMakerspaceInformation(props: MakerspaceInforamtion
           variant="contained"
           startIcon={<SaveIcon />}
           onClick={() => {
-            const changed = makerspaceName !== props.name || makerspaceLocation !== props.location || makerspaceSubtitle !== props.subtitle || description !== props.description || hiddenStaffActions !== props.hiddenStaffActions;
+            const changed = makerspaceName !== props.name || makerspaceLocation !== props.location || makerspaceSubtitle !== props.subtitle || description !== props.description || hiddenStaffActions !== props.hiddenStaffActions || statusControlEnabled !== props.statusControlEnabled;
             if (changed) handleUpdateMakerspace();
           }}
           fullWidth={isMobile}
@@ -105,6 +107,15 @@ export default function ManageMakerspaceInformation(props: MakerspaceInforamtion
         onChange={(e) => (setDescription(e.target.value))}
         sx={{ width: isMobile ? "100%" : "90%" }}
       />
+      <Stack spacing={1} width={isMobile ? "100%" : "90%"}>
+        <FormControlLabel
+          control={<Switch checked={statusControlEnabled} onChange={(e) => setStatusControlEnabled(e.target.checked)} />}
+          label="Let staff set Open / Auto / Closed"
+        />
+        <Typography variant="body2" color="text.secondary">
+          When enabled, staff get a toggle in the makerspace header to mark the space open or temporarily closed. Auto follows the posted hours. Press Save to apply.
+        </Typography>
+      </Stack>
       <Stack spacing={1} width={isMobile ? "100%" : "90%"}>
         <Typography variant="subtitle1" fontWeight="bold">Hidden Staff Actions</Typography>
         <Typography variant="body2" color="text.secondary">

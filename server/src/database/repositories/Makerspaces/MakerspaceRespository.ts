@@ -56,8 +56,35 @@ export async function updateMakerspace(
   id: number, newMakerspace: MakerspaceInput): Promise<MakerspaceRow | undefined> {
   await knex('Makerspaces').where('id', id).update(
     { name: newMakerspace.name, subtitle: newMakerspace.subtitle, location: newMakerspace.location, imageUrl: newMakerspace.imageUrl, description: newMakerspace.description, docsLink: newMakerspace.docsLink,
-      ...(typeof newMakerspace.hiddenStaffActions === "string" ? { hiddenStaffActions: newMakerspace.hiddenStaffActions } : {}) });
+      ...(typeof newMakerspace.hiddenStaffActions === "string" ? { hiddenStaffActions: newMakerspace.hiddenStaffActions } : {}),
+      ...(typeof newMakerspace.statusControlEnabled === "boolean" ? { statusControlEnabled: newMakerspace.statusControlEnabled } : {}),
+      ...(newMakerspace.statusControlEnabled === false ? { statusOverride: "AUTO", statusOverrideDay: null } : {}) });
 
+  return getMakerspaceByID(id);
+}
+
+export const STATUS_OVERRIDES = ["AUTO", "OPEN", "CLOSED"];
+
+/** Current calendar day (YYYY-MM-DD) in the makerspace's timezone */
+export function todayKey(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+}
+
+/** Override as it applies right now; overrides expire at the end of the day they were set */
+export function effectiveStatusOverride(row: MakerspaceRow, now = new Date()): string {
+  if (!row.statusControlEnabled || !row.statusOverride || row.statusOverride === "AUTO") return "AUTO";
+  return row.statusOverrideDay === todayKey(now) ? row.statusOverride : "AUTO";
+}
+
+/**
+ * Set the staff status override of a makerspace
+ * @throws Error if status is invalid or staff control is not enabled
+ */
+export async function setMakerspaceStatus(id: number, status: string): Promise<MakerspaceRow | undefined> {
+  if (!STATUS_OVERRIDES.includes(status)) throw new Error(`Invalid status ${status}`);
+  const row = await getMakerspaceByID(id);
+  if (!row?.statusControlEnabled) throw new Error("Staff status control is not enabled for this makerspace");
+  await knex('Makerspaces').where({ id }).update({ statusOverride: status, statusOverrideDay: status === "AUTO" ? null : todayKey() });
   return getMakerspaceByID(id);
 }
 

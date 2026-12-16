@@ -13,6 +13,7 @@ export interface MakerspaceInput {
   docsLink: string;
   imageUrl: string;
   hiddenStaffActions?: string | null;
+  statusControlEnabled?: boolean | null;
 }
 
 export const MakerspacesTypeDefs = gql`
@@ -24,6 +25,8 @@ export const MakerspacesTypeDefs = gql`
     description: String
     docsLink: String
     hiddenStaffActions: String!
+    statusControlEnabled: Boolean!
+    statusOverride: String!
     rooms: [Room]
     hours: [MakerspaceHours]
     items: [InventoryItem]
@@ -44,6 +47,7 @@ export const MakerspacesTypeDefs = gql`
     docsLink: String
     imageUrl: String
     hiddenStaffActions: String
+    statusControlEnabled: Boolean
   }
 
   extend type Query {
@@ -56,6 +60,7 @@ export const MakerspacesTypeDefs = gql`
     deleteMakerspace(id: ID!): Makerspace
     addMakerspace(name: String!): Makerspace
     archiveMakerspace(id: ID!): Makerspace
+    setMakerspaceStatus(id: ID!, status: String!): Makerspace
     reorderMakerspaces(ids: [ID!]!): [Makerspace]
     updateMakerspace(id: ID!, newMakerspace: MakerspaceInput): Makerspace
     addTrainingToMakerspace(makerspaceID: ID!, moduleID: ID!): [TrainingModule]

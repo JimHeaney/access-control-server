@@ -1,11 +1,14 @@
-import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, IconButton, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { useMutation } from "@apollo/client/react";
+import { toast } from "react-toastify";
+import type { StatusOverride } from "../../common/TimeUtils";
 import { ModuleStatus, isIncompleteStatus } from "../../common/TrainingModuleUtils";
 import ModuleStatusRow from "../../common/ModuleStatusRow";
 import { Box, Stack } from "@mui/system";
-import { isManagerFor } from "../../common/PrivilegeUtils";
+import { isManagerFor, isStaffFor } from "../../common/PrivilegeUtils";
 import EditIcon from "@mui/icons-material/Edit";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { FullMakerspace } from "../../queries/makerspaceQueries";
+import { FullMakerspace, SET_MAKERSPACE_STATUS } from "../../queries/makerspaceQueries";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCurrentUser } from "../../common/CurrentUserProvider";
 import MakerspaceHours from "../../types/MakerspaceHours";
@@ -91,6 +94,7 @@ function TitleRow(
   id: number,
   canEdit: boolean,
   hours: MakerspaceHours[],
+  statusOverride: StatusOverride,
 ) {
   const title = <Typography variant={isMobile ? "h4" : "h3"}>{name}</Typography>;
 
@@ -110,7 +114,7 @@ function TitleRow(
       </IconButton >
   ) : null;
 
-  const hoursElement = <CurrentHours times={hours} fillLine={isMobile} showDay={false} />;
+  const hoursElement = <CurrentHours times={hours} fillLine={isMobile} showDay={false} statusOverride={statusOverride} />;
 
   const expandButton = (
     <Button
@@ -160,7 +164,7 @@ export default function ExpandableHeader({ makerspace, makerspaceTrainings, staf
   const user = useCurrentUser();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-
+  const [setStatus] = useMutation(SET_MAKERSPACE_STATUS, { refetchQueries: ["GetMakerspaceByID"] });
   const [searchParams, setSearchParams] = useSearchParams()
   const hasIncompleteStaffTrainings = staffTrainings.some(isIncompleteStatus);
   const openParam = searchParams.get("o");
@@ -178,10 +182,37 @@ export default function ExpandableHeader({ makerspace, makerspaceTrainings, staf
           makerspace.id,
           isManagerFor(user, Number(makerspace.id)),
           makerspace.hours,
+          makerspace.statusControlEnabled ? makerspace.statusOverride : "AUTO",
         )}
       </AccordionSummary>
 
       <AccordionDetails>
+        {makerspace.statusControlEnabled && isStaffFor(user, Number(makerspace.id)) && (
+          <Stack direction={isMobile ? "column" : "row"} alignItems="center" justifyContent="center" spacing={2} marginBottom={2}>
+            <Typography fontWeight="bold">Shop status</Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              color="primary"
+              value={makerspace.statusOverride}
+              onChange={(_e, value: StatusOverride | null) => {
+                if (value) {
+                  setStatus({
+                    variables: { id: makerspace.id, status: value },
+                    onError(error) {
+                      toast.error(`Failed to update status: ${error.message}`);
+                    },
+                  });
+                }
+              }}
+            >
+              <ToggleButton value="OPEN">Open</ToggleButton>
+              <ToggleButton value="AUTO">Auto</ToggleButton>
+              <ToggleButton value="CLOSED">Closed</ToggleButton>
+            </ToggleButtonGroup>
+            <Typography variant="body2" color="text.secondary">Auto follows the posted hours. Overrides reset at the end of the day.</Typography>
+          </Stack>
+        )}
         <Stack direction={isMobile ? "column" : "row"} spacing={isMobile ? 2 : 5} justifyContent="space-around" flexGrow={0}>
           {AboutCard(makerspace, isMobile)}
           {HoursCard(makerspace.hours, isMobile)}

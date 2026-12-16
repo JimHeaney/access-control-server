@@ -22,6 +22,7 @@ export interface MakerspaceWithHours {
   description: string;
   docsLink: string;
   hours: MakerspaceHours[];
+  statusOverride?: "AUTO" | "OPEN" | "CLOSED";
   imageUrl: string;
 }
 
@@ -33,6 +34,8 @@ export interface FullMakerspace {
   description: string;
   docsLink: string;
   hiddenStaffActions: string;
+  statusControlEnabled: boolean;
+  statusOverride: "AUTO" | "OPEN" | "CLOSED";
   hours: MakerspaceHours[];
   rooms: Room[]
   imageUrl: string;
@@ -62,6 +65,7 @@ export const GET_MAKERSPACES_WITH_HOURS = gql`
         close
         closed
       }
+    statusOverride
     imageUrl
   }
  }
@@ -192,6 +196,8 @@ export const GET_MAKERSPACE_BY_ID = gql`
       description
       docsLink
       hiddenStaffActions
+      statusControlEnabled
+      statusOverride
       hours {
         day
         makerspaceID
@@ -258,12 +264,22 @@ export const UPDATE_MAKERSPACE = gql`
     $docsLink: String
     $imageUrl: String
     $hiddenStaffActions: String
+    $statusControlEnabled: Boolean
   ) {
     updateMakerspace(
       id: $id
-      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl, hiddenStaffActions: $hiddenStaffActions }
+      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl, hiddenStaffActions: $hiddenStaffActions, statusControlEnabled: $statusControlEnabled }
     ) {
       id
+    }
+  }
+`;
+
+export const SET_MAKERSPACE_STATUS = gql`
+  mutation SetMakerspaceStatus($id: ID!, $status: String!) {
+    setMakerspaceStatus(id: $id, status: $status) {
+      id
+      statusOverride
     }
   }
 `;

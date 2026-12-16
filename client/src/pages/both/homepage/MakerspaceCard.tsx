@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import MakerspaceHours from "../../../types/MakerspaceHours";
 import CurrentHours from "../../../common/CurrentHours";
+import type { StatusOverride } from "../../../common/TimeUtils";
 import { makeCDNLink } from "../../../common/ImageFinder.js";
 
 interface MakerspaceCardProps {
@@ -11,6 +12,7 @@ interface MakerspaceCardProps {
   subtitle: string | null;
   location: string | null;
   hours: MakerspaceHours[];
+  statusOverride?: StatusOverride;
   imageUrl: string;
   isMobile: boolean;
   clickable?: boolean;
@@ -59,7 +61,7 @@ export default function MakerspaceCard(props: MakerspaceCardProps) {
           </Typography>
 
           <Stack direction={"row"} justifyContent={"space-between"}>
-            <CurrentHours times={props.hours} fillLine={props.isMobile} showDay={true} />
+            <CurrentHours times={props.hours} fillLine={props.isMobile} showDay={true} statusOverride={props.statusOverride} />
             {!props.isMobile && (
               <Button
                 variant="contained"

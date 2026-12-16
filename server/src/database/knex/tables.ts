@@ -457,6 +457,12 @@ export interface MakerspaceRow {
   docsLink: string;
   /** Comma separated staff action keys hidden from this makerspace's staff bar */
   hiddenStaffActions: string;
+  /** If true, staff can override the open/closed state shown to the public */
+  statusControlEnabled?: boolean;
+  /** AUTO, OPEN or CLOSED. Only meaningful if statusControlEnabled */
+  statusOverride?: string;
+  /** YYYY-MM-DD (America/New_York) on which statusOverride was set */
+  statusOverrideDay?: string | null;
   /** CDN Image Identifier */
   imageUrl: string;
   /** If true, this makerspace is out of use and can't be visited. It is effecively deleted  */

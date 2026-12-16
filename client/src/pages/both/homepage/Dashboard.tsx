@@ -97,6 +97,7 @@ export function Dashboard() {
                     subtitle={space.subtitle}
                     location={space.location}
                     hours={space.hours}
+                    statusOverride={space.statusOverride}
                     imageUrl={
                       space.imageUrl === undefined || space.imageUrl == null || space.imageUrl === ""
                         ? getPlaceholderImage()

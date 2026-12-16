@@ -62,37 +62,72 @@ export function reformatTime(time: string) {
     return "" + hours + ":" + split[1] + suffix;
 }
 
-function addHours(date: Date, hours: number) {
-    const msToAdd = hours * 60 * 60 * 1000;
-    const tempDate = new Date(date);
-    tempDate.setTime(tempDate.getTime() + msToAdd);
-    return tempDate;
+export type StatusOverride = "AUTO" | "OPEN" | "CLOSED";
+
+export type ShopStatus = "OPEN" | "CLOSING SOON" | "OPENING SOON" | "CLOSED" | "TEMPORARILY CLOSED";
+
+const OPENING_SOON_MINUTES = 15;
+const CLOSING_SOON_MINUTES = 60;
+
+function minutesOfDay(time: string) {
+    const [h, m] = time.split(":");
+    return Number(h) * 60 + Number(m);
 }
 
-export function currentStatus(opening: string, closing: string) {
-    if (closing === "" || opening === "") {
-        return "CLOSED";
-    }
-    const date = new Date();
-
-    const formatter = new Intl.DateTimeFormat("en-US", {
+function nowMinutes(now: Date) {
+    const parts = new Intl.DateTimeFormat("en-US", {
         hour: "numeric",
         minute: "numeric",
         timeZone: "America/New_York",
-        hour12: false
-    })
+        hourCycle: "h23"
+    }).formatToParts(now);
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+    return get("hour") * 60 + get("minute");
+}
 
-    const curTimeDate = new Date(Date.parse('01/01/2011 ' + formatter.format(date)));
-    const closingDate = new Date(Date.parse('01/01/2011 ' + closing));
-    const openingDate = new Date(Date.parse('01/01/2011 ' + opening));
+type Phase = "BEFORE" | "OPENING_SOON" | "OPEN" | "CLOSING_SOON" | "AFTER";
 
-    if (curTimeDate.getTime() < openingDate.getTime()) {
-        return "CLOSED";
-    } else if (curTimeDate.getTime() >= addHours(closingDate, -1).getTime() && curTimeDate.getTime() < closingDate.getTime()) {
-        return "CLOSING SOON";
-    } else if (curTimeDate.getTime() >= openingDate.getTime() && curTimeDate.getTime() < closingDate.getTime()) {
-        return "OPEN";
-    } else {
-        return "CLOSED";
+function schedulePhase(opening: string, closing: string, now: Date): Phase {
+    if (!opening || !closing) {
+        return "AFTER";
+    }
+    const cur = nowMinutes(now);
+    const open = minutesOfDay(opening);
+    const close = minutesOfDay(closing);
+
+    if (cur < open - OPENING_SOON_MINUTES) return "BEFORE";
+    if (cur < open) return "OPENING_SOON";
+    if (cur >= close) return "AFTER";
+    if (cur >= close - CLOSING_SOON_MINUTES) return "CLOSING_SOON";
+    return "OPEN";
+}
+
+/** Status purely from the scheduled hours */
+export function currentStatus(opening: string, closing: string, now = new Date()): ShopStatus {
+    switch (schedulePhase(opening, closing, now)) {
+        case "OPENING_SOON": return "OPENING SOON";
+        case "OPEN": return "OPEN";
+        case "CLOSING_SOON": return "CLOSING SOON";
+        default: return "CLOSED";
     }
 }
+
+/**
+ * Status taking a staff override into account.
+ * OPEN before the scheduled opening reads "OPENING SOON" and CLOSED during scheduled hours reads "TEMPORARILY CLOSED".
+ */
+export function statusWithOverride(opening: string, closing: string, override: StatusOverride, now = new Date()): ShopStatus {
+    const phase = schedulePhase(opening, closing, now);
+    const scheduled = currentStatus(opening, closing, now);
+
+    if (override === "OPEN") {
+        if (phase === "BEFORE" || phase === "OPENING_SOON") return "OPENING SOON";
+        return scheduled;
+    }
+    if (override === "CLOSED") {
+        if (phase === "BEFORE" || phase === "AFTER") return "CLOSED";
+        return "TEMPORARILY CLOSED";
+    }
+    return scheduled;
+}
+

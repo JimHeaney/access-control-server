@@ -1,5 +1,5 @@
 import { ApolloContext } from "../../context.js";
-import { addTrainingToMakerspace, addStaffTrainingToMakerspace, removeStaffTrainingFromMakerspace, getStaffTrainingsByMakerspace, reorderMakerspaces, archiveMakerspace, createMakerspace, deleteMakerspace, getMakerspaceByID, getMakerspaces, getTrainingsByMakerspace, getValidStaff, removeTrainingFromMakerspace, updateMakerspace } from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
+import { addTrainingToMakerspace, addStaffTrainingToMakerspace, removeStaffTrainingFromMakerspace, getStaffTrainingsByMakerspace, reorderMakerspaces, archiveMakerspace, createMakerspace, deleteMakerspace, getMakerspaceByID, getMakerspaces, getTrainingsByMakerspace, getValidStaff, removeTrainingFromMakerspace, updateMakerspace, setMakerspaceStatus, effectiveStatusOverride } from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
 import { MakerspaceRow } from "../../database/knex/tables.js";
 import { getRoomsByMakerspace } from "../../database/repositories/Rooms/RoomRepository.js";
 import { MakerspaceInput } from "../schemas/makerspacesSchema.js";
@@ -13,6 +13,9 @@ import * as DispenserRepo from "../../database/repositories/Devices/DispenserRep
 
 const MakerspacesResolver = {
   Makerspace: {
+    statusControlEnabled: (parent: MakerspaceRow) => parent.statusControlEnabled ?? false,
+    statusOverride: (parent: MakerspaceRow) => effectiveStatusOverride(parent),
+
     //Map rooms field to array of Rooms
     rooms: async (
       parent: MakerspaceRow,
@@ -142,6 +145,12 @@ const MakerspacesResolver = {
         const res = await createMakerspace(args.name);
         return res
       }),
+
+    setMakerspaceStatus: async (
+      _parent: any,
+      args: { id: number, status: string },
+      { isStaffFor }: ApolloContext) =>
+      isStaffFor(args.id, async () => setMakerspaceStatus(args.id, args.status)),
 
     updateMakerspace: async (
       _parent: any,
