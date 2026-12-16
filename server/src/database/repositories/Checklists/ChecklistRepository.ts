@@ -9,6 +9,7 @@ import {
   ChecklistRunRow, ChecklistRunStatus, ChecklistRunTaskRow, ChecklistTemplateRow, ChecklistTemplateTaskRow, ChecklistTrigger,
 } from "../../knex/tables.js";
 import { getMakerspaceHoursOnDay } from "../Makerspaces/MakerspaceHoursRepository.js";
+import { todayKey } from "../Makerspaces/MakerspaceRespository.js";
 import {
   checklistAvailableMinutes, checklistDueMinutes, getLocalTime, isScheduledOn, localToDate,
 } from "../../../checklists/checklistSchedule.js";
@@ -30,7 +31,7 @@ export interface ChecklistTemplateInput {
   everyDays: number;
   startDate?: string | null;
   active: boolean;
-  tasks: { id?: number | null; description: string }[];
+  tasks: { id?: number | null; description: string; setsShopOpen?: boolean | null }[];
 }
 
 /* Templates */
@@ -59,7 +60,7 @@ export async function saveChecklistTemplate(
     throw new GraphQLError("A checklist must repeat every 1 or more days");
   }
   const tasks = input.tasks
-    .map((t) => ({ id: t.id ?? undefined, description: t.description.trim() }))
+    .map((t) => ({ id: t.id ?? undefined, description: t.description.trim(), setsShopOpen: t.setsShopOpen === true }))
     .filter((t) => t.description !== "");
 
   const startDate = input.startDate && input.startDate.trim() !== "" ? input.startDate : getLocalTime(new Date()).date;
@@ -85,9 +86,9 @@ export async function saveChecklistTemplate(
     for (let position = 0; position < tasks.length; position++) {
       const task = tasks[position];
       if (task.id !== undefined && existing.some((e) => e.id === task.id)) {
-        await trx("ChecklistTemplateTasks").where({ id: task.id }).update({ description: task.description, position });
+        await trx("ChecklistTemplateTasks").where({ id: task.id }).update({ description: task.description, position, setsShopOpen: task.setsShopOpen });
       } else {
-        await trx("ChecklistTemplateTasks").insert({ templateID, description: task.description, position });
+        await trx("ChecklistTemplateTasks").insert({ templateID, description: task.description, position, setsShopOpen: task.setsShopOpen });
       }
     }
     return templateID as number;
@@ -150,6 +151,11 @@ export async function setChecklistRunTaskCompleted(
     if (!run) throw new GraphQLError("Checklist not found");
     if (run.status !== "OPEN") throw new GraphQLError("This checklist is no longer open");
 
+    if (completed && task.setsShopOpen) {
+      await trx("Makerspaces").where({ id: run.makerspaceID, statusControlEnabled: true })
+        .update({ statusOverride: "AUTO", statusOverrideDay: todayKey() });
+    }
+
     await trx("ChecklistRunTasks").where({ id: taskID }).update(
       completed
         ? { completedAt: knex.fn.now(), completedByUserID: userID }
@@ -211,7 +217,7 @@ export async function generateDueChecklistRuns(now: Date = new Date()): Promise<
       await trx("ChecklistRuns").where({ templateID: template.id, status: "OPEN" }).andWhereNot({ id: row.id })
         .update({ status: "EXPIRED" as ChecklistRunStatus });
       await trx("ChecklistRunTasks").insert(tasks.map((t) => ({
-        runID: row.id, templateTaskID: t.id, description: t.description, position: t.position,
+        runID: row.id, templateTaskID: t.id, description: t.description, position: t.position, setsShopOpen: t.setsShopOpen,
       })));
       return row.id as number;
     });

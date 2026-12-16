@@ -113,7 +113,7 @@ export default function ManageMakerspaceInformation(props: MakerspaceInforamtion
           label="Let staff set Open / Auto / Closed"
         />
         <Typography variant="body2" color="text.secondary">
-          When enabled, staff get a toggle in the makerspace header to mark the space open or temporarily closed. Auto follows the posted hours. Press Save to apply.
+          When enabled, staff get a toggle in the makerspace header to mark the space open or temporarily closed. Each day starts Closed until staff choose Open or Auto (or complete a checklist task set to open the shop). Auto follows the posted hours. Press Save to apply.
         </Typography>
       </Stack>
       <Stack spacing={1} width={isMobile ? "100%" : "90%"}>

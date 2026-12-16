@@ -72,8 +72,10 @@ export function todayKey(now = new Date()): string {
 
 /** Override as it applies right now; overrides expire at the end of the day they were set */
 export function effectiveStatusOverride(row: MakerspaceRow, now = new Date()): string {
-  if (!row.statusControlEnabled || !row.statusOverride || row.statusOverride === "AUTO") return "AUTO";
-  return row.statusOverrideDay === todayKey(now) ? row.statusOverride : "AUTO";
+  if (!row.statusControlEnabled) return "AUTO";
+  // Nobody has set a status today, so the shop stays closed until staff open it
+  if (row.statusOverrideDay !== todayKey(now)) return "CLOSED";
+  return row.statusOverride && STATUS_OVERRIDES.includes(row.statusOverride) ? row.statusOverride : "CLOSED";
 }
 
 /**
@@ -84,7 +86,7 @@ export async function setMakerspaceStatus(id: number, status: string): Promise<M
   if (!STATUS_OVERRIDES.includes(status)) throw new Error(`Invalid status ${status}`);
   const row = await getMakerspaceByID(id);
   if (!row?.statusControlEnabled) throw new Error("Staff status control is not enabled for this makerspace");
-  await knex('Makerspaces').where({ id }).update({ statusOverride: status, statusOverrideDay: status === "AUTO" ? null : todayKey() });
+  await knex('Makerspaces').where({ id }).update({ statusOverride: status, statusOverrideDay: todayKey() });
   return getMakerspaceByID(id);
 }
 

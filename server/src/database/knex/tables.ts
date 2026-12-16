@@ -379,6 +379,7 @@ export interface ChecklistTemplateTaskRow {
   description: string;
   position: number;
   archived: boolean;
+  setsShopOpen: boolean;
 }
 
 export interface ChecklistRunRow {
@@ -405,6 +406,7 @@ export interface ChecklistRunTaskRow {
   position: number;
   completedAt: Date | null;
   completedByUserID: number | null;
+  setsShopOpen: boolean;
 }
 
 export interface AnnouncementRow {

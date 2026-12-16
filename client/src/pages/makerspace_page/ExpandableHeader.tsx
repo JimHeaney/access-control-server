@@ -189,7 +189,7 @@ export default function ExpandableHeader({ makerspace, makerspaceTrainings, staf
       <AccordionDetails>
         {makerspace.statusControlEnabled && isStaffFor(user, Number(makerspace.id)) && (
           <Stack direction={isMobile ? "column" : "row"} alignItems="center" justifyContent="center" spacing={2} marginBottom={2}>
-            <Typography fontWeight="bold">Shop status</Typography>
+            <Typography fontWeight="bold">Shop Status</Typography>
             <ToggleButtonGroup
               exclusive
               size="small"
@@ -210,7 +210,7 @@ export default function ExpandableHeader({ makerspace, makerspaceTrainings, staf
               <ToggleButton value="AUTO">Auto</ToggleButton>
               <ToggleButton value="CLOSED">Closed</ToggleButton>
             </ToggleButtonGroup>
-            <Typography variant="body2" color="text.secondary">Auto follows the posted hours. Overrides reset at the end of the day.</Typography>
+            <Typography variant="body2" color="text.secondary">Each day starts Closed. Auto follows the posted hours. Choices reset at the end of the day.</Typography>
           </Stack>
         )}
         <Stack direction={isMobile ? "column" : "row"} spacing={isMobile ? 2 : 5} justifyContent="space-around" flexGrow={0}>

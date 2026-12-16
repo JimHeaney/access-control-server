@@ -40,13 +40,17 @@ function TemplatesTab({ makerspaceID }: { makerspaceID: number }) {
     setDraft(template
       ? {
         name: template.name, trigger: template.trigger, everyDays: template.everyDays, startDate: template.startDate,
-        active: template.active, tasks: template.tasks.map((t) => ({ id: t.id, description: t.description })),
+        active: template.active, tasks: template.tasks.map((t) => ({ id: t.id, description: t.description, setsShopOpen: t.setsShopOpen })),
       }
       : EMPTY);
   }
 
   function setTask(index: number, description: string) {
     setDraft({ ...draft, tasks: draft.tasks.map((t, i) => (i === index ? { ...t, description } : t)) });
+  }
+
+  function setTaskSetsShopOpen(index: number, setsShopOpen: boolean) {
+    setDraft({ ...draft, tasks: draft.tasks.map((t, i) => (i === index ? { ...t, setsShopOpen } : t)) });
   }
 
   async function handleSave() {
@@ -134,11 +138,17 @@ function TemplatesTab({ makerspaceID }: { makerspaceID: number }) {
             />
             <Typography variant="subtitle2">Tasks</Typography>
             {draft.tasks.map((task, i) => (
-              <Stack key={i} direction="row" spacing={1}>
-                <TextField fullWidth size="small" placeholder="Task" value={task.description} onChange={(e) => setTask(i, e.target.value)} />
-                <IconButton onClick={() => setDraft({ ...draft, tasks: draft.tasks.filter((_, j) => j !== i) })}>
-                  <DeleteOutlineIcon />
-                </IconButton>
+              <Stack key={i} spacing={0.5}>
+                <Stack direction="row" spacing={1}>
+                  <TextField fullWidth size="small" placeholder="Task" value={task.description} onChange={(e) => setTask(i, e.target.value)} />
+                  <IconButton onClick={() => setDraft({ ...draft, tasks: draft.tasks.filter((_, j) => j !== i) })}>
+                    <DeleteOutlineIcon />
+                  </IconButton>
+                </Stack>
+                <FormControlLabel
+                  control={<Switch size="small" checked={task.setsShopOpen === true} onChange={(e) => setTaskSetsShopOpen(i, e.target.checked)} />}
+                  label={<Typography variant="caption">Set shop as open (sets Shop Status to Auto when completed)</Typography>}
+                />
               </Stack>
             ))}
             <Button startIcon={<AddIcon />} onClick={() => setDraft({ ...draft, tasks: [...draft.tasks, { description: "" }] })} sx={{ alignSelf: "flex-start" }}>

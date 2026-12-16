@@ -16,6 +16,7 @@ export const ChecklistTypeDefs = gql`
     id: Int!
     description: String!
     position: Int!
+    setsShopOpen: Boolean!
   }
 
   type ChecklistTemplate {
@@ -57,6 +58,7 @@ export const ChecklistTypeDefs = gql`
   input ChecklistTemplateTaskInput {
     id: Int
     description: String!
+    setsShopOpen: Boolean
   }
 
   input ChecklistTemplateInput {
