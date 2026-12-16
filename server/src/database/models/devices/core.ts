@@ -37,6 +37,7 @@ export class Core extends Device implements CoreRow {
   flags: CoreFlags;
   sealedDeployment: ACSDeployment | undefined;
   reportedDeployment: ACSDeployment | undefined;
+  hobbsTime: number;
 
   constructor(coreRow: CoreRow, deviceRow: DeviceRow) {
     super(deviceRow);
@@ -50,6 +51,7 @@ export class Core extends Device implements CoreRow {
     this.flags = verifyCoreFlags(coreRow.flags);
     this.sealedDeployment = coreRow.sealedDeployment;
     this.reportedDeployment = coreRow.reportedDeployment;
+    this.hobbsTime = coreRow.hobbsTime;
   }
 
 
@@ -95,6 +97,7 @@ export class Core extends Device implements CoreRow {
       flags: this.flags,
       sealedDeployment: this.sealedDeployment,
       reportedDeployment: this.reportedDeployment,
+      hobbsTime: this.hobbsTime,
     }
   }
 

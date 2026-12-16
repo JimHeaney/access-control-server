@@ -135,7 +135,7 @@ export async function addSpecialHours(hours: SpecialHoursRow): Promise<boolean> 
 
 export async function deleteSpecialHours(day: Date, makerspaceID: number): Promise<boolean> {
     try {
-        await knex("SpecialHours").where({ day: toCalendarDate(new Date(day)), makerspaceID: makerspaceID }).delete();
+        await knex("SpecialHours").where({ day: toCalendarDate(new Date(day)) as any, makerspaceID: makerspaceID }).delete();
         return true;
     } catch (e) {
         console.error(e);
