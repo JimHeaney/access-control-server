@@ -14,6 +14,7 @@ import {
 import { UserRow } from "../database/knex/tables.js";
 import { send_welcome_email } from "../integrations/email/email.js";
 import { getUserEmail } from "./userEmail.js";
+import { recordSiteVisit } from "../database/repositories/Achievements/AchievementsRepository.js";
 
 /**
  * @returns the user, and whether this login created or claimed the account (so name and email are already current)
@@ -33,6 +34,7 @@ export async function registerLogin(profile: {
   }
 
   if (user && user.claimed) {
+    void recordSiteVisit(user.id);
     if (profile.email && user.email !== profile.email) {
       await updateUserEmail(user.id, profile.email);
       user = { ...user, email: profile.email };
@@ -42,6 +44,7 @@ export async function registerLogin(profile: {
 
   user = user ? await claimUser(user.id, profile) : await createUser({ ...profile, email: profile.email ?? undefined });
 
+  void recordSiteVisit(user.id);
   // Not awaited: a mail failure must never block login
   void send_welcome_email(getUserEmail(user), user.firstName);
   return { user, isNew: true };

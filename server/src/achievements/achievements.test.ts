@@ -21,6 +21,7 @@ const base: AchievementStats = {
   fullHouseUsed: 0,
   fullHouseTotal: 0,
   maxQuizPassesInOneDay: 0,
+  siteVisitDays: [],
 };
 
 describe("achievements", () => {
@@ -84,5 +85,16 @@ describe("achievements", () => {
     assert.equal(get("regular").progress, 3);
     assert.equal(get("first-steps").unlocked, true);
     assert.equal(get("marathon").unlocked, true);
+  });
+
+  it("tracks website sign-ins separately from makerspace sign-ins", () => {
+    const days = Array.from({ length: 7 }, (_, i) => `2026-03-0${i + 1}`);
+    const get = (stats: AchievementStats, id: string) => computeAchievements(stats).find((a) => a.id === id)!;
+    const web = { ...base, siteVisitDays: days };
+    assert.equal(get(web, "online").unlocked, true);
+    assert.equal(get(web, "web-streak").unlocked, true);
+    assert.equal(get(web, "frequent-visitor").progress, 7);
+    assert.equal(get(web, "first-steps").unlocked, false);
+    assert.equal(get({ ...base, signInDays: days }, "online").unlocked, false);
   });
 });

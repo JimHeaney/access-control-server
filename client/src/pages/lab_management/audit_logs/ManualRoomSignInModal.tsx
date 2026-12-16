@@ -7,26 +7,27 @@ import { GET_USER_BY_USERNAME_OR_UID, PartialUser } from "../../../queries/userQ
 import AuditLogEntity from "../audit_logs/AuditLogEntity";
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
-import GET_ROOMS from "../../../queries/roomQueries";
+import { GET_MAKERSPACES } from "../../../queries/makerspaceQueries";
 import RequestWrapper from "../../../common/RequestWrapper";
-import Room from "../../../types/Room";
+
 
 
 const SWIPE_IN = gql`
-  mutation SwipeIntoRoomWithID($roomID: ID!, $id: ID!) {
-    swipeIntoRoomWithID(roomID: $roomID, id: $id) {
+  mutation   SignIntoMakerspaceWithID($makerspaceID: ID!, $id: ID!) {
+      signIntoMakerspaceWithID(makerspaceID: $makerspaceID, id: $id) {
       id
     }
   }
 `;
 
-export function ManualRoomSignInModal({modalOpen, setModalOpen}: {modalOpen: boolean, setModalOpen: React.Dispatch<React.SetStateAction<boolean>>}) {
-  const getRoomsResult = useQuery(GET_ROOMS);
-  const [room, setRoom] = useState<number>();
+export function ManualRoomSignInModal({modalOpen, setModalOpen, makerspaceID}: {modalOpen: boolean, setModalOpen: React.Dispatch<React.SetStateAction<boolean>>, makerspaceID?: number}) {
+  const getMakerspacesResult = useQuery<{ makerspaces: { id: number; name: string }[] }>(GET_MAKERSPACES, { skip: makerspaceID !== undefined });
+  const [selectedMakerspace, setMakerspace] = useState<number>();
+  const makerspace = makerspaceID ?? selectedMakerspace;
 
   const [swipeIn] = useMutation(SWIPE_IN);
 
-  const [getUser, getUserResult] = useLazyQuery(GET_USER_BY_USERNAME_OR_UID);
+  const [getUser, getUserResult] = useLazyQuery<{ userByUsernameorUID: PartialUser | null }>(GET_USER_BY_USERNAME_OR_UID);
   const getUserSafe: PartialUser | undefined = getUserResult.data?.userByUsernameorUID ?? undefined;
 
   const [userSearch, setUserSearch] = useState<string>();
@@ -38,9 +39,9 @@ export function ManualRoomSignInModal({modalOpen, setModalOpen}: {modalOpen: boo
   }
 
   function handleSubmit () {
-    swipeIn({variables: {roomID: room, id: getUserSafe?.id}}).then((_result) => {
+    swipeIn({variables: {makerspaceID: makerspace, id: getUserSafe?.id}}).then((_result) => {
       setModalOpen(false);
-      setRoom(undefined);
+      setMakerspace(undefined);
       setUserSearch("");
     });
   }
@@ -73,16 +74,18 @@ export function ManualRoomSignInModal({modalOpen, setModalOpen}: {modalOpen: boo
     <PrettyModal open={modalOpen} onClose={() => setModalOpen(false)}>
       <Typography variant="h5">Manual Sign-In</Typography>
 
-      <RequestWrapper loading={getRoomsResult.loading} error={getRoomsResult.error}>
+      {makerspaceID === undefined && (
+      <RequestWrapper loading={getMakerspacesResult.loading} error={getMakerspacesResult.error}>
         <Box my={5} height={100}>
-          <Typography mb={2} variant="body1">Select Room</Typography>
-          <Select value={room} onChange={(e) => setRoom(e.target.value as number)} fullWidth>
-            {getRoomsResult.data?.rooms.map((room: Room) => (
-              <MenuItem value={room.id}>{room.name}</MenuItem>
+          <Typography mb={2} variant="body1">Select Makerspace</Typography>
+          <Select value={makerspace} onChange={(e) => setMakerspace(e.target.value as number)} fullWidth>
+            {getMakerspacesResult.data?.makerspaces.map((m) => (
+              <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>
             ))}
           </Select>
         </Box>
       </RequestWrapper>
+      )}
 
       <Box my={5} height={100}>
         <Typography mb={2} variant="body1">Enter User Card ID or Username</Typography>
@@ -90,7 +93,7 @@ export function ManualRoomSignInModal({modalOpen, setModalOpen}: {modalOpen: boo
         {USER_STATE}
       </Box>
       
-      <Button fullWidth variant="contained" onClick={handleSubmit} disabled={!getUserSafe || !room}>Sign-In</Button>
+      <Button fullWidth variant="contained" onClick={handleSubmit} disabled={!getUserSafe || !makerspace}>Sign-In</Button>
     </PrettyModal>
   );
 }

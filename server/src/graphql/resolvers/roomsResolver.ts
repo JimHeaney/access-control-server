@@ -8,6 +8,7 @@ import { Room } from "../../database/models/rooms/room.js";
 import { ApolloContext, CurrentUser } from "../../context.js";
 import * as MakerspaceRepo from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
 import { GraphQLError } from "graphql";
+import { Makerspace } from "../../database/models/makerspaces/makerspace.js";
 
 const RoomResolvers = {
   Room: {
@@ -172,25 +173,30 @@ const RoomResolvers = {
       );
     },
 
-    swipeIntoRoomWithID: async (_parent: any, args: { roomID: string; id: number }) => {
-      const room = await RoomRepo.getRoomByID(Number(args.roomID));
-      assert(room);
+    /** Manually sign a user into a makerspace, exactly like a welcome-reader sign-in */
+    signIntoMakerspaceWithID: async (
+      _parent: any,
+      args: { makerspaceID: string; id: number },
+      { isManagerFor }: ApolloContext
+    ) =>
+      isManagerFor(Number(args.makerspaceID), async () => {
+        const rawSpace = await MakerspaceRepo.getMakerspaceByID(Number(args.makerspaceID));
+        assert(rawSpace);
 
-      const user = await UserRepo.getUserByID(args.id);
+        const user = await UserRepo.getUserByID(args.id);
+        if (!user) return null;
 
-      if (!user) return null;
+        await new Makerspace(rawSpace).welcome(user.id);
 
-      await RoomRepo.swipeIntoRoom(Number(args.roomID), user.id);
+        await createUnassocaitedAuditLog(
+          "{user} was manually signed into {makerspace}.",
+          "welcome",
+          { id: user.id, label: getUsersFullName(user) },
+          { id: rawSpace.id, label: rawSpace.name }
+        );
 
-      await createUnassocaitedAuditLog(
-        "{user} was manually signed into {room}.",
-        "welcome",
-        { id: user.id, label: getUsersFullName(user) },
-        { id: room.id, label: room.name }
-      );
-
-      return user;
-    },
+        return user;
+      }),
 
     addTrainingToRoom: async (
       _parent: any,

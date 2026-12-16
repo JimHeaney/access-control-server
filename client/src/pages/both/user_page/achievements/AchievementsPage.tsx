@@ -31,6 +31,9 @@ import PanToolIcon from "@mui/icons-material/PanTool";
 import TimerIcon from "@mui/icons-material/Timer";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import BedtimeIcon from "@mui/icons-material/Bedtime";
+import LoginIcon from "@mui/icons-material/Login";
+import LanguageIcon from "@mui/icons-material/Language";
+import WifiIcon from "@mui/icons-material/Wifi";
 import HistoryIcon from "@mui/icons-material/History";
 import HourglassBottomIcon from "@mui/icons-material/HourglassBottom";
 import QuizIcon from "@mui/icons-material/Quiz";
@@ -104,6 +107,9 @@ const ICONS: Record<string, SvgIconComponent> = {
   Timer: TimerIcon,
   Checklist: ChecklistIcon,
   Bedtime: BedtimeIcon,
+  Login: LoginIcon,
+  Language: LanguageIcon,
+  Wifi: WifiIcon,
   History: HistoryIcon,
   HourglassBottom: HourglassBottomIcon,
   Quiz: QuizIcon,
