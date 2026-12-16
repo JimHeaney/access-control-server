@@ -52,7 +52,7 @@ export const RoomTypeDefs = gql`
     updateRoomName(roomID: ID!, name: String): Room
     setMakerspace(roomID: ID!, makerspaceID: ID!): Room
 
-    swipeIntoRoomWithID(roomID: ID!, id: ID!): User
+    signIntoMakerspaceWithID(makerspaceID: ID!, id: ID!): User
 
     addTrainingToRoom(roomID: ID!, moduleID: ID!): [TrainingModule]
     removeTrainingFromRoom(roomID: ID!, moduleID: ID!): [TrainingModule]

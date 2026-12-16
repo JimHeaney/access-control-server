@@ -469,6 +469,12 @@ export interface UserAchievementRow {
   earnedAt: Date;
 }
 
+export interface UserSiteVisitRow {
+  userID: number;
+  /** YYYY-MM-DD in the makerspace timezone */
+  day: string;
+}
+
 export interface EquipmentSessionRow {
   id: number;
   start: Date;
@@ -992,6 +998,7 @@ declare module "knex/types/tables.js" {
     ToolItemTypes: ToolItemTypesRow;
     ToolItemInstances: ToolItemInstancesRow;
     UserAchievements: UserAchievementRow;
+    UserSiteVisits: UserSiteVisitRow;
     Managers: ManagerRow;
     Staff: StaffRow;
     Trainers: TrainerRow;

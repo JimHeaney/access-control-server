@@ -27,6 +27,8 @@ export interface AchievementStats {
   fullHouseTotal: number;
   /** Most distinct quizzes passed in a single day */
   maxQuizPassesInOneDay: number;
+  /** Distinct calendar days (YYYY-MM-DD) the user signed into the website */
+  siteVisitDays: string[];
 }
 
 export interface Achievement {
@@ -152,12 +154,17 @@ const definitions: Definition[] = [
   { id: "quizzard", name: "Quizzard", description: "Pass 10 quizzes in a single day", icon: "AutoFixHigh", target: () => 10, value: (s) => s.maxQuizPassesInOneDay },
   { id: "regular-regular", name: "Regular Regular", description: "Sign in on the same weekday 10 weeks in a row", icon: "Repeat", target: () => 10, value: (s) => longestWeekdayStreak(s.signInDays) },
   { id: "comeback-kid", name: "Comeback Kid", description: "Sign in again after 90 or more days away", icon: "History", target: () => 1, value: (s) => (s.longestSignInGapDays >= 90 ? 1 : 0) },
+  { id: "online", name: "Online", description: "Sign in to the website", icon: "Login", target: () => 1, value: (s) => new Set(s.siteVisitDays).size },
+  { id: "frequent-visitor", name: "Frequent Visitor", description: "Sign in to the website on 10 different days", icon: "Language", target: () => 10, value: (s) => new Set(s.siteVisitDays).size },
+  { id: "web-streak", name: "Always Online", description: "Sign in to the website 7 days in a row", icon: "Wifi", target: () => 7, value: (s) => longestStreak(s.siteVisitDays) },
 ];
 // Display order: grouped by theme, easiest to hardest within each group
 const DISPLAY_ORDER = [
   // Sign-ins
   "first-steps", "regular", "veteran", "weekend-warrior", "early-bird", "closer", "well-traveled",
   "streak", "super-streak", "live-here", "regular-regular", "comeback-kid",
+  // Website
+  "online", "frequent-visitor", "web-streak",
   // Equipment
   "forgetting-something", "busy-day", "hands-on", "full-house", "marathon", "super-user",
   // Training

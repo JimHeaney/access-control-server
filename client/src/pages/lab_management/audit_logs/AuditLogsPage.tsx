@@ -82,7 +82,7 @@ export default function LogPage() {
 
   const { search } = useLocation();
   const navigate = useNavigate();
-  const [query, queryResult] = useLazyQuery(GET_LOGS, { pollInterval: 2000 });
+  const [query, queryResult] = useLazyQuery<{ makerspaceLogs: any[] }>(GET_LOGS, { pollInterval: 2000 });
   const [searchText, setSearchText] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [manualSignInModal, setManualSignInModal] = useState(false);
@@ -308,7 +308,7 @@ export default function LogPage() {
             </Stack>
       }
 
-      <ManualRoomSignInModal modalOpen={manualSignInModal} setModalOpen={setManualSignInModal} />
+      <ManualRoomSignInModal modalOpen={manualSignInModal} setModalOpen={setManualSignInModal} makerspaceID={makerspaceID ? Number(makerspaceID) : undefined} />
     </Box>
   );
 }

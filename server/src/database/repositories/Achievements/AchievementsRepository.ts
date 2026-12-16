@@ -66,6 +66,17 @@ const SIGN_IN_WINDOW_MINUTES = 10;
 const CLOSER_WINDOW_MINUTES = 30;
 const MAKERSPACE_TIMEZONE = "America/New_York";
 
+/** Record that the user signed into the website today, then award anything that unlocks. Errors are logged, never thrown. */
+export async function recordSiteVisit(userID: number): Promise<void> {
+  try {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: MAKERSPACE_TIMEZONE }).format(new Date());
+    await knex("UserSiteVisits").insert({ userID, day }).onConflict(["userID", "day"]).ignore();
+    await awardEarnedAchievements(userID);
+  } catch (err) {
+    console.error(`Failed to record site visit for user ${userID}`, err);
+  }
+}
+
 /**
  * Award Early Bird (sign-in within 10 minutes of opening) and Closer (sign-in within 30 minutes of closing).
  * Checked at sign-in time since opening hours can change afterwards. Errors are logged, never thrown.
@@ -116,6 +127,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     quizOutcomes,
     quizPassDays,
     makerspaceCoverage,
+    siteVisits,
   ] = await Promise.all([
     knex("RoomSwipes").where({ userID }).distinct<{ day: string }[]>(knex.raw(`to_char("dateTime", 'YYYY-MM-DD') as day`)),
     knex("RoomSwipes as s").join("Rooms as r", "r.id", "s.roomID").where("s.userID", userID)
@@ -164,6 +176,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
        GROUP BY r."makerspaceID"`,
       [userID]
     ),
+    knex("UserSiteVisits").where({ userID }).select<{ day: string }[]>("day"),
   ]);
 
   const maxOf = (rows: { count?: unknown }[]) => rows.reduce((m, r) => Math.max(m, num(r.count)), 0);
@@ -192,6 +205,7 @@ export async function getAchievementStats(userID: number): Promise<AchievementSt
     fullHouseUsed: best?.used ?? 0,
     fullHouseTotal: best?.total ?? 0,
     maxQuizPassesInOneDay: maxOf(quizPassDays),
+    siteVisitDays: siteVisits.map((r) => r.day),
   };
 }
 
