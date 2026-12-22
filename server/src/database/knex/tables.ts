@@ -379,6 +379,8 @@ export interface ChecklistTemplateTaskRow {
   description: string;
   position: number;
   archived: boolean;
+  /** Completing this task sets the makerspace open (opening checklist) or closed (closing checklist) */
+  setsSpaceStatus: boolean;
 }
 
 export interface ChecklistRunRow {
@@ -403,6 +405,7 @@ export interface ChecklistRunTaskRow {
   templateTaskID: number | null;
   description: string;
   position: number;
+  setsSpaceStatus: boolean;
   completedAt: Date | null;
   completedByUserID: number | null;
 }
@@ -459,9 +462,16 @@ export interface MakerspaceRow {
   hiddenStaffActions: string;
   /** CDN Image Identifier */
   imageUrl: string;
+  /** If true, open/closed is confirmed by staff instead of derived only from hours */
+  manualStatus: boolean;
+  /** Latest staff choice while manualStatus is on */
+  staffStatus: SpaceStatusChoice | null;
+  staffStatusSetAt: Date | null;
   /** If true, this makerspace is out of use and can't be visited. It is effecively deleted  */
   archived: boolean;
 }
+
+export type SpaceStatusChoice = "OPEN" | "CLOSED";
 
 export interface UserAchievementRow {
   userID: number;

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useParams } from "react-router-dom";
 import {
-  Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Stack,
-  Switch, Tab, Tabs, TextField, Typography,
+  Button, Card, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Stack,
+  Switch, Tab, Tabs, TextField, Tooltip, Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import CreateIcon from "@mui/icons-material/Create";
@@ -40,7 +40,7 @@ function TemplatesTab({ makerspaceID }: { makerspaceID: number }) {
     setDraft(template
       ? {
         name: template.name, trigger: template.trigger, everyDays: template.everyDays, startDate: template.startDate,
-        active: template.active, tasks: template.tasks.map((t) => ({ id: t.id, description: t.description })),
+        active: template.active, tasks: template.tasks.map((t) => ({ id: t.id, description: t.description, setsSpaceStatus: t.setsSpaceStatus })),
       }
       : EMPTY);
   }
@@ -136,6 +136,22 @@ function TemplatesTab({ makerspaceID }: { makerspaceID: number }) {
             {draft.tasks.map((task, i) => (
               <Stack key={i} direction="row" spacing={1}>
                 <TextField fullWidth size="small" placeholder="Task" value={task.description} onChange={(e) => setTask(i, e.target.value)} />
+                <Tooltip title={`Completing this task sets the space ${draft.trigger === "ON_OPENING" ? "open" : "closed"} (when staff confirm open/closed is on)`}>
+                  <FormControlLabel
+                    sx={{ whiteSpace: "nowrap", marginRight: 0 }}
+                    label={draft.trigger === "ON_OPENING" ? "Sets open" : "Sets closed"}
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={task.setsSpaceStatus === true}
+                        onChange={(e) => setDraft({
+                          ...draft,
+                          tasks: draft.tasks.map((t, j) => ({ ...t, setsSpaceStatus: j === i ? e.target.checked : false })),
+                        })}
+                      />
+                    }
+                  />
+                </Tooltip>
                 <IconButton onClick={() => setDraft({ ...draft, tasks: draft.tasks.filter((_, j) => j !== i) })}>
                   <DeleteOutlineIcon />
                 </IconButton>

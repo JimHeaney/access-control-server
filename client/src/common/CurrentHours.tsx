@@ -1,26 +1,42 @@
+import { useEffect, useState } from "react";
 import MakerspaceHours from "../types/MakerspaceHours";
 import * as TimeUtils from "./TimeUtils";
 import { Typography } from "@mui/material";
 import { Stack, useTheme } from "@mui/system";
+import { computeStatus, StaffChoice, statusColor } from "./spaceStatus";
 
+export interface SpaceStatusState {
+    manualStatus: boolean;
+    staffStatus: StaffChoice | null;
+    staffStatusSetAt: string | null;
+}
 
 export interface CurrentHoursProps {
     times: MakerspaceHours[];
     fillLine: boolean;
     showDay: boolean;
+    statusState?: SpaceStatusState;
 }
 
-export default function CurrentHours({ times, fillLine, showDay }: CurrentHoursProps) {
+export default function CurrentHours({ times, fillLine, showDay, statusState }: CurrentHoursProps) {
     const theme = useTheme();
-    const now = new Date();
+    // Re-evaluate every 30s so statuses like OPENING SOON appear without a refresh
+    const [now, setNow] = useState(new Date());
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 30000);
+        return () => clearInterval(timer);
+    }, []);
     const hours_today = times[now.getDay()];
 
-    const status = hours_today.closed
-        ? "CLOSED"
-        : TimeUtils.currentStatus(
-            hours_today.open?.substring(0, 5) ?? "12:00",
-            hours_today.close?.substring(0, 5) ?? "12:00"
-        );
+    const status = computeStatus({
+        open: hours_today.open,
+        close: hours_today.close,
+        closedToday: hours_today.closed,
+        manual: statusState?.manualStatus ?? false,
+        staffStatus: statusState?.staffStatus,
+        staffStatusSetAt: statusState?.staffStatusSetAt,
+        now,
+    });
 
     return (
         <Stack
@@ -31,7 +47,7 @@ export default function CurrentHours({ times, fillLine, showDay }: CurrentHoursP
             alignItems={"center"}
             sx={{whiteSpace:"nowrap"}}
         >
-            <Typography color={status === "OPEN" ? "success" : "error"} fontWeight="bold">
+            <Typography color={statusColor(status)} fontWeight="bold">
                 {status}
             </Typography>
             <Stack justifyContent="space-between" direction="row">

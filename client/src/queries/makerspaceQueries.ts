@@ -3,6 +3,7 @@ import Room from "../types/Room";
 import InventoryItem from "../types/InventoryItem";
 import { TrainingModule } from "../common/TrainingModuleUtils";
 import MakerspaceHours from "../types/MakerspaceHours";
+import { StaffChoice } from "../common/spaceStatus";
 
 export const GET_MAKERSPACES = gql`
  query GetMakerspaces {
@@ -23,6 +24,9 @@ export interface MakerspaceWithHours {
   docsLink: string;
   hours: MakerspaceHours[];
   imageUrl: string;
+  manualStatus: boolean;
+  staffStatus: StaffChoice | null;
+  staffStatusSetAt: string | null;
 }
 
 export interface FullMakerspace {
@@ -33,6 +37,9 @@ export interface FullMakerspace {
   description: string;
   docsLink: string;
   hiddenStaffActions: string;
+  manualStatus: boolean;
+  staffStatus: StaffChoice | null;
+  staffStatusSetAt: string | null;
   hours: MakerspaceHours[];
   rooms: Room[]
   imageUrl: string;
@@ -55,6 +62,9 @@ export const GET_MAKERSPACES_WITH_HOURS = gql`
     location
     description
     docsLink
+    manualStatus
+    staffStatus
+    staffStatusSetAt
     hours {
         day
         makerspaceID
@@ -192,6 +202,9 @@ export const GET_MAKERSPACE_BY_ID = gql`
       description
       docsLink
       hiddenStaffActions
+      manualStatus
+      staffStatus
+      staffStatusSetAt
       hours {
         day
         makerspaceID
@@ -258,12 +271,24 @@ export const UPDATE_MAKERSPACE = gql`
     $docsLink: String
     $imageUrl: String
     $hiddenStaffActions: String
+    $manualStatus: Boolean
   ) {
     updateMakerspace(
       id: $id
-      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl, hiddenStaffActions: $hiddenStaffActions }
+      newMakerspace: { name: $name, subtitle: $subtitle, location: $location, description: $description, docsLink: $docsLink, imageUrl: $imageUrl, hiddenStaffActions: $hiddenStaffActions, manualStatus: $manualStatus }
     ) {
       id
+    }
+  }
+`;
+
+export const SET_MAKERSPACE_STATUS = gql`
+  mutation SetMakerspaceStatus($makerspaceID: ID!, $status: String!) {
+    setMakerspaceStatus(makerspaceID: $makerspaceID, status: $status) {
+      id
+      manualStatus
+      staffStatus
+      staffStatusSetAt
     }
   }
 `;

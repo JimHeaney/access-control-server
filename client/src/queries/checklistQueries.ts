@@ -17,7 +17,7 @@ export interface ChecklistTemplate {
   everyDays: number;
   startDate: string;
   active: boolean;
-  tasks: { id: number; description: string; position: number }[];
+  tasks: { id: number; description: string; position: number; setsSpaceStatus: boolean }[];
 }
 
 export interface ChecklistRunTask {
@@ -50,7 +50,7 @@ export interface ChecklistTemplateInput {
   everyDays: number;
   startDate: string;
   active: boolean;
-  tasks: { id?: number; description: string }[];
+  tasks: { id?: number; description: string; setsSpaceStatus?: boolean }[];
 }
 
 export const TRIGGER_LABELS: Record<ChecklistTrigger, string> = {
@@ -108,7 +108,7 @@ export const GET_CHECKLIST_TEMPLATES = gql`
       everyDays
       startDate
       active
-      tasks { id description position }
+      tasks { id description position setsSpaceStatus }
     }
   }
 `;

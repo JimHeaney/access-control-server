@@ -4,7 +4,7 @@
  */
 
 import { knex } from '../../knex/index.js';
-import { TrainingModuleRow, MakerspaceRow, UserRow } from '../../knex/tables.js';
+import { TrainingModuleRow, MakerspaceRow, UserRow, SpaceStatusChoice } from '../../knex/tables.js';
 import { MakerspaceInput } from '../../../graphql/schemas/makerspacesSchema.js';
 import * as ModuleRepo from '../Training/ModuleRepository.js';
 import { applyOrder, nextSortOrder } from '../ordering.js';
@@ -56,8 +56,17 @@ export async function updateMakerspace(
   id: number, newMakerspace: MakerspaceInput): Promise<MakerspaceRow | undefined> {
   await knex('Makerspaces').where('id', id).update(
     { name: newMakerspace.name, subtitle: newMakerspace.subtitle, location: newMakerspace.location, imageUrl: newMakerspace.imageUrl, description: newMakerspace.description, docsLink: newMakerspace.docsLink,
-      ...(typeof newMakerspace.hiddenStaffActions === "string" ? { hiddenStaffActions: newMakerspace.hiddenStaffActions } : {}) });
+      ...(typeof newMakerspace.hiddenStaffActions === "string" ? { hiddenStaffActions: newMakerspace.hiddenStaffActions } : {}),
+      ...(typeof newMakerspace.manualStatus === "boolean"
+        ? { manualStatus: newMakerspace.manualStatus, ...(newMakerspace.manualStatus ? {} : { staffStatus: null, staffStatusSetAt: null }) }
+        : {}) });
 
+  return getMakerspaceByID(id);
+}
+
+/** Records staff's choice of open / closed */
+export async function setStaffStatus(id: number, status: SpaceStatusChoice): Promise<MakerspaceRow | undefined> {
+  await knex('Makerspaces').where({ id }).update({ staffStatus: status, staffStatusSetAt: knex.fn.now() });
   return getMakerspaceByID(id);
 }
 

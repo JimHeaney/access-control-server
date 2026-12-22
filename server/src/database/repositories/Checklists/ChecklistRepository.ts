@@ -30,7 +30,7 @@ export interface ChecklistTemplateInput {
   everyDays: number;
   startDate?: string | null;
   active: boolean;
-  tasks: { id?: number | null; description: string }[];
+  tasks: { id?: number | null; description: string; setsSpaceStatus?: boolean | null }[];
 }
 
 /* Templates */
@@ -59,8 +59,11 @@ export async function saveChecklistTemplate(
     throw new GraphQLError("A checklist must repeat every 1 or more days");
   }
   const tasks = input.tasks
-    .map((t) => ({ id: t.id ?? undefined, description: t.description.trim() }))
+    .map((t) => ({ id: t.id ?? undefined, description: t.description.trim(), setsSpaceStatus: t.setsSpaceStatus === true }))
     .filter((t) => t.description !== "");
+  if (tasks.filter((t) => t.setsSpaceStatus).length > 1) {
+    throw new GraphQLError("Only one task per checklist can set the open/closed status");
+  }
 
   const startDate = input.startDate && input.startDate.trim() !== "" ? input.startDate : getLocalTime(new Date()).date;
 
@@ -85,9 +88,9 @@ export async function saveChecklistTemplate(
     for (let position = 0; position < tasks.length; position++) {
       const task = tasks[position];
       if (task.id !== undefined && existing.some((e) => e.id === task.id)) {
-        await trx("ChecklistTemplateTasks").where({ id: task.id }).update({ description: task.description, position });
+        await trx("ChecklistTemplateTasks").where({ id: task.id }).update({ description: task.description, position, setsSpaceStatus: task.setsSpaceStatus });
       } else {
-        await trx("ChecklistTemplateTasks").insert({ templateID, description: task.description, position });
+        await trx("ChecklistTemplateTasks").insert({ templateID, description: task.description, position, setsSpaceStatus: task.setsSpaceStatus });
       }
     }
     return templateID as number;
@@ -159,6 +162,14 @@ export async function setChecklistRunTaskCompleted(
     const [{ count }] = await trx("ChecklistRunTasks").where({ runID: run.id }).whereNotNull("completedAt").count({ count: "*" });
     const completedTaskCount = Number(count);
     const allDone = run.taskCount > 0 && completedTaskCount >= run.taskCount;
+
+    // Completing the "sets status" task confirms the space opened (opening checklist) or closed (closing checklist)
+    if (completed && task.setsSpaceStatus) {
+      await trx("Makerspaces").where({ id: run.makerspaceID, manualStatus: true }).update({
+        staffStatus: run.trigger === "ON_OPENING" ? "OPEN" : "CLOSED",
+        staffStatusSetAt: knex.fn.now(),
+      });
+    }
     await trx("ChecklistRuns").where({ id: run.id }).update({
       completedTaskCount,
       status: allDone ? "COMPLETED" : "OPEN",
@@ -211,7 +222,7 @@ export async function generateDueChecklistRuns(now: Date = new Date()): Promise<
       await trx("ChecklistRuns").where({ templateID: template.id, status: "OPEN" }).andWhereNot({ id: row.id })
         .update({ status: "EXPIRED" as ChecklistRunStatus });
       await trx("ChecklistRunTasks").insert(tasks.map((t) => ({
-        runID: row.id, templateTaskID: t.id, description: t.description, position: t.position,
+        runID: row.id, templateTaskID: t.id, description: t.description, position: t.position, setsSpaceStatus: t.setsSpaceStatus,
       })));
       return row.id as number;
     });

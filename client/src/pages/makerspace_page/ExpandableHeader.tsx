@@ -1,18 +1,21 @@
-import { Accordion, AccordionDetails, AccordionSummary, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Card, CardContent, IconButton, Typography } from "@mui/material";
+import { useMutation } from "@apollo/client/react";
+import { computeStatus, isOpenOutsideHours } from "../../common/spaceStatus";
+import { SET_MAKERSPACE_STATUS, FullMakerspace } from "../../queries/makerspaceQueries";
+import CurrentHours, { SpaceStatusState } from "../../common/CurrentHours";
+import { isStaffFor } from "../../common/PrivilegeUtils";
 import { ModuleStatus, isIncompleteStatus } from "../../common/TrainingModuleUtils";
 import ModuleStatusRow from "../../common/ModuleStatusRow";
 import { Box, Stack } from "@mui/system";
 import { isManagerFor } from "../../common/PrivilegeUtils";
 import EditIcon from "@mui/icons-material/Edit";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { FullMakerspace } from "../../queries/makerspaceQueries";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCurrentUser } from "../../common/CurrentUserProvider";
 import MakerspaceHours from "../../types/MakerspaceHours";
 import MakerspaceHoursSection from "./MakerspaceHours";
 import ThemedMarkdown from "../../common/ThemedMarkdown";
-import CurrentHours from "../../common/CurrentHours";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useIsMobile } from "../../common/IsMobileProvider";
 
 const headerClosedKey = (id: string | number) => `makerspaceHeaderClosed:${id}`;
@@ -83,6 +86,60 @@ function StaffTrainingsCard(staffTrainings: ModuleStatus[]) {
   );
 }
 
+function StaffStatusControl({ makerspace }: { makerspace: FullMakerspace }) {
+  const user = useCurrentUser();
+  const [setStatus, { loading }] = useMutation(SET_MAKERSPACE_STATUS);
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!makerspace.manualStatus || !isStaffFor(user, Number(makerspace.id))) return null;
+
+  const today = makerspace.hours[now.getDay()];
+  const status = computeStatus({
+    open: today.open,
+    close: today.close,
+    closedToday: today.closed,
+    manual: true,
+    staffStatus: makerspace.staffStatus,
+    staffStatusSetAt: makerspace.staffStatusSetAt,
+    now,
+  });
+  const isOpen = status === "OPEN" || status === "CLOSING SOON";
+  const outside = isOpenOutsideHours({
+    open: today.open,
+    close: today.close,
+    closedToday: today.closed,
+    manual: true,
+    staffStatus: makerspace.staffStatus,
+    staffStatusSetAt: makerspace.staffStatusSetAt,
+    now,
+  });
+
+  return (
+    <Stack spacing={0.5} onClick={(e) => e.stopPropagation()}>
+      <Button
+        size="small"
+        variant="contained"
+        color={isOpen ? "error" : "success"}
+        disabled={loading}
+        onClick={() =>
+          setStatus({ variables: { makerspaceID: makerspace.id, status: isOpen ? "CLOSED" : "OPEN" } })
+        }
+      >
+        {isOpen ? "Set Closed" : "Set Open"}
+      </Button>
+      {outside && (
+        <Alert severity="warning" sx={{ py: 0 }}>
+          Shop is open outside normal hours! Do not forget to close properly!
+        </Alert>
+      )}
+    </Stack>
+  );
+}
+
 function TitleRow(
   navigate: any,
   isMobile: boolean,
@@ -91,6 +148,8 @@ function TitleRow(
   id: number,
   canEdit: boolean,
   hours: MakerspaceHours[],
+  statusState: SpaceStatusState,
+  statusControl: JSX.Element,
 ) {
   const title = <Typography variant={isMobile ? "h4" : "h3"}>{name}</Typography>;
 
@@ -110,7 +169,12 @@ function TitleRow(
       </IconButton >
   ) : null;
 
-  const hoursElement = <CurrentHours times={hours} fillLine={isMobile} showDay={false} />;
+  const hoursElement = (
+    <Stack alignItems={isMobile ? "stretch" : "flex-end"} spacing={0.5}>
+      <CurrentHours times={hours} fillLine={isMobile} showDay={false} statusState={statusState} />
+      {statusControl}
+    </Stack>
+  );
 
   const expandButton = (
     <Button
@@ -178,6 +242,8 @@ export default function ExpandableHeader({ makerspace, makerspaceTrainings, staf
           makerspace.id,
           isManagerFor(user, Number(makerspace.id)),
           makerspace.hours,
+          makerspace,
+          <StaffStatusControl makerspace={makerspace} />,
         )}
       </AccordionSummary>
 

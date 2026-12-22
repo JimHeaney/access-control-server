@@ -78,6 +78,7 @@ export default function ManageMakerspacePage() {
                   hours={space.hours}
                   imageUrl={space.imageUrl}
                   hiddenStaffActions={space.hiddenStaffActions}
+                  manualStatus={space.manualStatus}
                   description={space.description}
                 />
                 <Stack spacing={2} alignItems="center">

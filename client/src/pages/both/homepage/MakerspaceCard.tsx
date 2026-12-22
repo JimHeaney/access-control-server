@@ -2,7 +2,7 @@ import { Button, Card, CardActionArea, CardContent, CardMedia, Stack, Typography
 import { useNavigate } from "react-router-dom";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import MakerspaceHours from "../../../types/MakerspaceHours";
-import CurrentHours from "../../../common/CurrentHours";
+import CurrentHours, { SpaceStatusState } from "../../../common/CurrentHours";
 import { makeCDNLink } from "../../../common/ImageFinder.js";
 
 interface MakerspaceCardProps {
@@ -14,6 +14,7 @@ interface MakerspaceCardProps {
   imageUrl: string;
   isMobile: boolean;
   clickable?: boolean;
+  statusState?: SpaceStatusState;
 }
 
 
@@ -59,7 +60,7 @@ export default function MakerspaceCard(props: MakerspaceCardProps) {
           </Typography>
 
           <Stack direction={"row"} justifyContent={"space-between"}>
-            <CurrentHours times={props.hours} fillLine={props.isMobile} showDay={true} />
+            <CurrentHours times={props.hours} fillLine={props.isMobile} showDay={true} statusState={props.statusState} />
             {!props.isMobile && (
               <Button
                 variant="contained"

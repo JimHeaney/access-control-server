@@ -5,12 +5,13 @@ import RequestWrapper2 from "../../common/RequestWrapper2";
 import { Divider, Typography } from "@mui/material";
 import { Stack } from "@mui/system";
 import * as TimeUtils from "../../common/TimeUtils"
+import { computeStatus, statusColor } from "../../common/spaceStatus";
 import { useEffect, useState } from "react";
 
 export default function HoursDisplay() {
   const { makerspaceID } = useParams<{ makerspaceID: string }>();
 
-  const getMakerspaceResult = useQuery(GET_MAKERSPACE_BY_ID, { variables: { id: makerspaceID }, pollInterval: 300000 })
+  const getMakerspaceResult = useQuery(GET_MAKERSPACE_BY_ID, { variables: { id: makerspaceID }, pollInterval: 60000 })
 
   const [date, setDate] = useState(new Date());
 
@@ -38,13 +39,21 @@ export default function HoursDisplay() {
 
       const today = new Date();
 
-      const status = week[today.getDay()].closed === true ? "CLOSED" : TimeUtils.currentStatus(week[today.getDay()].open ?? "", week[today.getDay()].close ?? "");
+      const status = computeStatus({
+        open: week[today.getDay()].open,
+        close: week[today.getDay()].close,
+        closedToday: week[today.getDay()].closed === true,
+        manual: makerspace.manualStatus,
+        staffStatus: makerspace.staffStatus,
+        staffStatusSetAt: makerspace.staffStatusSetAt,
+        now: date,
+      });
 
       return (
         <Stack pt="25px" width="100%" height="100vh" divider={<Divider orientation="horizontal" flexItem />}>
           <Typography fontSize={100} color="primary" fontWeight="bold" textAlign="center">{makerspace.name} Hours</Typography>
           <Stack alignItems="center" justifyContent="center" flexGrow={1}>
-            <Typography fontSize={160} color={status === "OPEN" ? "success" : "error"} fontWeight="bold">{status}</Typography>
+            <Typography fontSize={160} color={statusColor(status)} fontWeight="bold">{status}</Typography>
             {
               !week[today.getDay()].closed && week[today.getDay()].open && week[today.getDay()].close &&
               <Typography fontSize={90}>{`${TimeUtils.reformatTime(week[today.getDay()].open ?? "")} - ${TimeUtils.reformatTime(week[today.getDay()].close ?? "")}`}</Typography>

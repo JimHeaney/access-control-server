@@ -1,5 +1,6 @@
 import { ApolloContext } from "../../context.js";
-import { addTrainingToMakerspace, addStaffTrainingToMakerspace, removeStaffTrainingFromMakerspace, getStaffTrainingsByMakerspace, reorderMakerspaces, archiveMakerspace, createMakerspace, deleteMakerspace, getMakerspaceByID, getMakerspaces, getTrainingsByMakerspace, getValidStaff, removeTrainingFromMakerspace, updateMakerspace } from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
+import { GraphQLError } from "graphql";
+import { setStaffStatus, addTrainingToMakerspace, addStaffTrainingToMakerspace, removeStaffTrainingFromMakerspace, getStaffTrainingsByMakerspace, reorderMakerspaces, archiveMakerspace, createMakerspace, deleteMakerspace, getMakerspaceByID, getMakerspaces, getTrainingsByMakerspace, getValidStaff, removeTrainingFromMakerspace, updateMakerspace } from "../../database/repositories/Makerspaces/MakerspaceRespository.js";
 import { MakerspaceRow } from "../../database/knex/tables.js";
 import { getRoomsByMakerspace } from "../../database/repositories/Rooms/RoomRepository.js";
 import { MakerspaceInput } from "../schemas/makerspacesSchema.js";
@@ -20,6 +21,9 @@ const MakerspacesResolver = {
     ) => {
       return getRoomsByMakerspace(parent.id);
     },
+
+    staffStatusSetAt: (parent: MakerspaceRow) =>
+      parent.staffStatusSetAt ? new Date(parent.staffStatusSetAt).toISOString() : null,
 
     //Map hours field to array of MakerspaceHours
     hours: async (
@@ -150,6 +154,20 @@ const MakerspacesResolver = {
       isManagerFor(args.id, async () => {
         const res = await updateMakerspace(args.id, args.newMakerspace);
         return res
+      }),
+
+    /**
+     * Staff confirm that the makerspace is open or closed (only when a manager enabled manual status)
+     */
+    setMakerspaceStatus: async (
+      _parent: any,
+      args: { makerspaceID: number, status: string },
+      { isStaffFor }: ApolloContext) =>
+      isStaffFor(args.makerspaceID, async () => {
+        if (args.status !== "OPEN" && args.status !== "CLOSED") throw new GraphQLError("Status must be OPEN or CLOSED");
+        const space = await getMakerspaceByID(args.makerspaceID);
+        if (!space?.manualStatus) throw new GraphQLError("This makerspace does not use staff-set open/closed status");
+        return await setStaffStatus(args.makerspaceID, args.status);
       }),
 
     /**

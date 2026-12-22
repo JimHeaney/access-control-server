@@ -1,4 +1,4 @@
-import { MakerspaceRow } from "../../knex/tables.js";
+import { MakerspaceRow, SpaceStatusChoice } from "../../knex/tables.js";
 import { Room } from "../rooms/room.js";
 import * as RoomRepo from "../../repositories/Rooms/RoomRepository.js";
 import * as UserRepo from "../../repositories/Users/UserRepository.js";
@@ -14,7 +14,9 @@ export class Makerspace implements MakerspaceRow {
   hiddenStaffActions: string;
   imageUrl: string;
   archived: boolean;
-
+  manualStatus: boolean;
+  staffStatus: SpaceStatusChoice | null;
+  staffStatusSetAt: Date | null;
 
   constructor(rawRow: MakerspaceRow) {
     this.id = rawRow.id;
@@ -26,6 +28,9 @@ export class Makerspace implements MakerspaceRow {
     this.hiddenStaffActions = rawRow.hiddenStaffActions;
     this.imageUrl = rawRow.imageUrl;
     this.archived = rawRow.archived;
+    this.manualStatus = rawRow.manualStatus;
+    this.staffStatus = rawRow.staffStatus;
+    this.staffStatusSetAt = rawRow.staffStatusSetAt;
   }
 
   async getRooms(): Promise<Room[]> {
